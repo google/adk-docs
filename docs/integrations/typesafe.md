@@ -11,7 +11,8 @@ catalog_tags: ["connectors"]
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.13.0</span><span class="lst-go">Go v2.7.0</span><span class="lst-preview">Experimental</span>
 </div>
 
-The TypeSafe classifier connects ADK to TypeSafe's Jev decision models. A Jev
+The TypeSafe classifier connects Agent Development Kit (ADK) agents to
+TypeSafe's Jev decision models. A Jev
 model answers typed questions about an input, such as "Which team should handle
 this ticket?", and returns a calibrated probability for each possible answer.
 Jev computes the answer in a single forward pass instead of generating text.
@@ -389,7 +390,7 @@ the maximum number of attempts. It does not retry other errors.
 -   **One question per classifier node.** A node emits one route, so branching
     on two independent questions takes two nodes.
 -   **Experimental.** The TypeSafe classifier and the ADK classifier interface
-    may change between releases. In Python, ADK issues a warning that the
+    may change between releases. ADK Python issues a warning that the
     experimental `CLASSIFIER` feature is enabled.
 
 ## Additional resources
