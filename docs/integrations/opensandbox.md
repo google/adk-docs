@@ -11,11 +11,12 @@ catalog_tags: ["code"]
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.13.0</span><span class="lst-preview">Experimental</span>
 </div>
 
-The ***OpenSandboxEnvironment*** class connects an Agent Development Kit (ADK) agent to an
-[OpenSandbox](https://open-sandbox.ai) sandbox, so the agent can run shell
-commands and read and write files in an isolated remote workspace instead of on
-your machine. The workspace persists across agent requests, so files the agent
-writes and packages it installs stay available until the sandbox is closed.
+The ***OpenSandboxEnvironment*** class connects an Agent Development Kit (ADK)
+agent to an [OpenSandbox](https://open-sandbox.ai) sandbox, so the agent can run
+shell commands and read and write files in an isolated remote workspace instead
+of on your machine. The workspace persists across agent requests, so files the
+agent writes and packages it installs stay available until the environment
+closes the sandbox.
 OpenSandbox is a sandbox runtime you host yourself, either locally on Docker or
 as a remote deployment, such as a Kubernetes cluster.
 
@@ -26,15 +27,15 @@ agent tools for file operations and command execution.
 !!! example "Experimental"
     The OpenSandbox environment feature is an experimental release.
     It may have limitations and is not recommended for production use.
-    We welcome your
-    [feedback](https://github.com/google/adk-python/issues/new?template=feature_request.md)!
+    To share feedback,
+    [open an issue](https://github.com/google/adk-python/issues/new?template=feature_request.md).
 
 ## Use cases
 
 -   **Run generated code remotely:** Write a script, run it, and report the
     actual output, without running AI-generated code on your local machine.
--   **Work with data files:** Create or upload data files, then process them
-    with scripts in the sandbox.
+-   **Work with data files:** Create data files, then process them with
+    scripts in the sandbox.
 -   **Control the runtime:** Choose the container image, environment variables,
     and network policy for the workspace.
 
