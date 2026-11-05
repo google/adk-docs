@@ -233,8 +233,9 @@ For a `Binary` question, set a threshold to control when the node routes to
 `true`. The default is 0.5, which routes to the more likely answer. Raise the
 threshold when a wrong `true` costs more than a wrong `false`, such as paging an
 on-call engineer. The node compares the threshold with the probability of
-`true` that the classifier returns. To let later nodes read the probabilities, set an answer key, and the node stores
-the full answer in session state under that key.
+`true` that the classifier returns. To let later nodes read the probabilities,
+set an answer key, and the node stores the full answer in session state under
+that key.
 
 === "Python"
 
@@ -298,13 +299,10 @@ Follow these guidelines to get useful answers from Jev:
     include them in the input, as text or as JSON such as a list of role and
     text objects.
 
-The classifier accepts text and JSON input. It rejects content that contains
-images, files, or other non-text parts.
-
 ## Configuration
 
-You can configure the model, credentials, endpoint, timeout, and retries. All
-options are optional.
+You can configure the model, credentials, endpoint, timeout, and retries. Every
+option has a default.
 
 === "Python"
 
@@ -337,14 +335,15 @@ questions. The response includes the model version that produced the answers
 when TypeSafe reports it.
 
 If you point the base URL at an endpoint other than TypeSafe, such as a proxy,
-set the API key explicitly so that the key in `TYPESAFE_API_KEY` is not sent to
-that endpoint.
+set the API key explicitly so that the classifier doesn't send the key in
+`TYPESAFE_API_KEY` to that endpoint.
 
 ## Handle errors
 
-The classifier retries rate-limited (HTTP 429) and overloaded (HTTP 529)
-responses, timeouts, and dropped connections with exponential backoff, up to
-the maximum number of attempts. It does not retry other errors.
+The classifier retries rate-limited responses with HTTP status 429, overloaded
+responses with HTTP status 529, timeouts, and dropped connections. It waits
+with exponential backoff between attempts, up to the maximum number of
+attempts. It does not retry other errors.
 
 === "Python"
 
@@ -359,8 +358,8 @@ the maximum number of attempts. It does not retry other errors.
 
 === "Go"
 
-    `Classify` returns errors that wrap sentinel values, so you can check them
-    with `errors.Is`. A non-2xx response from TypeSafe is a `*typesafe.APIError`
+    The `Classify` method returns errors that wrap sentinel values, so you can
+    check them with `errors.Is`. A non-2xx response from TypeSafe is a `*typesafe.APIError`
     that carries the status code and request ID, without the response body.
 
     ```go
