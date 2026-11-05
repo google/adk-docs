@@ -332,7 +332,8 @@ options are optional.
     | `HTTPClient` | `*http.Client` | Shared client | The client to send requests with. The default client doesn't follow redirects. |
 
 Pin a model version, such as `jev-1.13`, to control which model answers your
-questions. Each response reports the model version that produced it.
+questions. The response includes the model version that produced the answers
+when TypeSafe reports it.
 
 If you point the base URL at an endpoint other than TypeSafe, such as a proxy,
 set the API key explicitly so that the key in `TYPESAFE_API_KEY` is not sent to
@@ -388,8 +389,8 @@ the maximum number of attempts. It does not retry other errors.
 -   **One question per classifier node.** A node emits one route, so branching
     on two independent questions takes two nodes.
 -   **Experimental.** The TypeSafe classifier and the ADK classifier interface
-    may change between releases. In Python, ADK logs a warning that the
-    `CLASSIFIER` feature is enabled when you create a classifier.
+    may change between releases. In Python, ADK issues a warning that the
+    experimental `CLASSIFIER` feature is enabled.
 
 ## Additional resources
 
