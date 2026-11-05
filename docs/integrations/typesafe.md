@@ -1,10 +1,11 @@
 ---
 catalog_title: TypeSafe
 catalog_description: Classify inputs and route workflows with calibrated decision models
+catalog_icon: /integrations/assets/adk.png
 catalog_tags: ["connectors"]
 ---
 
-# Classify inputs with the TypeSafe classifier
+# TypeSafe classifier for ADK
 
 <div class="language-support-tag">
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.13.0</span><span class="lst-go">Go v2.7.0</span><span class="lst-preview">Experimental</span>
@@ -15,15 +16,6 @@ model answers typed questions about an input, such as "Which team should handle
 this ticket?", and returns a calibrated probability for each possible answer.
 Jev computes the answer in a single forward pass instead of generating text.
 
-Use the TypeSafe classifier when your agent needs a fast, repeatable decision
-about its input. For example:
-
--   **Triage:** Send a support ticket to the billing or technical team.
--   **Gating:** Check whether a request describes an outage before you page an
-    on-call engineer.
--   **Rating:** Place a message on an ordered scale, such as urgency from low to
-    high.
-
 The classifier implements the ADK classifier interface, so you can call it
 directly or use it in a classifier node to route a graph workflow.
 
@@ -31,6 +23,14 @@ directly or use it in a classifier node to route a graph workflow.
     The TypeSafe classifier is an experimental release. It may have limitations
     and is not recommended for production use. Its interface, and the ADK
     classifier interface it implements, may change between releases.
+
+## Use cases
+
+-   **Triage:** Send a support ticket to the billing or technical team.
+-   **Gating:** Check whether a request describes an outage before you page an
+    on-call engineer.
+-   **Rating:** Place a message on an ordered scale, such as urgency from low to
+    high.
 
 ## Prerequisites
 
@@ -44,7 +44,7 @@ directly or use it in a classifier node to route a graph workflow.
     part of the core ADK package in both languages, so you don't need to install
     anything else.
 
-## Get started
+## Classify an input
 
 The following example asks one `Choice` question about a support ticket and
 reads the chosen label and the probability of each label:
@@ -123,7 +123,7 @@ question in one request and returns one answer per question, under the name you
 gave it. To ask several questions about the same input, add them to the same
 call instead of making one call per question.
 
-## Route a workflow with the classifier
+## Use with agent
 
 To branch a [graph workflow](/graphs/routes/) on a classification, pass the
 TypeSafe classifier to a classifier node. The node asks one `Choice` or `Binary`
@@ -134,7 +134,8 @@ unchanged input, so the next node receives the same data the classifier saw.
 === "Python"
 
     ```python
-    from google.adk import Agent, Workflow
+    from google.adk import Workflow
+    from google.adk.agents import Agent
     from google.adk.integrations.typesafe import TypesafeClassifier
     from google.adk.labs.classifiers import Choice, ClassifierNode
 
@@ -150,8 +151,16 @@ unchanged input, so the next node receives the same data the classifier saw.
         ),
     )
 
-    billing_agent = Agent(name="billing_agent", instruction="You are a billing specialist.")
-    technical_agent = Agent(name="technical_agent", instruction="You are a support engineer.")
+    billing_agent = Agent(
+        model="gemini-flash-latest",
+        name="billing_agent",
+        instruction="You are a billing specialist.",
+    )
+    technical_agent = Agent(
+        model="gemini-flash-latest",
+        name="technical_agent",
+        instruction="You are a support engineer.",
+    )
 
     root_agent = Workflow(
         name="triage_workflow",
@@ -291,7 +300,7 @@ Follow these guidelines to get useful answers from Jev:
 The classifier accepts text and JSON input. It rejects content that contains
 images, files, or other non-text parts.
 
-## Configuration options
+## Configuration
 
 You can configure the model, credentials, endpoint, timeout, and retries. All
 options are optional.
@@ -382,7 +391,10 @@ the maximum number of attempts. It does not retry other errors.
     may change between releases. In Python, ADK logs a warning that the
     `CLASSIFIER` feature is enabled when you create a classifier.
 
-## Next steps
+## Additional resources
 
 -   [Build graph routes for agent workflows](/graphs/routes/)
--   [Graph-based agent workflows](/graphs/)
+-   [`ClassifierNode` unit guide (Python)](https://github.com/google/adk-python/blob/v2.13.0/docs/guides/labs/classifiers/classifier_node/index.md)
+-   [Classifier routing sample (Python)](https://github.com/google/adk-python/tree/v2.13.0/contributing/samples/workflows/classifier_node)
+-   [`TypesafeClassifier` source (Python)](https://github.com/google/adk-python/tree/v2.13.0/src/google/adk/integrations/typesafe)
+-   [`typesafe` package source (Go)](https://github.com/google/adk-go/tree/v2.7.0/exp/classifier/typesafe)
