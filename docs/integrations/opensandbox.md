@@ -11,7 +11,7 @@ catalog_tags: ["code"]
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.13.0</span><span class="lst-preview">Experimental</span>
 </div>
 
-The ***OpenSandboxEnvironment*** class connects an ADK agent to an
+The ***OpenSandboxEnvironment*** class connects an Agent Development Kit (ADK) agent to an
 [OpenSandbox](https://open-sandbox.ai) sandbox, so the agent can run shell
 commands and read and write files in an isolated remote workspace instead of on
 your machine. The workspace persists across agent requests, so files the agent
