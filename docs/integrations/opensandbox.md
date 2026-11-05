@@ -167,8 +167,7 @@ directories.
 
 ## Configuration
 
-The ***OpenSandboxEnvironment*** class supports the following parameters. All
-parameters are keyword-only.
+The ***OpenSandboxEnvironment*** class supports the following parameters:
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
