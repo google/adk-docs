@@ -1,6 +1,6 @@
 ---
 catalog_title: OpenSandbox
-catalog_description: Run commands and edit files in a persistent remote OpenSandbox workspace
+catalog_description: Run commands and edit files in a persistent remote sandbox workspace
 catalog_icon: /integrations/assets/adk.png
 catalog_tags: ["code"]
 ---
@@ -21,8 +21,15 @@ as a remote deployment, such as a Kubernetes cluster.
 
 You use ***OpenSandboxEnvironment*** with the
 [Environment Toolset](/integrations/environment-toolset/), which provides the
-agent tools for file operations and command execution. For example, you can use
-this environment to:
+agent tools for file operations and command execution.
+
+!!! example "Experimental"
+    The OpenSandbox environment feature is an experimental release.
+    It may have limitations and is not recommended for production use.
+    We welcome your
+    [feedback](https://github.com/google/adk-python/issues/new?template=feature_request.md)!
+
+## Use cases
 
 -   **Run generated code remotely:** Write a script, run it, and report the
     actual output, without running AI-generated code on your local machine.
@@ -30,12 +37,6 @@ this environment to:
     with scripts in the sandbox.
 -   **Control the runtime:** Choose the container image, environment variables,
     and network policy for the workspace.
-
-!!! example "Experimental"
-    The OpenSandbox environment feature is an experimental release.
-    It may have limitations and is not recommended for production use.
-    We welcome your
-    [feedback](https://github.com/google/adk-python/issues/new?template=feature_request.md)!
 
 ## Prerequisites
 
@@ -61,7 +62,7 @@ export OPEN_SANDBOX_DOMAIN="https://sandbox.example.com"
 export OPEN_SANDBOX_API_KEY="your-api-key"
 ```
 
-## Get started
+## Use with agent
 
 Add an ***EnvironmentToolset*** with an ***OpenSandboxEnvironment*** instance to
 your agent's tools. By default, the environment creates a sandbox from the
@@ -69,7 +70,7 @@ your agent's tools. By default, the environment creates a sandbox from the
 toolset closes.
 
 ```python
-from google.adk import Agent
+from google.adk.agents import Agent
 from google.adk.integrations.opensandbox import OpenSandboxEnvironment
 from google.adk.tools.environment import EnvironmentToolset
 
@@ -108,6 +109,18 @@ run it, and report the output.
 
 The agent writes the script to the sandbox workspace, runs it with the
 ***Execute*** tool, and reports the output returned from the sandbox.
+
+## Available tools
+
+The ***EnvironmentToolset*** gives the agent the following tools, which operate
+on the sandbox workspace:
+
+Tool | Description
+---- | -----------
+`Execute` | Run shell commands in the sandbox
+`ReadFile` | Read a file from the sandbox
+`WriteFile` | Create or overwrite a file in the sandbox
+`EditFile` | Edit an existing file in the sandbox
 
 ## Manage the sandbox lifecycle
 
@@ -154,7 +167,7 @@ paths resolve under `/workspace`, and commands run from that directory. When
 the agent writes a file, the environment creates any missing parent
 directories.
 
-## Configuration options
+## Configuration
 
 The ***OpenSandboxEnvironment*** class supports the following parameters. All
 parameters are keyword-only.
@@ -190,7 +203,7 @@ environment = OpenSandboxEnvironment(
     lost.
 -   The working directory is fixed at `/workspace`.
 
-## Next steps
+## Additional resources
 
 -   [Environment Toolsets](/integrations/environment-toolset/): Learn about the
     tools available to agents in an environment and how to build custom
