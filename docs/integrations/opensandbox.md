@@ -24,7 +24,7 @@ You use ***OpenSandboxEnvironment*** with the
 agent tools for file operations and command execution. For example, you can use
 this environment to:
 
--   **Run generated code safely:** Write a script, run it, and report the
+-   **Run generated code remotely:** Write a script, run it, and report the
     actual output, without running AI-generated code on your local machine.
 -   **Work with data files:** Create or upload data files, then process them
     with scripts in the sandbox.
