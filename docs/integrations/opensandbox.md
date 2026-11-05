@@ -66,8 +66,8 @@ export OPEN_SANDBOX_API_KEY="your-api-key"
 
 Add an ***EnvironmentToolset*** with an ***OpenSandboxEnvironment*** instance to
 your agent's tools. By default, the environment creates a sandbox from the
-`python:3.11` image when the toolset starts, and destroys the sandbox when the
-toolset closes.
+`python:3.11` image the first time the agent uses the toolset, and destroys
+the sandbox when the toolset closes.
 
 ```python
 from google.adk.agents import Agent
@@ -131,18 +131,15 @@ agent's workspace state survives between commands and after the agent stops.
 
 The `timeout` parameter sets the lifetime of a sandbox the environment creates,
 in seconds. The default is 300 seconds, and the minimum is 60 seconds. Before
-each command, the environment renews the sandbox lifetime, so a sandbox in
-active use does not expire.
+each command the agent runs, the environment renews the sandbox lifetime, so a
+sandbox in active use does not expire. File reads and writes don't renew the
+lifetime.
 
 If the sandbox expires after a period without commands, the next command
 creates a new sandbox. The new sandbox does not contain the files or installed
 packages from the expired one. Set `timeout` longer than the idle periods you
 expect, for example while a user reads results between requests, if the agent
 needs to keep its workspace state.
-
-When a single command can run longer than the sandbox lifetime, have the agent
-pass a timeout for that command. The environment then extends the sandbox
-lifetime to cover the command timeout.
 
 ### Attach to an existing sandbox
 
@@ -201,6 +198,8 @@ environment = OpenSandboxEnvironment(
 -   When a sandbox the environment created expires, the replacement sandbox
     starts empty. Files and installed packages from the expired sandbox are
     lost.
+-   The ***Execute*** tool stops commands that run longer than 30 seconds.
+    Long-running commands, such as large package installs, can time out.
 -   The working directory is fixed at `/workspace`.
 
 ## Additional resources
