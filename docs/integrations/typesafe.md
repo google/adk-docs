@@ -13,8 +13,7 @@ catalog_tags: ["connectors"]
 The TypeSafe classifier connects ADK to TypeSafe's Jev decision models. A Jev
 model answers typed questions about an input, such as "Which team should handle
 this ticket?", and returns a calibrated probability for each possible answer.
-Jev computes the answer in a single forward pass instead of generating text,
-so it responds faster than asking an LLM to pick a label.
+Jev computes the answer in a single forward pass instead of generating text.
 
 Use the TypeSafe classifier when your agent needs a fast, repeatable decision
 about its input. For example:
@@ -223,9 +222,8 @@ default route or an unrouted edge catches the remaining labels.
 For a `Binary` question, set a threshold to control when the node routes to
 `true`. The default is 0.5, which routes to the more likely answer. Raise the
 threshold when a wrong `true` costs more than a wrong `false`, such as paging an
-on-call engineer. Because Jev returns calibrated probabilities, a threshold of
-0.7 means the model estimates at least a 70% chance that the answer is true. To
-let later nodes read the probabilities, set an answer key, and the node stores
+on-call engineer. The node compares the threshold with the probability of
+`true` that the classifier returns. To let later nodes read the probabilities, set an answer key, and the node stores
 the full answer in session state under that key.
 
 === "Python"
@@ -324,9 +322,8 @@ options are optional.
     | `MaxAttempts` | `int` | `3` | Attempts per call, including the first. Set `1` to turn off retries. |
     | `HTTPClient` | `*http.Client` | Shared client | The client to send requests with. The default client doesn't follow redirects. |
 
-Pin a model version, such as `jev-1.13`, when you need the same answers across
-deployments. `jev-latest` moves to newer models as TypeSafe releases them. Each
-response reports the model version that produced it.
+Pin a model version, such as `jev-1.13`, to control which model answers your
+questions. Each response reports the model version that produced it.
 
 If you point the base URL at an endpoint other than TypeSafe, such as a proxy,
 set the API key explicitly so that the key in `TYPESAFE_API_KEY` is not sent to
