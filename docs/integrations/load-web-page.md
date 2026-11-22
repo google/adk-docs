@@ -145,7 +145,8 @@ or wrap `loadWebPage` in a custom `FunctionTool` for an agent.
     ```
 
     To use a custom timeout with an agent, wrap `loadWebPage` in a
-    `FunctionTool`:
+    `FunctionTool` (ensure `zod` is installed in your project if your package
+    manager does not hoist transitive dependencies):
 
     ```typescript
     import { FunctionTool, LlmAgent, loadWebPage } from "@google/adk";
@@ -179,17 +180,28 @@ or wrap `loadWebPage` in a custom `FunctionTool` for an agent.
 
 ## Configuration
 
-The TypeScript `loadWebPage` function accepts an optional `LoadWebPageOptions`
-object:
+Request limits and timeout options depend on the runtime:
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `timeoutMs` | `number` | `30000` | Request timeout in milliseconds (30 seconds by default). |
+=== "Python"
 
-In Python, `load_web_page(url: str) -> str` exposes only the `url` argument so
-the timeout stays out of the model's function-calling schema. It uses a built-in
-30-second socket timeout, a 60-second total body-read deadline, and a 10 MiB
-streamed response size limit.
+    The `load_web_page(url: str) -> str` function exposes only the `url`
+    argument so timeout settings stay out of the model's function-calling
+    schema. Built-in limits are fixed at a 30-second connect and inter-chunk
+    socket timeout, a 60-second total body-read deadline, and a 10 MiB streamed
+    response size limit.
+
+=== "TypeScript"
+
+    The `loadWebPage` function accepts an optional `LoadWebPageOptions` object:
+
+    | Option | Type | Default | Description |
+    | :--- | :--- | :--- | :--- |
+    | `timeoutMs` | `number` | `30000` | Request timeout in milliseconds (30 seconds by default). |
+
+    The pre-configured `LOAD_WEB_PAGE` tool uses the default 30-second timeout.
+    To set a different timeout for an agent, wrap `loadWebPage` in a custom
+    `FunctionTool` as shown in [Call directly or set a custom
+    timeout](#call-directly-or-set-a-custom-timeout).
 
 ## Request validation and extraction behavior
 
@@ -231,9 +243,10 @@ normalizes output before returning it to the agent.
   builds). Global `fetch` performs its own DNS lookup at connect time, leaving a
   residual DNS-rebinding window, and does not enforce a response body byte cap.
 - **Python proxy considerations**: For direct connections, Python pins the
-  connection to the vetted IP address. When `HTTP_PROXY` or `HTTPS_PROXY` is
-  set, the proxy resolves hostnames remotely so connection IP pinning does not
-  apply; rely on your proxy's egress policy for proxy-only hostnames.
+  connection to the vetted IP address. When an outbound proxy is configured
+  (such as through `HTTP_PROXY` or `HTTPS_PROXY`), the proxy resolves hostnames
+  remotely so connection IP pinning does not apply; rely on your proxy's egress
+  policy for proxy-only hostnames.
 
 ## Additional resources
 
