@@ -16,8 +16,8 @@ returns its readable plain text. It strips HTML markup and short noise lines,
 letting your agent read articles, documentation pages, or reference URLs
 provided by a user or discovered during a workflow. Because the tool runs as a
 standard function tool in your application, it works with any model supported by
-ADK and applies built-in URL validation checks to help mitigate server-side
-request forgery (SSRF).
+Agent Development Kit (ADK) and applies built-in URL validation checks to help
+mitigate server-side request forgery (SSRF).
 
 ## Use cases
 
@@ -30,11 +30,11 @@ request forgery (SSRF).
 
 ## Prerequisites
 
-- A supported runtime: Python 3.11 or later, or Node.js for TypeScript (the
-  TypeScript tool relies on Node.js networking modules and is not included in
-  browser builds).
+- A supported runtime: Python 3.11 or later, or Node.js for ADK TypeScript (the
+  ADK TypeScript tool relies on Node.js networking modules and is not included
+  in browser builds).
 - Model credentials configured for ADK, such as a Gemini API key
-  (`GOOGLE_API_KEY`) or Google Cloud Vertex AI credentials.
+  (`GOOGLE_API_KEY`) or a Google Cloud project with the Vertex AI API enabled.
 
 ## Installation
 
@@ -252,6 +252,6 @@ normalizes output before returning it to the agent.
 
 - [Google Search tool for ADK](/integrations/google-search/)
 - [Enterprise Web Search tool for ADK](/integrations/enterprise-web-search/)
-- [Configure ADK agents as MCP servers](/tools-custom/mcp-tools/agent-as-server/) (includes an example exposing `load_web_page` over MCP)
+- [Configure ADK agents as MCP servers](/tools-custom/mcp-tools/agent-as-server/) (includes an example exposing `load_web_page` through Model Context Protocol (MCP))
 - [Python API reference: `google.adk.tools.load_web_page`](/api-reference/python/google-adk.html#google-adk-tools-load-web-page-module)
 - [TypeScript API reference: `LOAD_WEB_PAGE`](/api-reference/typescript/variables/LOAD_WEB_PAGE.html)
