@@ -128,16 +128,28 @@ or wrap `loadWebPage` in a custom `FunctionTool` for an agent.
 
 === "TypeScript"
 
+    Call `loadWebPage` directly in an async function with a custom timeout:
+
+    ```typescript
+    import { loadWebPage } from "@google/adk";
+
+    async function fetchSummarySource() {
+      const pageText = await loadWebPage("https://example.com", {
+        timeoutMs: 10_000,
+      });
+      console.log(pageText);
+    }
+
+    fetchSummarySource();
+    ```
+
+    To use a custom timeout with an agent, wrap `loadWebPage` in a
+    `FunctionTool`:
+
     ```typescript
     import { FunctionTool, LlmAgent, loadWebPage } from "@google/adk";
     import { z } from "zod";
 
-    // Call directly with a 10-second timeout
-    const pageText = await loadWebPage("https://example.com", {
-      timeoutMs: 10_000,
-    });
-
-    // Or wrap loadWebPage in a custom FunctionTool with a custom timeout
     const customLoadWebPage = new FunctionTool({
       name: "load_web_page",
       description:
