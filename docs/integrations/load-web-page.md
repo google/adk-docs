@@ -204,63 +204,41 @@ normalizes output before returning it to the agent.
     with network-level egress policies, and treat fetched web page text as
     untrusted input to your agent.
 
-- **Allowed schemes**: Accepts only `http` and `https` URLs. Other schemes such
-  as `file://` are rejected before any network call.
-- **Host and IP filtering**: Blocks `localhost` and `*.localhost` hostnames,
-  resolves hostnames via DNS, and rejects any non-global IPv4 or IPv6 address.
-  Blocked ranges include loopback, private networks, link-local addresses
-  (including cloud metadata endpoints such as `169.254.169.254`), shared address
-  space (`100.64.0.0/10`), multicast, reserved ranges, and IPv6 addresses that
-  embed non-global IPv4 targets (IPv4-mapped, IPv4-compatible, 6to4, and NAT64).
-  Python also blocks `metadata`, `metadata.goog`, `*.local`, `*.internal`, and
-  `*.metadata.goog` hostnames lexically, and pins direct connections to the
-  vetted IP address while preserving the `Host` header and TLS hostname checks.
-- **No redirects**: Disables automatic HTTP redirect following. Any non-200 HTTP
-  response, including `301` or `302` redirects, returns the failure string.
-- **Text extraction**: Strips HTML tags and returns lines with more than three
-  words to filter out navigation links and short labels. In Python, the tool
-  parses HTML with BeautifulSoup and `lxml` (starting in ADK Python v2.15.0,
-  characters in unspaced scripts such as Chinese, Japanese, and Thai are counted
-  individually so pages in those languages are retained). In TypeScript, the
-  tool removes `<script>`, `<style>`, and comment blocks, strips remaining tags,
-  and decodes common HTML entities.
+- **Public HTTP and HTTPS URLs only**: Accepts `http` and `https` URLs that
+  resolve to globally routable public IP addresses. Non-HTTP schemes (such as
+  `file://`), loopback and private networks, cloud metadata endpoints (such as
+  `169.254.169.254`), and internal hostnames (such as `localhost` and, in
+  Python, `*.local`, `*.internal`, and `*.metadata.goog`) are rejected before
+  connecting.
+- **Text extraction**: Strips HTML markup and removes lines with three words or
+  fewer to filter out navigation links, short headings, and boilerplate labels.
+  In ADK Python v2.15.0 and later, characters in unspaced scripts such as
+  Chinese, Japanese, and Thai are counted individually so pages in those
+  languages are retained.
 - **Uniform failure response**: Returns `"Failed to fetch url: <url>"` instead
-  of raising an exception for blocked hosts, unsupported schemes, non-200
-  statuses, timeouts, oversized responses, or network errors. This lets the
-  agent recover cleanly without revealing which check rejected the URL. Note
-  that in Python, missing `beautifulsoup4` or `lxml` dependencies still raise an
-  `ImportError`.
+  of raising an exception for blocked targets, unsupported schemes, non-200 HTTP
+  statuses, timeouts, oversized responses, or network errors. Missing
+  `beautifulsoup4` or `lxml` dependencies in Python still raise `ImportError`.
 
 ## Limitations
 
 - **Static HTML only**: Fetches the raw HTTP response without executing
-  JavaScript. Client-side rendered pages may return incomplete or empty text.
-- **No redirects or authentication**: Does not follow HTTP `3xx` redirects or
-  send custom authentication headers or cookies. URLs that redirect (for
-  example, from `http://` to `https://`, or shortened URLs) or require login
-  return `"Failed to fetch url: <url>"`.
-- **Short lines removed**: Lines with three or fewer words, such as brief
-  headings, menu labels, or short table cells, are filtered out of the returned
-  text.
-- **Public network targets only**: Cannot reach local development servers,
-  loopback addresses, or internal network hosts.
-- **TypeScript runtime considerations**: Global `fetch` performs its own DNS
-  resolution at connect time, leaving a residual DNS-rebinding window between
-  the pre-flight DNS check and the HTTP connection. TypeScript also does not
-  enforce a response body size cap and is available only in Node.js environments.
-- **Python proxy considerations**: When `HTTP_PROXY` or `HTTPS_PROXY` is set,
-  the proxy resolves hostnames remotely so connection IP pinning does not apply.
-  ADK still screens blocked hostnames and locally resolvable private addresses,
-  but egress control for proxy-only hostnames depends on the proxy's own egress
-  policy.
+  JavaScript, so client-side rendered pages may return incomplete or empty text.
+- **No redirects or authentication**: Does not follow HTTP `3xx` redirects (for
+  example, from `http://` to `https://` or shortened URLs) or send custom
+  headers or cookies. Any non-200 response returns the failure string.
+- **TypeScript runtime considerations**: Available only in Node.js (not browser
+  builds). Global `fetch` performs its own DNS lookup at connect time, leaving a
+  residual DNS-rebinding window, and does not enforce a response body byte cap.
+- **Python proxy considerations**: For direct connections, Python pins the
+  connection to the vetted IP address. When `HTTP_PROXY` or `HTTPS_PROXY` is
+  set, the proxy resolves hostnames remotely so connection IP pinning does not
+  apply; rely on your proxy's egress policy for proxy-only hostnames.
 
 ## Additional resources
 
 - [Google Search tool for ADK](/integrations/google-search/)
 - [Enterprise Web Search tool for ADK](/integrations/enterprise-web-search/)
 - [Configure ADK agents as MCP servers](/tools-custom/mcp-tools/agent-as-server/) (includes an example exposing `load_web_page` over MCP)
-- [Custom function tools](/tools-custom/function-tools/)
 - [Python API reference: `google.adk.tools.load_web_page`](/api-reference/python/google-adk.html#google-adk-tools-load-web-page-module)
 - [TypeScript API reference: `LOAD_WEB_PAGE`](/api-reference/typescript/variables/LOAD_WEB_PAGE.html)
-- [Python source (`load_web_page.py`)](https://github.com/google/adk-python/blob/main/src/google/adk/tools/load_web_page.py)
-- [TypeScript source (`load_web_page.ts`)](https://github.com/google/adk-js/blob/main/core/src/tools/load_web_page.ts)
