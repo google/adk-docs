@@ -335,6 +335,31 @@ For Google MCP servers, authentication headers are automatically passed in.
     Headers set this way are applied to every request the toolset sends to the
     MCP server. They do not affect calls to the Agent Registry API itself.
 
+## Agent Identity API keys for MCP servers
+
+If a registered MCP server has a Google Cloud Agent Identity API key binding,
+you can format the credential for the header the server expects. The following
+Python example uses the `registry` and `mcp_server_name` from
+[Use with Agent](#use-with-agent). It sends the API key as
+`Authorization: Bearer <token>`.
+
+```python
+my_mcp_toolset = registry.get_mcp_toolset(
+    mcp_server_name=mcp_server_name,
+    header_name="Authorization",
+    token_prefix="Bearer",
+)
+```
+
+Set `header_name` without `token_prefix` to send the raw token in that header.
+With a custom header, ADK sends the resolved API key only in that header.
+If you omit both options, ADK uses the provider's default headers.
+
+Use these options with automatic auth scheme resolution from the server's
+binding. The same header formatting applies when Agent Registry resolves the
+binding again after deployment. An explicit `auth_scheme` is incompatible with
+these options.
+
 ## API Reference
 
 === "Python"
@@ -346,7 +371,10 @@ For Google MCP servers, authentication headers are automatically passed in.
     - `get_mcp_server(self, name)`: Retrieves detailed metadata of a specific MCP
       Server.
     - `get_mcp_toolset(self, mcp_server_name)`: Constructs an ADK McpToolset
-      instance from a registered MCP Server.
+      instance from a registered MCP Server. To override the header for a
+      registry-resolved API key, pass `header_name` and, optionally,
+      `token_prefix`. A prefix requires an explicit header name. See
+      [Agent Identity API keys for MCP servers](#agent-identity-api-keys-for-mcp-servers).
     - `list_agents(self, filter_str, page_size, page_token)`: Fetches a list of
       registered A2A Agents.
     - `get_agent_info(self, name)`: Retrieves detailed metadata of a specific A2A
