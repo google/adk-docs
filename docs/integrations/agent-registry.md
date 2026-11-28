@@ -352,8 +352,13 @@ my_mcp_toolset = registry.get_mcp_toolset(
 ```
 
 Set `header_name` without `token_prefix` to send the raw token in that header.
-With a custom header, ADK sends the resolved API key only in that header.
-If you omit both options, ADK uses the provider's default headers.
+With a custom header, ADK sends the resolved token only in that header. The
+same formatting applies if you set these options on an OAuth binding.
+If you omit both options, ADK uses the provider's default header format.
+
+For a credential header other than `Authorization`, register the final MCP
+server URL, since ADK only follows redirects with the same scheme, hostname,
+and port.
 
 Use these options with automatic auth scheme resolution from the server's
 binding. The same header formatting applies when Agent Registry resolves the
