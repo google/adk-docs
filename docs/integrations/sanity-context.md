@@ -11,7 +11,7 @@ catalog_tags: ["data", "mcp"]
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python</span><span class="lst-typescript">TypeScript</span>
 </div>
 
-[Sanity Context](https://www.sanity.io/context) turns your content into
+[Sanity Context](https://www.sanity.io/docs/context/introduction?utm_source=partner&utm_medium=referral&utm_campaign=google-sanity-context) turns your content into
 knowledge your AI agents can read, wherever that content lives: a Sanity
 dataset, a website you don't manage in Sanity, or a set of files. Agents connect
 through a read-only remote MCP server. Each endpoint serves Knowledge Bases, a
