@@ -40,7 +40,7 @@ VirusTotal is part of
   file permissions on Linux, macOS, and Windows.
 
 The VTAI credential is separate from your model-provider credential. A personal
-or premium VirusTotal API key is not required. Free VTAI access is subject to
+or premium VirusTotal API key is not required. Free of charge VTAI access is subject to
 current usage limits; model-provider charges are separate.
 
 ## Use with agent
