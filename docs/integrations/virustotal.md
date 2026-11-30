@@ -2,7 +2,7 @@
 catalog_title: VirusTotal
 catalog_description: Investigate files, URLs, domains, and IPs with threat intelligence
 catalog_icon: /integrations/assets/virustotal.png
-catalog_tags: ["mcp"]
+catalog_tags: ["google","mcp"]
 ---
 
 # VirusTotal MCP tool for ADK
