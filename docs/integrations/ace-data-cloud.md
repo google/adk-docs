@@ -13,9 +13,16 @@ catalog_tags: ["mcp"]
 
 [Ace Data Cloud](https://github.com/AceDataCloud/MCPs) publishes separate MCP
 servers for its search, chat, and media APIs. Choose a server for each service
-your agent uses. For example, a video editor can use Suno to check a soundtrack
-and Seedance to check a video clip without giving the agent tools to create
-new jobs.
+your agent uses.
+
+## Use cases
+
+- **Media task tracking.** Check the status of an existing Suno soundtrack or
+  Seedance video without giving your agent tools to create jobs.
+- **Image workflows.** Create an image and retrieve its result with the GPT
+  Image profile.
+- **Research.** Add a Google Search toolset to an agent that needs current web
+  results.
 
 ## Prerequisites
 
@@ -26,53 +33,54 @@ create application keys with access to the services you intend to use.
 For the example, set `SUNO_ACE_TOKEN` and `SEEDANCE_ACE_TOKEN` to keys with
 the corresponding task lookup permission.
 
-## Use with an agent
+## Use with agent
 
 Save the following as `media_assistant/agent.py`. Each toolset starts its own
 stdio server and receives the credential for that service.
 
-```python
-import os
+=== "Python"
 
-from google.adk.agents import Agent
-from google.adk.tools.mcp_tool.mcp_session_manager import StdioConnectionParams
-from google.adk.tools.mcp_tool.mcp_toolset import McpToolset
-from mcp import StdioServerParameters
+    ```python
+    import os
 
+    from google.adk.agents import Agent
+    from google.adk.tools.mcp_tool import McpToolset
+    from google.adk.tools.mcp_tool.mcp_session_manager import StdioConnectionParams
+    from mcp import StdioServerParameters
 
-def service_tools(package, version, token_env, tools):
-    return McpToolset(
-        connection_params=StdioConnectionParams(
-            server_params=StdioServerParameters(
-                command="uvx",
-                args=["--from", f"{package}=={version}", package],
-                env={"ACEDATACLOUD_API_TOKEN": os.environ[token_env]},
+    def service_tools(package, version, token_env, tools):
+        return McpToolset(
+            connection_params=StdioConnectionParams(
+                server_params=StdioServerParameters(
+                    command="uvx",
+                    args=["--from", f"{package}=={version}", package],
+                    env={"ACEDATACLOUD_API_TOKEN": os.environ[token_env]},
+                ),
+                timeout=60,
             ),
-            timeout=60,
+            tool_filter=tools,
+        )
+
+
+    root_agent = Agent(
+        model="gemini-flash-latest",
+        name="media_assistant",
+        instruction=(
+            "List music or video models, or check an existing task. "
+            "Ask which service created the task and use that service's lookup."
         ),
-        tool_filter=tools,
+        tools=[
+            service_tools(
+                "mcp-suno", "2026.11.25.0", "SUNO_ACE_TOKEN",
+                ["suno_list_models", "suno_get_task"],
+            ),
+            service_tools(
+                "mcp-seedance", "2026.11.24.0", "SEEDANCE_ACE_TOKEN",
+                ["seedance_list_models", "seedance_get_task"],
+            ),
+        ],
     )
-
-
-root_agent = Agent(
-    model="gemini-flash-latest",
-    name="media_assistant",
-    instruction=(
-        "List music or video models, or check an existing task. "
-        "Ask which service created the task and use that service's lookup."
-    ),
-    tools=[
-        service_tools(
-            "mcp-suno", "2026.11.25.0", "SUNO_ACE_TOKEN",
-            ["suno_list_models", "suno_get_task"],
-        ),
-        service_tools(
-            "mcp-seedance", "2026.11.24.0", "SEEDANCE_ACE_TOKEN",
-            ["seedance_list_models", "seedance_get_task"],
-        ),
-    ],
-)
-```
+    ```
 
 Configure [authentication for the ADK model](../get-started/python.md), then run
 `adk run media_assistant` from the directory containing `media_assistant`.
@@ -80,7 +88,18 @@ Try “Which Suno models are available?” to read model names from the installe
 server. To check a previous job, provide the service and its task ID. A pending
 task may have no output yet.
 
-## Choose a service
+## Available tools
+
+The example exposes these tools:
+
+| Tool | Description |
+| --- | --- |
+| `suno_list_models` | List the Suno models described by the installed server. |
+| `suno_get_task` | Look up an existing Suno task by ID. |
+| `seedance_list_models` | List the Seedance models described by the installed server. |
+| `seedance_get_task` | Look up an existing Seedance task by ID. |
+
+### Choose a service
 
 | Task | Service packages |
 | --- | --- |
@@ -91,13 +110,19 @@ task may have no output yet.
 | Video | [Seedance](https://pypi.org/project/mcp-seedance/), [Kling](https://pypi.org/project/mcp-kling/), [Veo](https://pypi.org/project/mcp-veo/), [HappyHorse](https://pypi.org/project/mcp-happyhorse/), [Wan](https://pypi.org/project/mcp-wan/), [MiniMax](https://pypi.org/project/mcp-minimax/), [Hailuo](https://pypi.org/project/mcp-hailuo/), [Luma](https://pypi.org/project/mcp-luma/) |
 | 3D models | [Tripo](https://pypi.org/project/mcp-tripo/) |
 
-The example exposes two tools per server. To enable music creation, for example,
-add `suno_generate_music` to the Suno filter only after configuring a key with
-generation access. Generation and search can spend Ace Data Cloud credits.
+## Configuration
+
+To enable music creation, configure a key with generation access, then add
+`suno_generate_music` to the Suno tool filter. Generation and search can spend
+Ace Data Cloud credits.
 Ask the user before starting a paid operation, save the returned task ID, and
 poll that ID for results. ADK model usage is billed separately.
 
 For GPT Image, the linked distribution is `mcp-openai-pro`. Launch it with
 `--profile gpt-image` after the executable name to select its five image and
-task tools. See the [GPT Image profile](https://github.com/AceDataCloud/OpenAIMCP/blob/main/GPT_IMAGE.md)
-and the [per-service tool and setup guides](https://github.com/AceDataCloud/MCPs#readme).
+task tools.
+
+## Additional resources
+
+- [GPT Image profile](https://github.com/AceDataCloud/OpenAIMCP/blob/main/GPT_IMAGE.md)
+- [Per-service tool and setup guides](https://github.com/AceDataCloud/MCPs#readme)
