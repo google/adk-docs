@@ -25,17 +25,17 @@ to use ADK's memory tools with stored user memories and application documents.
 ## Prerequisites
 
 - Python 3.11 or later.
-- A [Loom deployment](https://github.com/ClickHouse/loom/blob/v1.3.0-rc.1/docs/getting-started/quickstart.md)
+- A [Loom deployment](https://github.com/ClickHouse/loom/blob/v1.3.0/docs/getting-started/quickstart.md)
   with memory search configured.
 - A Loom token with read and write access to a dedicated application namespace.
 - A [Gemini API key](https://aistudio.google.com/app/api-keys) for the agent model.
 
 ## Installation
 
-This example uses the published Loom SDK prerelease and ADK 2.14.0:
+This example uses Loom SDK 1.3.0 and ADK 2.14.0:
 
 ```bash
-pip install --upgrade 'clickhouse-loom[google-adk]==1.3.0rc1' 'google-adk==2.14.0'
+pip install --upgrade 'clickhouse-loom[google-adk]==1.3.0' 'google-adk==2.14.0'
 ```
 
 ## Configuration
@@ -152,7 +152,7 @@ happen automatically when attaching the service to a runner.
 
 ## Additional resources
 
-- [Loom adapter guide](https://github.com/ClickHouse/loom/blob/v1.3.0-rc.1/docs/features/integrations/frameworks.md#google-adk)
-- [Published SDK](https://pypi.org/project/clickhouse-loom/1.3.0rc1/)
-- [Memory service source](https://github.com/ClickHouse/loom/blob/v1.3.0-rc.1/sdk/python/loom/integrations/google_adk.py)
+- [Loom adapter guide](https://github.com/ClickHouse/loom/blob/v1.3.0/docs/features/integrations/frameworks.md#google-adk)
+- [Published SDK](https://pypi.org/project/clickhouse-loom/1.3.0/)
+- [Memory service source](https://github.com/ClickHouse/loom/blob/v1.3.0/sdk/python/loom/integrations/google_adk.py)
 - [ADK memory documentation](/sessions/memory/)
