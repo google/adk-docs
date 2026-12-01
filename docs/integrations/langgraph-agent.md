@@ -8,49 +8,76 @@ catalog_tags: ["connectors"]
 # LangGraph agent for ADK
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v2.3.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.15.0</span><span class="lst-typescript">TypeScript v2.3.0</span>
 </div>
 
-In Agent Development Kit (ADK) Python and ADK TypeScript, the `LangGraphAgent` class adapts a compiled [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) state graph into an ADK `BaseAgent`. You can run existing LangGraph graphs directly inside ADK applications, pass ADK session messages to the graph, and return the graph's final response as an ADK event.
+In Agent Development Kit (ADK) Python and ADK TypeScript, the `LangGraphAgent`
+class adapts a compiled
+[LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) state
+graph into an ADK `BaseAgent`. You can run existing LangGraph graphs inside ADK
+applications, pass ADK session messages to the graph, and return the graph's
+final response as an ADK event.
 
-Because `LangGraphAgent` inherits from `BaseAgent`, you can deploy a compiled graph as your standalone root agent, delegate tasks to it as a sub-agent from an ADK orchestrator, or include it inside [ADK workflows](/workflows/).
+Because `LangGraphAgent` inherits from `BaseAgent`, you can deploy a compiled
+graph as a standalone root agent, delegate tasks to it as a sub-agent from an
+ADK orchestrator, or include it inside [ADK workflows](/workflows/).
 
 ## Use cases
 
-- **Reuse existing LangGraph graphs**: Run compiled LangGraph workflows inside ADK without rewriting graph nodes, edges, or state reducers.
-- **Multi-agent orchestration**: Attach a `LangGraphAgent` as a sub-agent to an ADK `Agent` or workflow agent so ADK handles routing while LangGraph handles specialized graph execution.
-- **Stateful multi-turn conversations**: Connect a LangGraph checkpointer to preserve graph state across turns, or let ADK replay conversation history from session events when you do not configure a checkpointer.
+- **Reuse existing LangGraph graphs**: Run compiled LangGraph workflows inside
+  ADK without rewriting graph nodes, edges, or state reducers.
+- **Multi-agent orchestration**: Attach a `LangGraphAgent` as a sub-agent to an
+  ADK `Agent` or workflow agent so ADK handles routing while LangGraph handles
+  specialized graph execution.
+- **Stateful multi-turn conversations**: Connect a LangGraph checkpointer to
+  preserve graph state across turns, or let ADK replay conversation history from
+  session events when you do not configure a checkpointer.
 
 ## Prerequisites
 
-- Python 3.11 or later for ADK Python, or Node.js 24.13.0 or later for ADK TypeScript.
-- A [Gemini API key](https://aistudio.google.com/app/apikey) exported as `GOOGLE_API_KEY`, or credentials for another chat model supported by LangChain.
+Before you begin, verify that you have the following:
+
+- Python 3.11 or later for ADK Python, or Node.js 24.13.0 or later for ADK
+  TypeScript.
+- A [Gemini API key](https://aistudio.google.com/app/apikey) exported as
+  `GOOGLE_API_KEY`, or credentials for another chat model supported by
+  LangChain.
 
 ## Installation
 
-The `LangGraphAgent` class is built into ADK Python and ADK TypeScript. Install the corresponding ADK package together with LangGraph and a LangChain chat model provider package.
+The `LangGraphAgent` class is built into ADK Python and ADK TypeScript. Install
+the corresponding ADK package with LangGraph and a LangChain chat model provider
+package:
 
 === "Python"
 
     ```bash
-    pip install google-adk "langgraph>=1.0.10,<2" "langgraph-checkpoint>=4.1.1,<5" langchain-google-genai
+    pip install "google-adk>=2.15.0" "langgraph>=1.0.10,<2" \
+        "langgraph-checkpoint>=4.1.1,<5" langchain-google-genai
     ```
 
-    You can also install the LangGraph dependencies through the ADK `extensions` extra with `pip install "google-adk[extensions]"`, along with a chat model provider package such as `langchain-google-genai`. Because LangGraph is an optional dependency in ADK Python, import `LangGraphAgent` directly from `google.adk.agents.langgraph_agent` rather than `google.adk.agents`.
+    You can also install the LangGraph dependencies through the ADK `extensions`
+    extra with `pip install "google-adk[extensions]>=2.15.0"`, along with a chat
+    model provider package such as `langchain-google-genai`. Because LangGraph
+    is an optional dependency in ADK Python, import `LangGraphAgent` directly
+    from `google.adk.agents.langgraph_agent` rather than `google.adk.agents`.
 
 === "TypeScript"
 
     ```bash
-    npm install @google/adk @langchain/langgraph @langchain/core @langchain/google
+    npm install @google/adk@^2.3.0 @langchain/langgraph \
+        @langchain/core @langchain/google
     ```
 
 ## Use with agent
 
-Build and compile a LangGraph graph whose state includes a `messages` field, then pass the compiled graph to `LangGraphAgent`.
+Build and compile a LangGraph graph whose state includes a `messages` field,
+then pass the compiled graph to `LangGraphAgent`.
 
 ### Basic setup
 
-The following example compiles a single-node LangGraph graph with an in-memory checkpointer and exposes it as an ADK root agent.
+Compile a single-node LangGraph graph with an in-memory checkpointer and expose
+it as an ADK root agent:
 
 === "Python"
 
@@ -128,7 +155,9 @@ The following example compiles a single-node LangGraph graph with an in-memory c
 
 ### Use as a sub-agent
 
-You can delegate specialized requests to a `LangGraphAgent` from a parent ADK agent. Provide a clear `description` so the parent agent knows when to route requests to the LangGraph sub-agent.
+Delegate specialized requests to a `LangGraphAgent` from a parent ADK agent.
+Provide a clear `description` so the parent agent routes matching requests to
+the LangGraph sub-agent:
 
 === "Python"
 
@@ -222,42 +251,95 @@ You can delegate specialized requests to a `LangGraphAgent` from a parent ADK ag
 
 ## How it works
 
-During each turn, `LangGraphAgent` bridges ADK [sessions](/sessions/) and LangGraph graph state in four steps:
+During each turn, `LangGraphAgent` bridges ADK [sessions](/sessions/) and
+LangGraph graph state in four steps:
 
-1. **Derive the thread ID**: The agent builds a LangGraph runnable configuration with `configurable.thread_id` derived from the active ADK session.
-2. **Prepend the system instruction**: If you configured `instruction` and the graph does not already have saved messages for the current thread, the agent prepends a system message with `instruction`. When a checkpointer already stores prior messages for that thread, the agent does not re-send `instruction`.
+1. **Derive the thread ID**: The agent builds a LangGraph runnable configuration
+   with `configurable.thread_id` derived from the active ADK session.
+2. **Prepend the system instruction**: If you configure `instruction` and the
+   graph does not already have saved messages for the current thread, the agent
+   prepends a system message with `instruction`. When a checkpointer already
+   stores prior messages for that thread, the agent does not re-send
+   `instruction`.
 3. **Select session messages**:
-   - **With a checkpointer**: The agent assumes LangGraph persists earlier turns, skips any trailing non-user events, such as a parent coordinator's delegation event, and sends only the most recent contiguous sequence of user messages.
-   - **Without a checkpointer**: The agent replays all user messages and all prior responses authored by this `LangGraphAgent` from the ADK session event list. The agent excludes events authored by other agents, such as a parent coordinator.
-4. **Invoke the graph and yield an ADK event**: The agent invokes the compiled graph with `{ "messages": messages }` and the runnable configuration, extracts text from the last message in the returned `messages` list, and yields a single ADK `Event` authored by the agent.
+   - **With a checkpointer**: The agent assumes LangGraph persists earlier
+     turns, skips any trailing non-user events, such as a parent coordinator's
+     delegation event, and sends only the most recent contiguous sequence of
+     user messages.
+   - **Without a checkpointer**: The agent replays all user messages and all
+     prior responses authored by this `LangGraphAgent` from the ADK session
+     event list. The agent excludes events authored by other agents, such as a
+     parent coordinator.
+4. **Invoke the graph and yield an ADK event**: The agent invokes the compiled
+   graph with `{ "messages": messages }` and the runnable configuration,
+   extracts text from the last message in the returned `messages` list, and
+   yields a single ADK `Event` authored by the agent.
 
 ### Checkpointers and thread isolation
 
-When you compile a graph with a LangGraph checkpointer, such as `InMemorySaver` or a database-backed checkpointer, ADK maps each session to a LangGraph thread ID:
+When you compile a graph with a LangGraph checkpointer, such as an in-memory or
+database-backed checkpointer, ADK maps each session to a LangGraph thread ID:
 
-- **Python**: ADK automatically scopes `configurable.thread_id` to `(app_name, user_id, session_id)` to isolate checkpoint threads across apps and users even when session IDs match.
-- **TypeScript**: ADK passes `session.id` directly as `configurable.thread_id`. Ensure your session IDs are unique across users and applications if you share a persistent checkpointer backend.
+- **Python**: ADK automatically derives `configurable.thread_id` by hashing
+  `(app_name, user_id, session_id)` with SHA-256 to isolate checkpoint threads
+  across apps and users even when session IDs match.
+- **TypeScript**: ADK passes `session.id` directly as `configurable.thread_id`.
+  Ensure your session IDs are unique across users and applications if you share
+  a persistent checkpointer backend.
 
 !!! warning "Persistent checkpointers in Python"
 
-    When you use a persistent LangGraph checkpointer in Python, install `langgraph-checkpoint>=4.1.1`, included in `google-adk[extensions]`, and set `LANGGRAPH_STRICT_MSGPACK=true` in your environment before importing LangGraph and compiling the graph. This environment variable enables LangGraph's strict msgpack deserialization allowlist for saved checkpoints.
+    When you use a persistent LangGraph checkpointer in Python, install
+    `langgraph-checkpoint>=4.1.1`, included in `google-adk[extensions]`, and set
+    `LANGGRAPH_STRICT_MSGPACK=true` in your environment before importing
+    LangGraph and compiling the graph. This environment variable enables
+    LangGraph's strict msgpack deserialization allowlist for saved checkpoints.
+    See the
+    [LangGraph persistence documentation](https://docs.langchain.com/oss/python/langgraph/persistence)
+    for checkpointer setup and serialization details.
 
 ## Configuration options
 
-Use the following options when instantiating `LangGraphAgent`. The `LangGraphAgent` class also supports all standard `BaseAgent` options, such as `description`, `sub_agents` or `subAgents`, `before_agent_callback` or `beforeAgentCallback`, and `after_agent_callback` or `afterAgentCallback`.
+Use the following options when instantiating `LangGraphAgent`:
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `name` | `str` / `string` | Required | Unique agent identifier within the agent tree. The agent name cannot be `"user"`. |
-| `graph` | `CompiledStateGraph` / `CompiledGraphLike` | Required | Compiled LangGraph graph with a `messages` state key. In TypeScript, assert a `@langchain/langgraph` `CompiledStateGraph` to `CompiledGraphLike`. |
-| `instruction` | `str` / `string` | `""` | System instruction prepended as a system message when graph state has no existing messages. |
-| `description` | `str` / `string` | `""` | Short summary of the agent's capability, used by parent agents when deciding whether to delegate. |
+=== "Python"
+
+    | Option | Type | Default | Description |
+    | :--- | :--- | :--- | :--- |
+    | `name`{ style="white-space: nowrap" } | `str` | Required | Unique agent identifier within the agent tree. Must be a valid identifier and cannot be `"user"`. |
+    | `graph`{ style="white-space: nowrap" } | `CompiledStateGraph`{ style="white-space: nowrap" } | Required | Compiled LangGraph graph with a `messages` state key. |
+    | `instruction`{ style="white-space: nowrap" } | `str` | `""` | System instruction prepended as a system message when graph state has no existing messages. |
+    | `description`{ style="white-space: nowrap" } | `str` | `""` | Short summary of the agent's capability, used by parent agents when deciding whether to delegate. |
+
+    The `LangGraphAgent` class also supports standard `BaseAgent` options,
+    including `sub_agents`, `before_agent_callback`, and `after_agent_callback`.
+
+=== "TypeScript"
+
+    | Option | Type | Default | Description |
+    | :--- | :--- | :--- | :--- |
+    | `name`{ style="white-space: nowrap" } | `string` | Required | Unique agent identifier within the agent tree. Must be a valid identifier and cannot be `"user"`. |
+    | `graph`{ style="white-space: nowrap" } | `CompiledGraphLike`{ style="white-space: nowrap" } | Required | Compiled LangGraph graph with a `messages` state key. Assert a `@langchain/langgraph` `CompiledStateGraph` to `CompiledGraphLike`. |
+    | `instruction`{ style="white-space: nowrap" } | `string` | `""` | System instruction prepended as a system message when graph state has no existing messages. |
+    | `description`{ style="white-space: nowrap" } | `string` | `""` | Short summary of the agent's capability, used by parent agents when deciding whether to delegate. |
+
+    The `LangGraphAgent` class also supports standard `BaseAgent` options,
+    including `subAgents`, `beforeAgentCallback`, and `afterAgentCallback`.
 
 ## Limitations
 
-- **Text-only, non-live execution**: The `LangGraphAgent` class sends only the text of the first part, `parts[0]`, from each ADK session event to the graph and extracts only text content from the final returned message. The agent does not support non-text multimodal parts, such as images or audio, or bidirectional live streaming with `run_live` or `runLive`; non-text inputs can cause validation errors.
-- **Single final event per turn**: Intermediate LangGraph node steps and tool calls run inside the graph invocation, and the agent does not stream them as separate ADK events.
-- **Non-empty `messages` output required**: The compiled graph must return at least one message in its output `messages` list.
+Review the following limitations before using `LangGraphAgent`:
+
+- **Text-only, non-live execution**: The `LangGraphAgent` class sends only the
+  text of the first part, `parts[0]`, from each ADK session event to the graph
+  and extracts only text content from the final returned message. The agent does
+  not support non-text multimodal parts, such as images or audio, or
+  bidirectional live streaming; non-text inputs can cause validation errors.
+- **Single final event per turn**: Intermediate LangGraph node steps and tool
+  calls run inside the graph invocation, and the agent does not stream them as
+  separate ADK events.
+- **Non-empty `messages` output required**: The compiled graph must return at
+  least one message in its output `messages` list.
 
 ## Additional resources
 
@@ -267,6 +349,8 @@ Use the following options when instantiating `LangGraphAgent`. The `LangGraphAge
 - [LangGraph persistence and checkpointers (TypeScript)](https://docs.langchain.com/oss/javascript/langgraph/persistence)
 - [LangGraph on PyPI](https://pypi.org/project/langgraph/)
 - [LangGraph on GitHub (Python)](https://github.com/langchain-ai/langgraph)
-- [LangGraph.js on GitHub (TypeScript)](https://github.com/langchain-ai/langgraphjs)
-- [ADK TypeScript `LangGraphAgent` API reference](/api-reference/typescript/classes/LangGraphAgent.html)
+- [LangGraph.js on GitHub
+  (TypeScript)](https://github.com/langchain-ai/langgraphjs)
+- [ADK TypeScript `LangGraphAgent` API
+  reference](/api-reference/typescript/classes/LangGraphAgent.html)
 - [ADK Agents overview](/agents/)
