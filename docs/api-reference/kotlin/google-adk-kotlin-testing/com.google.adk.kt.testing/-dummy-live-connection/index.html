@@ -47,7 +47,7 @@
             </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
         </button>
         <div class="navigation-controls--break ui-kit_mobile-only"></div>
-        <div class="library-version" id="library-version">1.6.0
+        <div class="library-version" id="library-version">1.7.0
         </div>
         <div class="navigation-controls">
         <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
@@ -126,6 +126,25 @@
           </div>
         </div>
       </div>
+      <div data-togglable="TYPE">
+        <h2 class="tableheader">Types</h2>
+        <div class="table"><a data-name="1757476971%2FClasslikes%2F2101070448" anchor-label="ContextUpdate" id="1757476971%2FClasslikes%2F2101070448" data-filterable-set=":google-adk-kotlin-testing/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":google-adk-kotlin-testing/commonMain" data-filterable-set=":google-adk-kotlin-testing/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-context-update/index.html"><span>Context</span><wbr><span><span>Update</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1757476971%2FClasslikes%2F2101070448"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-testing/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="../../../google-adk-kotlin-core/com.google.adk.kt.annotations/-experimental-live-api/index.html"><span class="token annotation builtin">ExperimentalLiveApi</span></a></div></div><span class="token keyword">data </span><span class="token keyword">class </span><a href="-context-update/index.html">ContextUpdate</a>&nbsp;<span><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html"><span class="token annotation builtin">JvmOverloads</span></a>&nbsp;</span><span class="token keyword">constructor</span><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>systemInstruction<span class="token operator">: </span><a href="../../../google-adk-kotlin-core/com.google.adk.kt.types/-content/index.html">Content</a><span class="token operator">?</span><span class="token operator"> = </span>null<span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>tools<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="../../../google-adk-kotlin-core/com.google.adk.kt.types/-tool/index.html">Tool</a><span class="token operator">&gt;</span><span class="token operator">?</span><span class="token operator"> = </span>null</span></span><span class="token punctuation">)</span></div><div class="brief "><p class="paragraph">A <a href="send-context-update.html">sendContextUpdate</a> call as <a href="sent.html">sent</a> records it.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
       <div data-togglable="PROPERTY">
         <h2 class="tableheader">Properties</h2>
         <div class="table"><a data-name="-2028838988%2FProperties%2F2101070448" anchor-label="isClosed" id="-2028838988%2FProperties%2F2101070448" data-filterable-set=":google-adk-kotlin-testing/commonMain"></a>
@@ -153,7 +172,22 @@
                   </span></span></div>
               <div>
                 <div class="title">
-                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-testing/commonMain"><div class="symbol monospace"><span class="token keyword">val </span><a href="sent.html">sent</a><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">All messages sent to this connection in order: a <code class="lang-kotlin">List&lt;Content&gt;</code> from <a href="send-history.html">sendHistory</a>, a <a href="../../../google-adk-kotlin-core/com.google.adk.kt.models/-content-input/index.html">ContentInput</a> from <a href="send-content.html">sendContent</a>, or a <a href="../../../google-adk-kotlin-core/com.google.adk.kt.models/-realtime-input/index.html">RealtimeInput</a> from <a href="send-realtime.html">sendRealtime</a>. Sends made after <a href="close-session.html">closeSession</a> are still recorded.</p></div></div></div>
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-testing/commonMain"><div class="symbol monospace"><span class="token keyword">val </span><a href="sent.html">sent</a><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-any/index.html">Any</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">All messages sent to this connection in order: a <code class="lang-kotlin">List&lt;Content&gt;</code> from <a href="send-history.html">sendHistory</a>, a <a href="../../../google-adk-kotlin-core/com.google.adk.kt.models/-content-input/index.html">ContentInput</a> from <a href="send-content.html">sendContent</a>, a <a href="../../../google-adk-kotlin-core/com.google.adk.kt.models/-realtime-input/index.html">RealtimeInput</a> from <a href="send-realtime.html">sendRealtime</a>, or a <a href="-context-update/index.html">ContextUpdate</a> from <a href="send-context-update.html">sendContextUpdate</a>. Sends made after <a href="close-session.html">closeSession</a> are still recorded.</p></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1026770788%2FProperties%2F2101070448" anchor-label="serverEnding" id="-1026770788%2FProperties%2F2101070448" data-filterable-set=":google-adk-kotlin-testing/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":google-adk-kotlin-testing/commonMain" data-filterable-set=":google-adk-kotlin-testing/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="index.html#-1026770788%2FProperties%2F2101070448"><span>server</span><wbr><span><span>Ending</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1026770788%2FProperties%2F2101070448"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-testing/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">val </span><a href="index.html#-1026770788%2FProperties%2F2101070448">serverEnding</a><span class="token operator">: </span><a href="https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/-job/index.html">Job</a><span class="token operator">?</span></div></div></div>
                 </div>
               </div>
             </div>
@@ -233,6 +267,21 @@
               <div>
                 <div class="title">
                   <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-testing/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">suspend override </span><span class="token keyword">fun </span><a href="send-content.html"><span class="token function">sendContent</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">content<span class="token operator">: </span><a href="../../../google-adk-kotlin-core/com.google.adk.kt.types/-content/index.html">Content</a><span class="token punctuation">, </span></span><span class="parameter ">partial<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a></span></span><span class="token punctuation">)</span></div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1951814548%2FFunctions%2F2101070448" anchor-label="sendContextUpdate" id="1951814548%2FFunctions%2F2101070448" data-filterable-set=":google-adk-kotlin-testing/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":google-adk-kotlin-testing/commonMain" data-filterable-set=":google-adk-kotlin-testing/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="send-context-update.html"><span>send</span><wbr><span>Context</span><wbr><span><span>Update</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1951814548%2FFunctions%2F2101070448"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-testing/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">suspend override </span><span class="token keyword">fun </span><a href="send-context-update.html"><span class="token function">sendContextUpdate</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">systemInstruction<span class="token operator">: </span><a href="../../../google-adk-kotlin-core/com.google.adk.kt.types/-content/index.html">Content</a><span class="token operator">?</span><span class="token punctuation">, </span></span><span class="parameter ">tools<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="../../../google-adk-kotlin-core/com.google.adk.kt.types/-tool/index.html">Tool</a><span class="token operator">&gt;</span><span class="token operator">?</span></span></span><span class="token punctuation">)</span></div></div></div>
                 </div>
               </div>
             </div>
