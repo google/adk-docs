@@ -8,7 +8,7 @@ catalog_tags: ["code", "google"]
 # Environment Toolsets for ADK
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v1.29.0</span><span class="lst-kotlin">Kotlin v1.4.0</span><span class="lst-preview">Experimental</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v1.29.0</span><span class="lst-kotlin">Kotlin v1.4.0</span>
 </div>
 
 Some types of tasks, particularly coding and file operations, require an agent
@@ -29,6 +29,10 @@ implementation for use with the Environment Toolset framework.
 
 Enable local environment interactions by adding the ***EnvironmentToolset***
 with a ***LocalEnvironment*** instance to your agent's tools.
+
+!!! example "Experimental in Kotlin" 
+    The Environment Toolset feature is experimental in ADK Kotlin. This feature
+    may change in future releases and is not recommended for production use.
 
 === "Python"
 
@@ -86,7 +90,10 @@ with a ***LocalEnvironment*** instance to your agent's tools.
     ```
 
 For a full implementation example, see the
-[Local environment sample](https://github.com/google/adk-python/tree/main/contributing/samples/environment_and_skills/local_environment).
+[Local environment sample](https://github.com/google/adk-python/tree/main/contributing/samples/environment_and_skills/local_environment)
+for Python, or
+[LocalEnvironmentDemoAgent](https://github.com/google/adk-kotlin/blob/main/examples/src/main/kotlin/com/google/adk/kt/examples/environment/LocalEnvironmentDemoAgent.kt)
+for Kotlin.
 
 ### Try with agent
 
