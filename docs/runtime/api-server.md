@@ -199,7 +199,7 @@ Let's break down what's happening:
   the agent folder, for a user ID (`u_123`). You can replace `my_sample_agent`
   with the name of your agent folder and `u_123` with a specific user ID.
 * `{"sessionId": "s_123", "state": {"key1": "value1", "key2": 42}}`: This parameter specifies
-  the `sessionId` (optional; if omitted, a random UUID is generated) and the
+  request body specifies an optional `sessionId` and an optional, pre-existing
   agent's pre-existing `state` (optional). You can also include an `events` array
   to initialize the session with a history. Note that any client-supplied events
   claiming to be ADK-generated (e.g., containing long-running tool IDs,
