@@ -317,20 +317,19 @@ the storage backend that best suits your needs:
 === "Go"
 
     ```go
-    import "google.golang.org/adk/v2/session"
+    import "google.golang.org/adk/v2/session/vertexai"
 
-    // 2. VertexAIService
     // Before running, ensure your environment is authenticated:
     // gcloud auth application-default login
-    // export GOOGLE_CLOUD_PROJECT="your-gcp-project-id"
-    // export GOOGLE_CLOUD_LOCATION="your-gcp-location"
 
-    modelName := "gemini-flash-latest" // Replace with your desired model
-    vertexService, err := session.VertexAIService(ctx, modelName)
+    sessionService, err := vertexai.NewSessionService(ctx, vertexai.VertexAIServiceConfig{
+        ProjectID: "your-gcp-project-id",
+        Location:  "us-central1",
+        // The numeric reasoning engine ID.
+        ReasoningEngine: "1234567890",
+    })
     if err != nil {
-      log.Printf("Could not initialize VertexAIService (this is expected if the gcloud project is not set): %v", err)
-    } else {
-      fmt.Println("Successfully initialized VertexAIService.")
+        log.Fatal(err)
     }
     ```
 
@@ -401,24 +400,62 @@ For more information on connecting to Google Cloud from ADK agents, see
 * **How it works:** Connects to a relational database (e.g., PostgreSQL, MySQL,
   SQLite) to store session data persistently in tables.
 * **Persistence:** Yes. Data survives application restarts.
-* **Requires:** A configured database and the `db` extra, installed with
-  `pip install google-adk[db]`.
+* **Requires:** A configured database. In Python, also the `db` extra,
+  installed with `pip install google-adk[db]`. In Go, a
+  [GORM](https://gorm.io/) driver for your database.
 * **Best for:** Applications needing reliable, persistent storage that you
   manage yourself.
 
-```py
-from google.adk.sessions import DatabaseSessionService
-# Example using a local SQLite file:
-# Note: The implementation requires an async database driver.
-# For SQLite, use 'sqlite+aiosqlite' instead of 'sqlite' to ensure async compatibility.
-db_url = "sqlite+aiosqlite:///./my_agent_data.db"
-session_service = DatabaseSessionService(db_url=db_url)
-```
+=== "Python"
+
+    ```py
+    from google.adk.sessions import DatabaseSessionService
+    # Example using a local SQLite file:
+    # Note: The implementation requires an async database driver.
+    # For SQLite, use 'sqlite+aiosqlite' instead of 'sqlite' to ensure async compatibility.
+    db_url = "sqlite+aiosqlite:///./my_agent_data.db"
+    session_service = DatabaseSessionService(db_url=db_url)
+    ```
+
+=== "Go"
+
+    ```go
+    import (
+        "log"    
+        "github.com/glebarez/sqlite"
+        "gorm.io/gorm"
+
+        "google.golang.org/adk/v2/session/database"
+    )
+
+    // Example using a local SQLite file. Any GORM dialector works, for
+    // example gorm.io/driver/postgres for PostgreSQL.
+    sessionService, err := database.NewSessionService(sqlite.Open("my_agent_data.db"), &gorm.Config{})
+    if err != nil {
+        log.Fatal(err)
+    }
+    // Creates the tables and adds any columns a newer ADK release needs.
+    // Run it every time the application starts.
+    if err := database.AutoMigrate(sessionService); err != nil {
+        log.Fatal(err)
+    }
+    ```
+
+    !!! warning "Run `AutoMigrate` on every startup"
+
+        The Go session service does not create or update its tables. Call
+        `database.AutoMigrate` each time your application starts, before it
+        serves traffic. It creates missing tables and columns and does not
+        drop existing ones, so a database keeps working after an ADK upgrade
+        adds a column. It can also change the type of an existing column to
+        match what ADK expects. If you manage the schema yourself instead of
+        running `AutoMigrate`, add the new columns before deploying the ADK
+        release that introduces them. Otherwise, writes to that table fail.
 
 #### Concurrency and locking
 
-The `DatabaseSessionService` ensures data integrity during concurrent operations
-through a two-tiered locking architecture:
+In Python, the `DatabaseSessionService` ensures data integrity during concurrent
+operations through a two-tiered locking architecture:
 
 * **In-Process locking:** The service uses an internal, in-process lock to
   serialize `append_event` calls for the same session. This prevents race
@@ -431,10 +468,10 @@ through a two-tiered locking architecture:
 
 !!! warning "Async driver requirement"
 
-    `DatabaseSessionService` requires an async database driver. When using
-    SQLite, you must use `sqlite+aiosqlite` instead of `sqlite` in your
-    connection string. For other databases (PostgreSQL, MySQL), ensure you're
-    using an async-compatible driver, such as `asyncpg` for PostgreSQL,
+    In Python, `DatabaseSessionService` requires an async database driver.
+    When using SQLite, you must use `sqlite+aiosqlite` instead of `sqlite` in
+    your connection string. For other databases (PostgreSQL, MySQL), ensure
+    you're using an async-compatible driver, such as `asyncpg` for PostgreSQL,
     `aiomysql` for MySQL.
 
 !!! note "Session database schema change in ADK Python v1.22.0"

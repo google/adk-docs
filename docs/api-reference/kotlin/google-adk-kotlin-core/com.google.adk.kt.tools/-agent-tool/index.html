@@ -47,7 +47,7 @@
             </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
         </button>
         <div class="navigation-controls--break ui-kit_mobile-only"></div>
-        <div class="library-version" id="library-version">1.0.0
+        <div class="library-version" id="library-version">1.7.0
         </div>
         <div class="navigation-controls">
         <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
@@ -104,10 +104,10 @@
     <h1 class="cover"><span>Agent</span><wbr><span><span>Tool</span></span></h1>
     <div class="platform-hinted  with-platform-tabs" data-platform-hinted="data-platform-hinted">
       <div class="platform-bookmarks-row" data-toggle-list="data-toggle-list"><button class="platform-bookmark" data-filterable-current=":google-adk-kotlin-core/commonMain" data-filterable-set=":google-adk-kotlin-core/commonMain" data-active="" data-toggle=":google-adk-kotlin-core/commonMain">common</button></div>
-<div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-core/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">class </span><a href="index.html">AgentTool</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>agent<span class="token operator">: </span><a href="../../com.google.adk.kt.agents/-base-agent/index.html">BaseAgent</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>skipSummarization<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>includePlugins<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">true</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>propagateGroundingMetadata<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span></span></span><span class="token punctuation">)</span> : <a href="../-base-tool/index.html">BaseTool</a></div><p class="paragraph">A tool that wraps a <a href="../../com.google.adk.kt.agents/-base-agent/index.html">BaseAgent</a>.</p><p class="paragraph">This tool allows an agent to be called as a tool within a larger application. The agent's input schema is used to define the tool's input parameters, and the agent's output is returned as the tool's result.</p></div>    </div>
+<div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-core/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">class </span><a href="index.html">AgentTool</a><span class="token punctuation">(</span><span class="parameters "><span class="parameter "><span class="token keyword">val </span>agent<span class="token operator">: </span><a href="../../com.google.adk.kt.agents/-base-agent/index.html">BaseAgent</a><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>skipSummarization<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>includePlugins<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">true</span><span class="token punctuation">, </span></span><span class="parameter "><span class="token keyword">val </span>propagateGroundingMetadata<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span></span></span><span class="token punctuation">)</span> : <a href="../-base-tool/index.html">BaseTool</a></div><p class="paragraph">A tool that wraps a <a href="../../com.google.adk.kt.agents/-base-agent/index.html">BaseAgent</a>.</p><p class="paragraph">This tool allows an agent to be called as a tool within a larger application. The agent's input schema is used to define the tool's input parameters, and the agent's output is returned as the tool's result: the text, code and code output of its last event with content or, if that has none, the last error message it reported. An <a href="../../com.google.adk.kt.agents/-llm-agent/index.html">LlmAgent</a> whose tree sets an agent mode runs as a workflow node; any other agent keeps the classic flow, so its tree may not set a mode. The agent itself can't be a single-turn or task agent.</p></div>    </div>
   </div>
   <div class="tabbedcontent">
-    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button></div>
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button><button class="section-tab" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION,EXTENSION_PROPERTY,EXTENSION_FUNCTION">Members &amp; Extensions</button></div>
     <div class="tabs-section-body">
       <div data-togglable="CONSTRUCTOR">
         <h2 class="tableheader">Constructors</h2>
@@ -187,6 +187,23 @@
               </div>
             </div>
           </div>
+<a data-name="-2143125776%2FProperties%2F-1855338903" anchor-label="behavior" id="-2143125776%2FProperties%2F-1855338903" data-filterable-set=":google-adk-kotlin-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":google-adk-kotlin-core/commonMain" data-filterable-set=":google-adk-kotlin-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../-base-tool/behavior.html"><span><span>behavior</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-2143125776%2FProperties%2F-1855338903"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted  with-platform-tabs" data-platform-hinted="data-platform-hinted">
+                    <div class="platform-bookmarks-row" data-toggle-list="data-toggle-list"><button class="platform-bookmark" data-filterable-current=":google-adk-kotlin-core/commonMain" data-filterable-set=":google-adk-kotlin-core/commonMain" data-active="" data-toggle=":google-adk-kotlin-core/commonMain">common</button></div>
+<div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="../../com.google.adk.kt.annotations/-experimental-live-api/index.html"><span class="token annotation builtin">ExperimentalLiveApi</span></a></div></div><span class="token keyword">open </span><span class="token keyword">val </span><a href="../-base-tool/behavior.html">behavior</a><span class="token operator">: </span><a href="../../com.google.adk.kt.types/-behavior/index.html">Behavior</a><span class="token operator">?</span><span class="token operator"> = </span>null</div><div class="brief "><p class="paragraph">How a live run declares this tool to the model: <a href="../../com.google.adk.kt.types/-behavior/-n-o-n_-b-l-o-c-k-i-n-g/index.html">Behavior.NON_BLOCKING</a> lets the model keep the conversation going while a call is pending, <a href="../../com.google.adk.kt.types/-behavior/-b-l-o-c-k-i-n-g/index.html">Behavior.BLOCKING</a> makes it wait for the response, and <a href="../../com.google.adk.kt.types/-behavior/-u-n-s-p-e-c-i-f-i-e-d/index.html">Behavior.UNSPECIFIED</a>, or <code class="lang-kotlin">null</code> without a <a href="../-base-tool/response-scheduling.html">responseScheduling</a>, leaves the tool's declaration as it is. Override it with <a href="../../com.google.adk.kt.types/-behavior/-n-o-n_-b-l-o-c-k-i-n-g/index.html">Behavior.NON_BLOCKING</a> on a tool whose <a href="../-base-tool/run.html">run</a> returns a Flow; a tool that doesn't stream still runs to completion before the live run reads the model's next message. A <a href="../../com.google.adk.kt.annotations/-tool/index.html">com.google.adk.kt.annotations.Tool</a> function returning a Flow, or a <code class="lang-kotlin">BasePublisherTool</code>, is declared non-blocking without it.</p></div></div>                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
 <a data-name="-1421961342%2FProperties%2F-1855338903" anchor-label="customMetadata" id="-1421961342%2FProperties%2F-1855338903" data-filterable-set=":google-adk-kotlin-core/commonMain"></a>
           <div class="table-row table-row_content" data-filterable-current=":google-adk-kotlin-core/commonMain" data-filterable-set=":google-adk-kotlin-core/commonMain">
             <div class="main-subrow keyValue ">
@@ -255,6 +272,23 @@
               </div>
             </div>
           </div>
+<a data-name="275492096%2FProperties%2F-1855338903" anchor-label="isStreaming" id="275492096%2FProperties%2F-1855338903" data-filterable-set=":google-adk-kotlin-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":google-adk-kotlin-core/commonMain" data-filterable-set=":google-adk-kotlin-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../-base-tool/is-streaming.html"><span>is</span><wbr><span><span>Streaming</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="275492096%2FProperties%2F-1855338903"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted  with-platform-tabs" data-platform-hinted="data-platform-hinted">
+                    <div class="platform-bookmarks-row" data-toggle-list="data-toggle-list"><button class="platform-bookmark" data-filterable-current=":google-adk-kotlin-core/commonMain" data-filterable-set=":google-adk-kotlin-core/commonMain" data-active="" data-toggle=":google-adk-kotlin-core/commonMain">common</button></div>
+<div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-core/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">val </span><a href="../-base-tool/is-streaming.html">isStreaming</a><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-boolean/index.html">Boolean</a><span class="token operator"> = </span><span class="token boolean">false</span></div><div class="brief "><p class="paragraph">Overridden by the framework's generated, reflective and publisher-based tools, which always stream in a live run, so a live run can declare them non-blocking before they run. For framework use only; it may change without notice.</p></div></div>                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
 <a data-name="-1141005481%2FProperties%2F-1855338903" anchor-label="name" id="-1141005481%2FProperties%2F-1855338903" data-filterable-set=":google-adk-kotlin-core/commonMain"></a>
           <div class="table-row table-row_content" data-filterable-current=":google-adk-kotlin-core/commonMain" data-filterable-set=":google-adk-kotlin-core/commonMain">
             <div class="main-subrow keyValue ">
@@ -289,6 +323,23 @@
               </div>
             </div>
           </div>
+<a data-name="2109819821%2FProperties%2F-1855338903" anchor-label="responseScheduling" id="2109819821%2FProperties%2F-1855338903" data-filterable-set=":google-adk-kotlin-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":google-adk-kotlin-core/commonMain" data-filterable-set=":google-adk-kotlin-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../-base-tool/response-scheduling.html"><span>response</span><wbr><span><span>Scheduling</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2109819821%2FProperties%2F-1855338903"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted  with-platform-tabs" data-platform-hinted="data-platform-hinted">
+                    <div class="platform-bookmarks-row" data-toggle-list="data-toggle-list"><button class="platform-bookmark" data-filterable-current=":google-adk-kotlin-core/commonMain" data-filterable-set=":google-adk-kotlin-core/commonMain" data-active="" data-toggle=":google-adk-kotlin-core/commonMain">common</button></div>
+<div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="../../com.google.adk.kt.annotations/-experimental-live-api/index.html"><span class="token annotation builtin">ExperimentalLiveApi</span></a></div></div><span class="token keyword">open </span><span class="token keyword">val </span><a href="../-base-tool/response-scheduling.html">responseScheduling</a><span class="token operator">: </span><a href="../../com.google.adk.kt.types/-function-response-scheduling/index.html">FunctionResponseScheduling</a><span class="token operator">?</span><span class="token operator"> = </span>null</div><div class="brief "><p class="paragraph">When a live model reacts to this tool's responses: <a href="../../com.google.adk.kt.types/-function-response-scheduling/-s-i-l-e-n-t/index.html">FunctionResponseScheduling.SILENT</a> only adds them to its context, <a href="../../com.google.adk.kt.types/-function-response-scheduling/-w-h-e-n_-i-d-l-e/index.html">FunctionResponseScheduling.WHEN_IDLE</a> reacts once the model is idle, and <a href="../../com.google.adk.kt.types/-function-response-scheduling/-i-n-t-e-r-r-u-p-t/index.html">FunctionResponseScheduling.INTERRUPT</a> reacts at once. A streaming tool can choose differently for one value by emitting a <a href="../../com.google.adk.kt.types/-function-response/index.html">com.google.adk.kt.types.FunctionResponse</a> that sets <code class="lang-kotlin">scheduling</code>. With a <code class="lang-kotlin">null</code> <a href="../-base-tool/behavior.html">behavior</a>, a tool that sets it is declared non-blocking in a live run.</p></div></div>                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
 <a data-name="46512264%2FProperties%2F-1855338903" anchor-label="skipSummarization" id="46512264%2FProperties%2F-1855338903" data-filterable-set=":google-adk-kotlin-core/commonMain"></a>
           <div class="table-row table-row_content" data-filterable-current=":google-adk-kotlin-core/commonMain" data-filterable-set=":google-adk-kotlin-core/commonMain">
             <div class="main-subrow keyValue ">
@@ -310,7 +361,24 @@
       </div>
       <div data-togglable="FUNCTION">
         <h2 class="tableheader">Functions</h2>
-        <div class="table"><a data-name="-901526112%2FFunctions%2F-1855338903" anchor-label="close" id="-901526112%2FFunctions%2F-1855338903" data-filterable-set=":google-adk-kotlin-core/commonMain"></a>
+        <div class="table"><a data-name="1982735173%2FFunctions%2F-1855338903" anchor-label="asNode" id="1982735173%2FFunctions%2F-1855338903" data-filterable-set=":google-adk-kotlin-core/commonMain"></a>
+          <div class="table-row table-row_content" data-togglable="EXTENSION_FUNCTION" data-filterable-current=":google-adk-kotlin-core/commonMain" data-filterable-set=":google-adk-kotlin-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="../../com.google.adk.kt.workflow/as-node.html"><span>as</span><wbr><span><span>Node</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1982735173%2FFunctions%2F-1855338903"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted  with-platform-tabs" data-platform-hinted="data-platform-hinted">
+                    <div class="platform-bookmarks-row" data-toggle-list="data-toggle-list"><button class="platform-bookmark" data-filterable-current=":google-adk-kotlin-core/commonMain" data-filterable-set=":google-adk-kotlin-core/commonMain" data-active="" data-toggle=":google-adk-kotlin-core/commonMain">common</button></div>
+<div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-core/commonMain"><div class="symbol monospace"><div class="block"><div class="block"><span class="token annotation builtin">@</span><a href="../../com.google.adk.kt.annotations/-experimental-workflow-api/index.html"><span class="token annotation builtin">ExperimentalWorkflowApi</span></a></div><div class="block"><span class="token annotation builtin">@</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.jvm/-jvm-overloads/index.html"><span class="token annotation builtin">JvmOverloads</span></a></div></div><span class="token keyword">fun </span><a href="../-base-tool/index.html">BaseTool</a><span class="token punctuation">.</span><a href="../../com.google.adk.kt.workflow/as-node.html"><span class="token function">asNode</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">name<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator"> = </span>this.name<span class="token punctuation">, </span></span><span class="parameter ">config<span class="token operator">: </span><a href="../../com.google.adk.kt.workflow/-node-config/index.html">NodeConfig</a><span class="token operator"> = </span>NodeConfig()</span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../com.google.adk.kt.workflow/-node/index.html">Node</a></div><div class="brief "><p class="paragraph">Returns a workflow node that runs this tool as a fixed step: the predecessor's output becomes the tool's arguments, and the tool's result becomes the node's output.</p></div></div>                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-901526112%2FFunctions%2F-1855338903" anchor-label="close" id="-901526112%2FFunctions%2F-1855338903" data-filterable-set=":google-adk-kotlin-core/commonMain"></a>
           <div class="table-row table-row_content" data-filterable-current=":google-adk-kotlin-core/commonMain" data-filterable-set=":google-adk-kotlin-core/commonMain">
             <div class="main-subrow keyValue ">
               <div class=""><span class="inline-flex">
