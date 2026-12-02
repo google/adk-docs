@@ -84,11 +84,10 @@ with a ***LocalEnvironment*** instance to your agent's tools.
         )
     ```
 
-For a full implementation example, see the
-[Local environment sample](https://github.com/google/adk-python/tree/main/contributing/samples/environment_and_skills/local_environment)
-for Python, or
-[LocalEnvironmentDemoAgent](https://github.com/google/adk-kotlin/blob/main/examples/src/main/kotlin/com/google/adk/kt/examples/environment/LocalEnvironmentDemoAgent.kt)
-for Kotlin.
+For full implementation details, see the following code examples:
+- Python: [Local environment sample](https://github.com/google/adk-python/tree/main/contributing/samples/environment_and_skills/local_environment)
+for Python,
+- Kotlin: [LocalEnvironmentDemoAgent](https://github.com/google/adk-kotlin/blob/main/examples/src/main/kotlin/com/google/adk/kt/examples/environment/LocalEnvironmentDemoAgent.kt)
 
 ### Try with agent
 
