@@ -201,7 +201,6 @@ Let's break down what's happening:
 * `{"sessionId": "s_123", "state": {"key1": "value1", "key2": 42}}`: This
   request body specifies an optional `sessionId` and an optional, pre-existing
   `state` for the agent. If you omit `sessionId`, the API server generates a
-  claiming to be ADK-generated (e.g., containing long-running tool IDs,
   non-default actions, or ADK reserved function calls) will be rejected with
   a 400 Bad Request error.
 
