@@ -200,7 +200,7 @@ Let's break down what's happening:
   with the name of your agent folder and `u_123` with a specific user ID.
 * `{"sessionId": "s_123", "state": {"key1": "value1", "key2": 42}}`: This
   request body specifies an optional `sessionId` and an optional, pre-existing
-  agent's pre-existing `state` (optional). You can also include an `events` array
+  `state` for the agent. If you omit `sessionId`, the API server generates a
   to initialize the session with a history. Note that any client-supplied events
   claiming to be ADK-generated (e.g., containing long-running tool IDs,
   non-default actions, or ADK reserved function calls) will be rejected with
