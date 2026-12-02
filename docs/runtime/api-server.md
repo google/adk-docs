@@ -201,7 +201,7 @@ Let's break down what's happening:
 * `{"sessionId": "s_123", "state": {"key1": "value1", "key2": 42}}`: This
   request body specifies an optional `sessionId` and an optional, pre-existing
   `state` for the agent. If you omit `sessionId`, the API server generates a
-  a 400 Bad Request error.
+  400 Bad Request error.
 
 This should return the session information if it was created successfully. The
 output should appear similar to:
