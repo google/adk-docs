@@ -198,7 +198,7 @@ Let's break down what's happening:
   creates a new session for your agent `my_sample_agent`, which is the name of
   the agent folder, for a user ID (`u_123`). You can replace `my_sample_agent`
   with the name of your agent folder and `u_123` with a specific user ID.
-* `{"sessionId": "s_123", "state": {"key1": "value1", "key2": 42}}`: This parameter specifies
+* `{"sessionId": "s_123", "state": {"key1": "value1", "key2": 42}}`: This
   request body specifies an optional `sessionId` and an optional, pre-existing
   agent's pre-existing `state` (optional). You can also include an `events` array
   to initialize the session with a history. Note that any client-supplied events
