@@ -20,19 +20,14 @@ framework for configuring and using local or remote execution environments with
 ADK agents. ADK provides a [***LocalEnvironment***](#local-environment)
 implementation for use with the Environment Toolset framework.
 
-!!! example "Experimental"
-    The Environment Toolset feature is experimental and may be updated.
-    We welcome your
-    [feedback](https://github.com/google/adk-python/issues/new?template=feature_request.md)!
+!!! example "Experimental in Kotlin"
+    The Environment Toolset feature is experimental in ADK Kotlin. This feature
+    may change in future releases and is not recommended for production use.
 
 ## Get started
 
 Enable local environment interactions by adding the ***EnvironmentToolset***
 with a ***LocalEnvironment*** instance to your agent's tools.
-
-!!! example "Experimental in Kotlin" 
-    The Environment Toolset feature is experimental in ADK Kotlin. This feature
-    may change in future releases and is not recommended for production use.
 
 === "Python"
 
@@ -182,10 +177,6 @@ agent can run within a local compute environment:
     environment. Exercise caution and consider implementing human
     permission checks before allowing agents to change files and execute
     commands.
-
-Commands executed with ***LocalEnvironment*** use
-`asyncio.create_subprocess_shell`, ensuring that the agent remains responsive
-during long-running tasks.
 
 ### File persistence {#file-persistence}
 
