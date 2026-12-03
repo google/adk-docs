@@ -17,7 +17,7 @@ The `LangchainTool` wrapper adapts [LangChain](https://docs.langchain.com/) tool
 
 - **Reuse existing LangChain tools**: Bring prebuilt and custom LangChain tools into ADK agents without rewriting execution logic or parameter schemas.
 - **Structured parameter validation**: Wrap structured tools backed by Pydantic models, Zod schemas, or JSON Schema definitions so the model receives typed argument declarations.
-- **Direct tool responses**: Return raw tool output directly to the caller without an extra model summarization step when a wrapped tool in ADK Python sets `return_direct=True`.
+- **Direct tool responses**: Return raw tool output directly to the caller without an extra model summarization step when a wrapped tool sets parameter `return_direct=True`.
 
 ## Prerequisites
 
