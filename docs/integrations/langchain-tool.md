@@ -262,12 +262,16 @@ tools:
 
 ## Limitations
 
-- **Required execution method**: In ADK Python, the wrapped object must define a
-  `run` or `_run` method, and a `StructuredTool` must define `func`,
-  `coroutine`, or a subclass `_run` override, or initialization raises
-  `ValueError`. In ADK TypeScript, the wrapped object must define `invoke`,
-  `call`, `run`, `func`, `_run`, or `_call`, or initialization throws
-  `TypeError`.
+- **Required execution method**: LangChain tools must include specific syntax
+  to work effectively with your ADK agent. 
+    -   **ADK Python:** The wrapped object must define a
+        `run` or `_run` method, and a `StructuredTool` must define `func`,
+        `coroutine`, or a subclass `_run` override, or initialization raises
+        `ValueError`.
+    -   **ADK TypeScript:** The wrapped object must define `invoke`,
+        `call`, `run`, `func`, `_run`, or `_call`, or initialization throws
+        `TypeError`.
+
 - **LangChain runtime-injected parameters**: LangChain tools that rely on
   LangGraph-specific runtime injection, such as `ToolRuntime` or `Command` state
   updates, require a LangGraph execution runtime, and `LangchainTool` does not
@@ -280,5 +284,4 @@ tools:
 - [LangChain YouTube search sample (Python)](https://github.com/google/adk-python/tree/main/contributing/samples/integrations/langchain_youtube_search_agent)
 - [LangChain Tools Documentation (Python)](https://docs.langchain.com/oss/python/langchain/tools)
 - [LangChain Tools Documentation (JavaScript/TypeScript)](https://docs.langchain.com/oss/javascript/langchain/tools)
-- [google-adk on PyPI](https://pypi.org/project/google-adk/)
 - [@google/adk-integrations on npm](https://www.npmjs.com/package/@google/adk-integrations)
