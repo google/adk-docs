@@ -47,6 +47,9 @@ Follow the instructions below to install this integration.
     npm install @google/adk @google/adk-integrations @langchain/core zod
     ```
 
+!!! tip "LangChain community tool packages"
+    if you are using LangChain community tool packages, make sure you also install them into your ADK agent development environment.
+
 ## Use with agent
 
 Wrap a LangChain tool with `LangchainTool` and pass it to your agent's `tools`
