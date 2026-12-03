@@ -44,6 +44,6 @@ applications with ADK. Explore our collection below and happy building:
 
     Discover sample agents for retail, travel, customer service, and more!
 
-    [:octicons-arrow-right-24: Discover adk-samples](https://github.com/google/adk-samples){:target="_blank"}
+    [:octicons-arrow-right-24: Discover adk-samples](. - o){:target="_blank"}
 
 </div>
