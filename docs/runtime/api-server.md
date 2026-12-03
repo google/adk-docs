@@ -119,7 +119,7 @@ Use the following command to run your agent in an ADK API server:
     The ADK Kotlin server serves the agent under its `name`, which is the app 
     name you use in requests.
 
-This command will launch a local web server, where you can run cURL commands or
+This command launches local web server, and you can access it with cURL commands or
 send API requests to test your agent. Generally, the server is available at
 `http://localhost:8000`.
 
