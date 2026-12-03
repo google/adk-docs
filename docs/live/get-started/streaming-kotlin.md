@@ -22,14 +22,14 @@ Voice and video streaming requires a Gemini model that supports the Live API.
 Find the supported **model IDs** in the documentation:
 
 - [Supported models for live agents](../models.md)
-- [Google AI Studio: Gemini Live API](https://ai.google.dev/gemini-api/docs/models#live-api)
+- [Google AI Studio: Gemini Live API](https://ai.google.dev/gemini-api/docs/models#audio-models)
 - [Google Cloud Agent Platform: Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api)
 
 ## Set up your environment and install ADK {#setup-environment-install-adk}
 
 Before you start, verify that you have the following tools installed:
 
-- Java 17 or later
+- JDK 17 or higher
 - Gradle 8.0 or later
 
 Gradle downloads the required ADK Kotlin dependencies,
