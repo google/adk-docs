@@ -11,7 +11,7 @@ catalog_tags: ["connectors"]
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python</span><span class="lst-typescript">TypeScript</span>
 </div>
 
-In Agent Development Kit (ADK) Python and ADK TypeScript, the `LangchainTool` wrapper adapts [LangChain](https://docs.langchain.com/) tools and LangChain-compatible tool objects so your ADK agents can call them directly. Instead of rewriting existing tool definitions, you wrap a tool instance and register it in your agent's `tools` list. The adapter translates parameter schemas into model-compatible function declarations, preserves tool metadata, and forwards arguments during execution.
+The `LangchainTool` wrapper adapts [LangChain](https://docs.langchain.com/) tools and LangChain-compatible tool objects so your ADK agents can call them directly. Instead of rewriting existing tool definitions, you wrap a tool instance and register it in your agent's `tools` list. The adapter translates parameter schemas into model-compatible function declarations, preserves tool metadata, and forwards arguments during execution.
 
 ## Use cases
 
