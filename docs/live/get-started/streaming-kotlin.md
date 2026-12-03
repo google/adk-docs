@@ -86,7 +86,7 @@ application {
 
 ### SearchAgent.kt
 
-Create the definition of you live agent using the following code 
+Create the definition of your live agent using the following code 
 example. For `modelName`, verify the latest model ID that supports the Live API in
 [Supported models for voice and video streaming](#supported-models).
 
