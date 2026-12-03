@@ -28,9 +28,7 @@ Use the following command to run your agent in an ADK API server:
 
 === "Go"
 
-    In Go, there is no standalone `adk` CLI. Instead, you embed the launcher
-    directly in your agent's `main.go`. The `full.NewLauncher()` helper bundles
-    the REST API, Web UI, and other modes into a single binary:
+    Embed the ADK Go launcher directly in your agent's `main.go` file:
 
     ```go title="main.go"
     import (
@@ -47,27 +45,24 @@ Use the following command to run your agent in an ADK API server:
     }
     ```
 
-    Then start the API server by passing the `web` and `api` subcommands on
+    Start the API server by passing the `web` and `api` subcommands on
     the command line:
 
     ```shell
-    go run agent.go web api
+    go run agent.go web -port 8000 api
     ```
-
-    The `web` keyword activates the HTTP server. `api` adds the ADK REST API
-    backend and registers all routes under the `/api` path prefix by default.
 
 === "Java"
 
-    Make sure to update the port number.
     === "Maven"
         With Maven, compile and run the ADK web server:
         ```console
         mvn compile exec:java \
-         -Dexec.args="--adk.agents.source-dir=src/main/java/agents --server.port=8080"
+         -Dexec.args="--adk.agents.source-dir=src/main/java/agents --server.port=8000"
         ```
     === "Gradle"
-        With Gradle, the `build.gradle` or `build.gradle.kts` build file should have the following Java plugin in its plugins section:
+        Add the Java plugin in its plugins section of `build.gradle` or 
+        `build.gradle.kts`:
 
         ```groovy
         plugins {
@@ -75,30 +70,28 @@ Use the following command to run your agent in an ADK API server:
             // other plugins
         }
         ```
-        Then, elsewhere in the build file, at the top-level, create a new task:
+
+        In the build file, at the top-level, create a new task:
 
         ```groovy
         tasks.register('runADKWebServer', JavaExec) {
             dependsOn classes
             classpath = sourceSets.main.runtimeClasspath
             mainClass = 'com.google.adk.web.AdkWebServer'
-            args '--adk.agents.source-dir=src/main/java/agents', '--server.port=8080'
+            args '--adk.agents.source-dir=src/main/java/agents', '--server.port=8000'
         }
         ```
 
-        Finally, on the command-line, run the following command:
+        Run the following command to start the API Server:
+
         ```console
         gradle runADKWebServer
         ```
 
-
-    In Java, both the Dev UI and the API server are bundled together.
-
 === "Kotlin"
 
-    In Kotlin, there is no standalone `adk` CLI. Instead, add the webserver
-    library to your build and start an `AdkApiServer` from your agent's
-    `main` function:
+    Add the ADK webserver library to your build and start an 
+    `AdkApiServer` from your agent's `main` function:
 
     ```kotlin title="build.gradle.kts (add to dependencies)"
     implementation("com.google.adk:google-adk-kotlin-webserver:1.5.0")
@@ -116,26 +109,23 @@ Use the following command to run your agent in an ADK API server:
     }
     ```
 
-    Then run the main class, for example with the Gradle `application`
+    Run the main class, for example with the Gradle `application`
     plugin:
 
     ```shell
     gradle run
     ```
 
-    The server serves the agent under its `name`, which is the app name you
-    use in requests. It listens on `127.0.0.1` port **8080** by default; to
-    change the port, pass it to `inMemory`, for example
-    `AdkServerConfig.inMemory(rootAgent, port = 8000)`. `AdkApiServer` serves
-    the REST API only. To serve the Dev UI as well, use `AdkDevServer`.
+    The ADK Kotlin server serves the agent under its `name`, which is the app 
+    name you use in requests.
 
 This command will launch a local web server, where you can run cURL commands or
 send API requests to test your agent. By default, the server runs on
 `http://localhost:8000`.
 
-!!! tip "Advanced Usage and Debugging"
+!!! tip "Default port for Go and Kotlin: 8080"
 
-    For a complete reference on all available endpoints, request/response formats, and tips for debugging (including how to use the interactive API documentation), see the **ADK API Server Guide** below.
+    Both ADK Go and ADK Kotlin use port `8080` by default if you do not set a port.
 
 ## Test locally
 
@@ -150,81 +140,6 @@ parent_folder/
 └── my_sample_agent/  <-- For TypeScript, run commands from here
     └── agent.py (or Agent.java or agent.ts)
 ```
-
-**Launch the Local Server**
-
-Next, launch the local server using the commands listed above.
-
-The output should appear similar to:
-
-=== "Python"
-
-    ```shell
-    INFO:     Started server process [12345]
-    INFO:     Waiting for application startup.
-    INFO:     Application startup complete.
-    INFO:     Uvicorn running on http://localhost:8000 (Press CTRL+C to quit)
-    ```
-
-=== "TypeScript"
-
-    ```shell
-    +-----------------------------------------------------------------------------+
-    | ADK Web Server started                                                      |
-    |                                                                             |
-    | For local testing, access at http://localhost:8000.                         |
-    +-----------------------------------------------------------------------------+
-    ```
-
-=== "Go"
-
-    ```shell
-    2025/01/01 00:00:00 Starting the web server: &{port:8080 ...}
-    2025/01/01 00:00:00 Web servers starts on http://localhost:8080
-    2025/01/01 00:00:00        api:  you can access API using http://localhost:8080/api
-    2025/01/01 00:00:00        api:      for instance: http://localhost:8080/api/list-apps
-    ```
-    
-    !!! note "Go: default port and path prefix"
-
-        The Go API server defaults to port **8080** (not 8000) and serves all
-        REST endpoints under the **`/api`** path prefix by default. Adjust all
-        example `curl` commands below accordingly:
-
-    | Python/TypeScript/Java | Go |
-    |---|---|
-    | `http://localhost:8000/list-apps` | `http://localhost:8080/api/list-apps` |
-    | `http://localhost:8000/apps/…` | `http://localhost:8080/api/apps/…` |
-    | `http://localhost:8000/run` | `http://localhost:8080/api/run` |
-    | `http://localhost:8000/run_sse` | `http://localhost:8080/api/run_sse` |
-
-    The port can be changed with the `-port` flag on the `web` subcommand and
-    the prefix can be changed with the `-path_prefix` flag on the `api`
-    subcommand. For example:
-
-    ```shell
-    go run agent.go web -port 8000 api -path_prefix ""
-    ```
-
-=== "Java"
-
-    ```shell
-    2025-05-13T23:32:08.972-06:00  INFO 37864 --- [ebServer.main()] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
-    2025-05-13T23:32:08.980-06:00  INFO 37864 --- [ebServer.main()] com.google.adk.web.AdkWebServer          : Started AdkWebServer in 1.15 seconds (process running for 2.877)
-    2025-05-13T23:32:08.981-06:00  INFO 37864 --- [ebServer.main()] com.google.adk.web.AdkWebServer          : AdkWebServer application started successfully.
-    ```
-
-=== "Kotlin"
-
-    ```shell
-    [main] INFO com.google.adk.kt.webserver.AdkApiServer - AdkApiServer starting on 127.0.0.1:8080
-    [main] INFO io.ktor.server.Application - Autoreload is disabled because the development mode is off.
-    [main] WARN com.google.adk.kt.webserver.AdkApiServer - Responses use the mixed spelling: /version emits `language_version` and the development trace endpoints emit `span_id`. This default will change in a future release; set camelCaseEnforced or adk.wire.camelcase.enforced=true to migrate now.
-    [main] INFO io.ktor.server.Application - Application started in 0.41 seconds.
-    [DefaultDispatcher-worker-1] INFO io.ktor.server.Application - Responding at http://127.0.0.1:8080
-    ```
-
-Your server is now running locally. Ensure you use the correct **_port number_** in all the subsequent commands.
 
 **Create a new session**
 
@@ -362,10 +277,8 @@ curl -X POST http://localhost:8000/run \
 }'
 ```
 
-!!! info
-
-    If you are using `/run_sse`, you should see each event as soon as it becomes
-    available.
+If you are using `/run_sse`, you should see each event as soon as it becomes
+available.
 
 ## Integrations
 
