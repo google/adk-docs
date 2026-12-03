@@ -5,7 +5,7 @@
 </div>
 
 In this quickstart, you build a live streaming agent with ADK Kotlin and hold
-a real-time, bidirectional voice and video conversation with it. You set up a
+a real-time, bidirectional voice conversation with it. You set up a
 Gradle project, define a Google Search agent with `GoogleSearchTool`, and run
 the agent in the ADK web interface with `AdkDevServer`.
 
@@ -15,9 +15,9 @@ the agent in the ADK web interface with `AdkDevServer`.
     It may change in future releases and is not recommended for production
     use.
 
-## Supported models for voice and video streaming {#supported-models}
+## Supported models for voice streaming {#supported-models}
 
-Voice and video streaming requires a Gemini model that supports the Live API.
+Voice streaming requires a Gemini model that supports the Live API.
 Find the supported **model IDs** in the documentation:
 
 - [Supported models for live agents](../models.md)
@@ -28,7 +28,7 @@ Find the supported **model IDs** in the documentation:
 
 Before you start, verify that you have the following tools installed:
 
-- JDK 17 or higher
+- JDK 17
 - Gradle 8.0 or higher
 
 Gradle downloads the required ADK Kotlin dependencies,
@@ -88,7 +88,7 @@ application {
 
 Create the definition of your live agent using the following code 
 example. For `modelName`, verify the latest model ID that supports the Live API in
-[Supported models for voice and video streaming](#supported-models).
+[Supported models for voice streaming](#supported-models).
 
 ```kotlin title="adk-streaming/src/main/kotlin/com/example/streaming/SearchAgent.kt"
 package com.example.streaming
@@ -264,8 +264,8 @@ To try voice input:
     *   *What is the time in Paris?*
 
 !!! caution "Text input not supported for Live models"
-    Do not use the text chat input box with native-audio Live models, 
-    including some Gemini Live models. Typing a message in ADK Web sends a
+    Do not use the text input with native-audio, live-only models, 
+    including Gemini Live models. Typing a message in ADK Web sends a
     non-live request to `/run_sse`, which live-only models reject.
 
 ### Stop the server
