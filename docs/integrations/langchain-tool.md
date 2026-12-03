@@ -32,7 +32,6 @@ The `LangchainTool` wrapper adapts [LangChain](https://docs.langchain.com/) tool
 
 === "Python"
 
-    such as `langchain-community`:
 
     ```bash
     pip install google-adk langchain-core
