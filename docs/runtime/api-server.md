@@ -94,7 +94,16 @@ Use the following command to run your agent in an ADK API server:
     `AdkApiServer` from your agent's `main` function:
 
     ```kotlin title="build.gradle.kts (add to dependencies)"
-    implementation("com.google.adk:google-adk-kotlin-webserver:1.5.0")
+    dependencies {
+        implementation("com.google.adk:google-adk-kotlin-webserver:1.5.0")
+        // ...
+    }
+    application {
+        mainClass.set(
+            project.findProperty("mainClass") as? String
+                ?: "com.example.agent.MainKt"
+        )
+    }
     ```
 
     ```kotlin title="Main.kt"
