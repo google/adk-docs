@@ -120,7 +120,7 @@ Use the following command to run your agent in an ADK API server:
     name you use in requests.
 
 This command will launch a local web server, where you can run cURL commands or
-send API requests to test your agent. By default, the server runs on
+send API requests to test your agent. Generally, the server is available at
 `http://localhost:8000`.
 
 !!! tip "Default port for Go and Kotlin: 8080"
