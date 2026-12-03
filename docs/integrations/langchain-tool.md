@@ -32,7 +32,6 @@ The `LangchainTool` wrapper adapts [LangChain](https://docs.langchain.com/) tool
 
 === "Python"
 
-    Install ADK and `langchain-core`, plus any community tool packages you need,
     such as `langchain-community`:
 
     ```bash
