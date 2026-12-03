@@ -5,7 +5,8 @@
 </div>
 
 The `get_user_choice` tool in Agent Development Kit (ADK) lets an agent pause
-its run and ask the end user to pick one option from a list. The model decides when to call the tool and which
+its run and ask the end user to pick one option from a list. The model decides 
+when to call the tool and which
 options to offer. Your client application shows the options to the user and
 sends the selection back to the agent, which then continues with the user's
 answer. Use this tool when the agent has concrete alternatives and the user
@@ -201,12 +202,12 @@ agent's reply:
 
     ```typescript
     import {
-      type Event,
+      Event,
       InMemoryRunner,
       getFunctionCalls,
       stringifyContent,
     } from '@google/adk';
-    import {type FunctionCall, createUserContent} from '@google/genai';
+    import {FunctionCall, createUserContent} from '@google/genai';
 
     const APP_NAME = 'trip_planner_app';
     const USER_ID = 'user_1';
