@@ -39,7 +39,6 @@ The `LangchainTool` wrapper adapts [LangChain](https://docs.langchain.com/) tool
 
 === "TypeScript"
 
-    Install the ADK core package, the integrations package, `@langchain/core`,
     and `zod`:
 
     ```bash
