@@ -41,7 +41,6 @@ Follow the instructions below to install this integration.
 
 === "TypeScript"
 
-    and `zod`:
 
     ```bash
     npm install @google/adk @google/adk-integrations @langchain/core zod
