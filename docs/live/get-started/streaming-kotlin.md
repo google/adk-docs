@@ -189,14 +189,8 @@ Choose either Google AI Studio or Google Cloud Agent Platform to run the agent:
     3. Replace `PASTE_YOUR_ACTUAL_API_KEY_HERE` with your actual API key.
 
 === "Gemini - Google Cloud Agent Platform"
-    1. Prepare a Google Cloud account and project:
-        * Set up a
-          [Google Cloud project](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start).
-        * Install the
-          [gcloud CLI](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start).
-        * Authenticate using Application Default Credentials from the terminal
-          by running `gcloud auth application-default login`.
-        * [Enable the Agent Platform API](https://console.cloud.google.com/flows/enableapi?apiid=aiplatform.googleapis.com).
+    1. Prepare a Google Cloud account and project. For details on connecting
+       ADK agents with Google Cloud, see [Connect to Google Cloud](/get-started/google-cloud/).
     2. Open the **`.env`** file, or create **`.env.ps1`** on Windows
        PowerShell, in `adk-streaming/`, add the following environment
        variables, and update the project ID and regional location. Do not commit
@@ -224,7 +218,7 @@ Choose either Google AI Studio or Google Cloud Agent Platform to run the agent:
         the `global` endpoint.
 
 For more information on connecting to Google Cloud from ADK agents, see
-[Connect to Google Cloud and Agent Platform](../../get-started/google-cloud.md).
+[Connect to Google Cloud and Agent Platform](/get-started/google-cloud/).
 
 ## Run agent with ADK Web {#test-with-adk-web}
 
