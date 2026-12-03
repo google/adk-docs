@@ -140,7 +140,7 @@ The `LlmAgent` class and `GoogleSearchTool` manage the model connection and
 [grounding with Google Search](https://ai.google.dev/gemini-api/docs/grounding),
 so you can focus on the agent's purpose and instructions.
 
-![intro_components.png](../../assets/quickstart-streaming-tool.png)
+!["Diagram showing user input flowing through the basic search agent to the Google Search tool and Google Search API, returning results and a response"](../../assets/quickstart-streaming-tool.png)
 
 ### Main.kt
 
