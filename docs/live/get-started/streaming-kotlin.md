@@ -137,7 +137,7 @@ object SearchAgent {
 ```
 
 The `LlmAgent` class and `GoogleSearchTool` manage the model connection and
-[grounding with Google Search](https://ai.google.dev/gemini-api/docs/grounding#configure-search),
+[grounding with Google Search](https://ai.google.dev/gemini-api/docs/grounding),
 so you can focus on the agent's purpose and instructions.
 
 ![intro_components.png](../../assets/quickstart-streaming-tool.png)
