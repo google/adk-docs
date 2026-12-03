@@ -29,7 +29,7 @@ Find the supported **model IDs** in the documentation:
 Before you start, verify that you have the following tools installed:
 
 - JDK 17 or higher
-- Gradle 8.0 or later
+- Gradle 8.0 or higher
 
 Gradle downloads the required ADK Kotlin dependencies,
 `com.google.adk:google-adk-kotlin-core` and
