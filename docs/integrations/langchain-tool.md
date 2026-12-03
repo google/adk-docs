@@ -30,6 +30,8 @@ The `LangchainTool` wrapper adapts [LangChain](https://docs.langchain.com/) tool
 
 ## Installation
 
+Follow the instructions below to install this integration.
+
 === "Python"
 
 
