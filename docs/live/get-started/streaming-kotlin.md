@@ -4,17 +4,16 @@
     <span class="lst-supported">Supported in ADK</span><span class="lst-kotlin">Kotlin v1.6.0</span><span class="lst-preview">Experimental</span>
 </div>
 
-!!! example "Experimental:"
-
-    The live streaming API in Agent Development Kit (ADK) Kotlin is an
-    experimental release. It may change in future releases and is not
-    recommended for production use.
-
 In this quickstart, you build a live streaming agent with ADK Kotlin and hold
 a real-time, bidirectional voice and video conversation with it. You set up a
 Gradle project, define a Google Search agent with `GoogleSearchTool`, and run
 the agent in the ADK web interface with `AdkDevServer`.
 
+!!! example "Experimental for Kotlin"
+
+    The live streaming API in ADK Kotlin is an experimental release. 
+    It may change in future releases and is not recommended for production
+    use.
 
 ## Supported models for voice and video streaming {#supported-models}
 
@@ -57,7 +56,9 @@ adk-streaming/
 
 ### build.gradle.kts
 
-Copy the following configuration into `build.gradle.kts`:
+Define the build configuration for your project. The following code
+example shows the required configuration for the 
+`build.gradle.kts` build file:
 
 ```kotlin title="adk-streaming/build.gradle.kts"
 plugins {
@@ -85,9 +86,8 @@ application {
 
 ### SearchAgent.kt
 
-Copy the following code into `SearchAgent.kt`.
-
-For `modelName`, verify the latest model ID that supports the Live API in
+Create the definition of you live agent using the following code 
+example. For `modelName`, verify the latest model ID that supports the Live API in
 [Supported models for voice and video streaming](#supported-models).
 
 ```kotlin title="adk-streaming/src/main/kotlin/com/example/streaming/SearchAgent.kt"
@@ -226,7 +226,7 @@ Choose either Google AI Studio or Google Cloud Agent Platform to run the agent:
 For more information on connecting to Google Cloud from ADK agents, see
 [Connect to Google Cloud and Agent Platform](../../get-started/google-cloud.md).
 
-## Try the agent with ADK Web {#try-the-agent-with-adk-web}
+## Run agent with ADK Web {#test-with-adk-web}
 
 Load your environment variables and start `AdkDevServer` from the
 `adk-streaming/` project directory:
@@ -245,36 +245,34 @@ Load your environment variables and start `AdkDevServer` from the
     gradle run
     ```
 
+Open `http://localhost:8080/dev-ui` or `http://127.0.0.1:8080/dev-ui` directly
+in your browser. The browser connection to `AdkDevServer` stays on your local machine. Select
+`basic_search_agent` from the agent menu.
+
 !!! warning "Caution: ADK Web for development only"
 
     Do not use ADK Web in production deployments. Use `AdkDevServer` and ADK
     Web for development and debugging only.
 
-Open `http://localhost:8080/dev-ui` or `http://127.0.0.1:8080/dev-ui` directly
-in your browser. The browser connection to `AdkDevServer` stays on your local machine. Select
-`basic_search_agent` from the agent menu.
+### Test voice input
 
-### Try with voice and video
+Once you have built and run your agent, you can test it with voice input. The
+agent uses `GoogleSearchTool` to retrieve current information and responds
+with real-time audio. 
 
-To try with voice, reload the browser page, click the microphone button to
-enable voice input, and ask the following questions aloud. The agent uses
-`GoogleSearchTool` to retrieve current information and responds in real-time
-audio.
+To try voice input:
 
-* What is the weather in New York?
-* What is the time in New York?
-* What is the weather in Paris?
-* What is the time in Paris?
+1.  Reload the browser page for ADK Web.
+2.  Select the microphone button to enable voice input.
+3.  Try speaking questions, such as:
+    *   *What is the weather in New York?*
+    *   *What is the weather in Paris?*
+    *   *What is the time in Paris?*
 
-To try with video, reload the browser page, click the camera button to enable
-video input, and ask a question such as "What do you see?". The agent describes
-what appears in the video feed.
-
-#### Caveat
-
-- Do not use the text chat input box with native-audio Live models. Typing a
-  message in ADK Web sends a non-live request to `/run_sse`, which live-only
-  models reject.
+!!! caution "Text input not supported for Live models"
+    Do not use the text chat input box with native-audio Live models, 
+    including some Gemini Live models. Typing a message in ADK Web sends a
+    non-live request to `/run_sse`, which live-only models reject.
 
 ### Stop the server
 
@@ -293,8 +291,8 @@ in the `google/adk-kotlin` repository.
 To learn more about live agent concepts and server design, see the following
 guides, which show Python examples for the same runner and lifecycle patterns:
 
-- [Sessions](../sessions.md) covers the live application lifecycle and session
+- [Sessions](/live/sessions/) covers the live application lifecycle and session
   resumption.
-- [Events](../events.md) describes the events that live runs return.
-- [Build a custom server](../custom-server.md) walks through bridging a
+- [Events](/live/events/) describes the events that live runs return.
+- [Build a custom server](/live/custom-server/) walks through bridging a
   WebSocket client to a live agent runner.
