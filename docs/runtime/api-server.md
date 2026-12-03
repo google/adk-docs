@@ -112,7 +112,7 @@ Use the following command to run your agent in an ADK API server:
         // ... build your agent, rootAgent ...
         // inMemory() serves rootAgent under its name, keeping session and
         // artifact state in the process.
-        AdkApiServer(AdkServerConfig.inMemory(rootAgent)).start(wait = true)
+        AdkApiServer(AdkServerConfig.inMemory(rootAgent, port = 8000)).start(wait = true)
     }
     ```
 
