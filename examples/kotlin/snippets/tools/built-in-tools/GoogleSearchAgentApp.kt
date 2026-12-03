@@ -59,8 +59,10 @@ suspend fun callAgent(query: String) {
         newMessage = content,
     ).collect { event ->
         if (event.isFinalResponse) {
-            val finalResponse = event.content?.parts?.firstOrNull()?.text
-            println("Agent Response: $finalResponse")
+            val finalResponse = event.contentText()
+            if (finalResponse.isNotEmpty()) {
+                println("Agent Response: $finalResponse")
+            }
         }
     }
 }
