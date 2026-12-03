@@ -108,3 +108,4 @@ Tool | Description
 
 - [FoxAPIs Documentation](https://foxapis.com/docs?ref=adk-docs)
 - [FoxAPIs API Reference (OpenAPI)](https://foxapis.com/openapi.json)
+- MCP server endpoint (Streamable HTTP): `https://foxapis.com/mcp`
