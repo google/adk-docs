@@ -1,7 +1,7 @@
 # Use the Web Interface
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
 The ADK web interface lets you test your agents directly in the browser. This
@@ -125,6 +125,84 @@ Use the following command to start the ADK web interface:
 
     In Java, the web interface and the API server are bundled together.
 
+=== "Kotlin"
+
+    In Kotlin, the web interface is not a standalone CLI tool. Add the
+    `google-adk-kotlin-webserver` dependency to your `build.gradle.kts` and
+    configure the `application` plugin so you can launch a web entry point:
+
+    ```kotlin title="build.gradle.kts (partial)"
+    plugins {
+        kotlin("jvm") version "2.3.21"
+        id("com.google.devtools.ksp") version "2.3.9"
+        application
+    }
+
+    dependencies {
+        implementation("com.google.adk:google-adk-kotlin-core:1.7.0")
+        implementation("com.google.adk:google-adk-kotlin-webserver:1.7.0")
+        ksp("com.google.adk:google-adk-kotlin-processor:1.7.0")
+    }
+
+    application {
+        mainClass.set(
+            project.findProperty("mainClass") as? String
+                ?: "com.example.agent.MainKt"
+        )
+    }
+    ```
+
+    Then create a `WebMain.kt` entry point that starts `AdkDevServer`, which
+    bundles the ADK REST API, development debug and graph endpoints, and the
+    browser-based web interface:
+
+    ```kotlin title="WebMain.kt"
+    package com.example.agent
+
+    import com.google.adk.kt.webserver.AdkServerConfig
+    import com.google.adk.kt.webserver.dev.AdkDevServer
+
+    fun main() {
+        // inMemory() supplies the agent loader and the session and artifact
+        // services, keeping their state in the process.
+        val server = AdkDevServer(AdkServerConfig.inMemory(HelloTimeAgent.rootAgent))
+
+        println("Starting ADK dev server on http://localhost:8080")
+        server.start(wait = true)
+    }
+    ```
+
+    Run the web server from the command line using Gradle's `-PmainClass`
+    property to select the web entry point:
+
+    ```console
+    gradle run -PmainClass=com.example.agent.WebMainKt
+    ```
+
+    To serve several agents from one server, construct `AdkServerConfig` with
+    `InMemoryAppLoader` instead of `AdkServerConfig.inMemory(...)`. Each `App`
+    appears in the agent selector in the web interface. App names must be
+    unique:
+
+    ```kotlin
+    import com.google.adk.kt.apps.App
+    import com.google.adk.kt.artifacts.InMemoryArtifactService
+    import com.google.adk.kt.sessions.InMemorySessionService
+    import com.google.adk.kt.webserver.AdkServerConfig
+    import com.google.adk.kt.webserver.dev.AdkDevServer
+    import com.google.adk.kt.webserver.loaders.InMemoryAppLoader
+
+    val config = AdkServerConfig(
+        appLoader = InMemoryAppLoader(
+            App(appName = rootAgent.name, rootAgent = rootAgent),
+            App(appName = otherAgent.name, rootAgent = otherAgent),
+        ),
+        sessionService = InMemorySessionService(),
+        artifactService = InMemoryArtifactService(),
+    )
+    AdkDevServer(config).start(wait = true)
+    ```
+
 Once started, the server prints the access URL to the console. Open it in your
 browser to use the web interface:
 
@@ -166,6 +244,19 @@ browser to use the web interface:
     | For local testing, access at http://localhost:8000.                         |
     +-----------------------------------------------------------------------------+
     ```
+
+=== "Kotlin"
+
+    ```shell
+    Starting ADK dev server on http://localhost:8080
+    [main] INFO com.google.adk.kt.webserver.AdkApiServer - AdkDevServer starting on 127.0.0.1:8080
+    ...
+    [DefaultDispatcher-worker-1] INFO io.ktor.server.Application - Responding at http://127.0.0.1:8080
+    ```
+
+    Opening `http://localhost:8080` redirects to the web interface at
+    `http://localhost:8080/dev-ui`.
+
 ## Common options
 
 === "Python"
@@ -261,6 +352,48 @@ browser to use the web interface:
 
     ```shell
     go run agent.go web -port 9090 api -path_prefix /myapi webui -api_server_address http://localhost:9090/myapi
+    ```
+
+=== "Kotlin"
+
+    !!! note "Kotlin options are configured in `AdkServerConfig`"
+
+        ADK Kotlin does not use CLI flags like `adk web` in Python or
+        TypeScript. Instead, you configure the port, host, session service,
+        artifact service, and development settings directly on
+        `AdkServerConfig` in code (or override specific settings with JVM system
+        properties).
+
+    **`AdkServerConfig` properties:**
+
+    | Property | Description | Default |
+    |----------|-------------|---------|
+    | `port` | Port to run the server on (`AdkServerConfig.DEFAULT_PORT`) | `8080` |
+    | `host` | Host binding address (`AdkServerConfig.DEFAULT_HOST`) | `127.0.0.1` |
+    | `sessionService` | Session storage implementation (for example, `InMemorySessionService`) | Required (`InMemorySessionService` via `inMemory()`) |
+    | `artifactService` | Artifact storage implementation (for example, `InMemoryArtifactService`) | Required (`InMemoryArtifactService` via `inMemory()`) |
+    | `appLoader` | Loader supplying the `App` instances to serve (for example, `InMemoryAppLoader`) | Required (set one of `appLoader` or deprecated `agentLoader`) |
+    | `captureMessageContent` | Record prompt and response content in telemetry spans so the Dev UI trace view can display them (for local development only) | `false` |
+    | `webUiEnabled` | Whether to mount the Development UI. Overridden by the `adk.web.ui.enabled` JVM system property (`true`/`false`) | `true` for `AdkDevServer` |
+    | `allowOrigins` | Cross-origin browser origins allowed in addition to same-origin requests (literal origins, `"*"`, or `"regex:<pattern>"`) | `emptyList()` |
+    | `allowRemoteRequests` | Allow non-loopback peers and proxied or tunneled requests. `AdkDevServer` rejects remote callers by default even if `host` is widened | `false` for `AdkDevServer` |
+
+    You can also pass `-Dadk.web.ui.dir=/path/to/ui` to serve custom static Dev
+    UI assets instead of the bundled UI, or `-Dadk.web.ui.enabled=false` to
+    disable the UI without changing code.
+
+    For example, to run `AdkDevServer` on port `3000` with trace message content
+    capture enabled:
+
+    ```kotlin
+    val config = AdkServerConfig(
+        appLoader = InMemoryAppLoader(App(appName = rootAgent.name, rootAgent = rootAgent)),
+        sessionService = InMemorySessionService(),
+        artifactService = InMemoryArtifactService(),
+        port = 3000,
+        captureMessageContent = true,
+    )
+    AdkDevServer(config).start(wait = true)
     ```
 
 ## Usage telemetry
