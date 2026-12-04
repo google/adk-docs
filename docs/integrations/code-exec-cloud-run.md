@@ -39,10 +39,11 @@ need to provision a separate virtual machine or cluster for each execution.
 
 ## Prerequisites
 
-- Python 3.11 or later with ADK Python v2.7.0 or higher (`google-adk`).
+- Python 3.11 or later with ADK Python v2.7.0 or higher, installed via
+  `google-adk`.
 - A Google Cloud project with Cloud Run enabled and the
-  [gcloud CLI](https://docs.cloud.google.com/sdk/docs) installed and configured,
-  including the `beta` component (`gcloud components install beta`) when using
+  [gcloud CLI](https://docs.cloud.google.com/sdk/docs) installed and configured.
+  Install the `beta` component with `gcloud components install beta` when using
   `--with_cloud_run_sandbox`.
 - Deployment to a Cloud Run service with the sandbox launcher enabled, using
   `--with_cloud_run_sandbox` with the ADK command-line interface (CLI) or
@@ -50,8 +51,8 @@ need to provision a separate virtual machine or cluster for each execution.
 
 ## Installation
 
-Install the core ADK package. No extra packages are required for
-`CloudRunSandboxCodeExecutor`:
+Install the core ADK package. The `CloudRunSandboxCodeExecutor` class requires
+no extra packages:
 
 ```bash
 pip install google-adk
@@ -64,7 +65,7 @@ then deploy the agent to Cloud Run with the sandbox launcher enabled.
 
 ### Configure the agent
 
-Create an agent module (for example, `my_agent/agent.py`) that configures
+Create an agent module, such as `my_agent/agent.py`, that configures
 `CloudRunSandboxCodeExecutor`:
 
 ```python
@@ -88,10 +89,11 @@ root_agent = Agent(
 
 ### Deploy to Cloud Run with sandboxes enabled
 
-Deploy your agent using the ADK CLI with `--with_cloud_run_sandbox`. When this
-flag is set, ADK runs `gcloud beta run deploy` with `--sandbox-launcher`, which
-deploys to the Cloud Run second-generation execution environment and mounts the
-`sandbox` binary at `/usr/local/gcp/bin/sandbox` inside the container:
+Deploy your agent using the ADK CLI with `--with_cloud_run_sandbox`. When you
+set this flag, ADK Python runs `gcloud beta run deploy` with
+`--sandbox-launcher`, which deploys to the Cloud Run second-generation execution
+environment and mounts the `sandbox` binary at `/usr/local/gcp/bin/sandbox`
+inside the container:
 
 ```bash
 adk deploy cloud_run \
@@ -115,8 +117,8 @@ When the model emits a Python code block, ADK Python extracts the code and calls
 
 1. **One-shot sandbox launch**: ADK Python invokes `<sandbox_bin> do`, adding
    `--allow-egress` when `allow_egress=True`, with the current process's Python
-   executable path (`sys.executable`) and pipes the generated Python code over
-   standard input (`stdin`).
+   executable path from `sys.executable` and pipes the generated Python code
+   over standard input.
 2. **Isolated execution**: Cloud Run runs the Python interpreter in an ephemeral
    sandbox with a read-only view of the host container's root filesystem, so the
    same Python runtime and packages installed in your container image are
@@ -137,7 +139,7 @@ see the [`CloudRunSandboxCodeExecutor` API reference](/api-reference/python/goog
 | :--- | :--- | :--- | :--- |
 | `sandbox_bin` | `str` | `"/usr/local/gcp/bin/sandbox"` | Absolute path to the Cloud Run `sandbox` CLI binary inside the container. |
 | `allow_egress` | `bool` | `False` | When `True`, passes `--allow-egress` to `sandbox do` so executed code can make outbound network requests. Leave `False` unless your workflow requires network access. |
-| `timeout_seconds` | `int \| None` | `300` | Wall-clock timeout in seconds for a single code execution. Set to `None` to wait indefinitely, which is not recommended for untrusted or generated code. |
+| `timeout_seconds` | `int \| None` | `300` | Wall-clock timeout in seconds for a single code execution. Setting this option to `None` waits indefinitely, which is not recommended for untrusted or generated code. |
 
 !!! warning "Security considerations for untrusted code"
 
