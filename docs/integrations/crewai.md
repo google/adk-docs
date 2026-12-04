@@ -136,7 +136,7 @@ Wrap a CrewAI tool with `CrewaiTool` and pass it to your agent's `tools` list.
 
 ## Available tools
 
-This integration wraps any CrewAI tool you provide rather than exposing a fixed catalog of endpoints. In Python, you can wrap any `crewai.tools.BaseTool` subclass, including pre-built tools from `crewai-tools`. In TypeScript, you can wrap any object that satisfies the `CrewaiToolLike` interface.
+This integration wraps CrewAI tools you provide rather than exposing a fixed catalog of endpoints. In Python, you can wrap `crewai.tools.BaseTool` subclasses, including compatible pre-built tools from `crewai-tools`. In TypeScript, you can wrap objects that satisfy the `CrewaiToolLike` interface.
 
 The integration exports the following classes, functions, and interfaces:
 
