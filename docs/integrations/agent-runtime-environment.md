@@ -16,15 +16,16 @@ connects your Agent Development Kit (ADK) agent to managed sandboxes hosted in
 [Google Cloud Agent Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview).
 You can use this integration to give an agent either a persistent remote Linux
 shell workspace or a remote Chromium browser without running untrusted code or
-browser automation on your local machine.
+browser automation on your local machine (see [Limitations](#limitations) for
+per-user isolation guidance).
 
 The module provides two sandbox backends and a low-level client:
 
 - **Shell workspaces with `AgentEngineEnvironment`**: Implements
-  `BaseEnvironment` on top of an Agent Runtime shell sandbox, a gVisor-isolated
-  container on Google Kubernetes Engine (GKE) with a persistent filesystem. Pair
-  it with the [Environment Toolset](/integrations/environment-toolset/) to give
-  an agent shell command execution and file tools.
+  `BaseEnvironment` on top of a managed Agent Runtime shell sandbox with an
+  isolated Linux container and persistent filesystem. Pair it with the
+  [Environment Toolset](/integrations/environment-toolset/) to give an agent
+  shell command execution and file tools.
 - **Remote browser control with `AgentEngineSandboxComputer`**: Implements
   `BaseComputer` on top of an Agent Runtime Computer Use sandbox. Pair it with
   `ComputerUseToolset` to let a computer-use model navigate, click, type, and
@@ -38,23 +39,25 @@ shell tools or remote browser automation, use the
 [Agent Runtime Code Execution tool](/integrations/code-exec-agent-runtime/)
 (`AgentEngineSandboxCodeExecutor`) instead.
 
-!!! example "Experimental"
+!!! example "Experimental and Preview"
 
     The `AgentEngineEnvironment` class is an experimental release gated by the
     `AGENT_ENGINE_SANDBOX_ENVIRONMENT` feature flag, which is enabled by
-    default. It may have limitations and is not recommended for production use.
+    default. The `ComputerUseToolset` and Gemini Computer Use models are also in
+    Preview. These features may have limitations and are not recommended for
+    production use.
 
 ## Use cases
 
 - **Isolated shell and script execution**: Run agent-generated scripts, builds,
-  and file operations inside a gVisor-isolated Linux container in your Google
+  and file operations inside a managed Linux sandbox container in your Google
   Cloud project instead of on your local host.
 - **Persistent workspaces across pauses**: Keep files between turns and pause
   the sandbox when idle so you stop consuming compute while preserving the
   filesystem for the next run.
 - **Hosted browser automation**: Automate multi-step web workflows inside a
-  managed remote browser with per-session sandbox isolation and automatic access
-  token refresh.
+  managed remote browser with per-session auto-created sandboxes and automatic
+  access token refresh.
 
 ## Prerequisites
 
@@ -144,7 +147,7 @@ computer = AgentEngineSandboxComputer(
 )
 
 root_agent = Agent(
-    model="gemini-flash-latest",
+    model="gemini-2.5-computer-use-preview-10-2025",
     name="sandbox_browser_agent",
     description="An agent that operates a remote browser in an Agent Runtime sandbox.",
     instruction="Use the browser tools to navigate web pages and complete user tasks.",
@@ -152,8 +155,9 @@ root_agent = Agent(
 )
 ```
 
-Make sure the model you configure supports Computer Use. For supported models
-and browser tool details, see [Computer Use](/integrations/computer-use/).
+For supported Computer Use models and browser tool details, see
+[Computer Use](/integrations/computer-use/) and the
+[AgentEngineSandboxComputer sample](https://github.com/google/adk-python/tree/main/contributing/samples/integrations/sandbox_computer_use).
 
 ## Available tools
 
@@ -191,9 +195,8 @@ sessions helps you avoid cold-start delays and unexpected state loss.
 1. **Template reuse**: Every shell sandbox is created from a shell sandbox
    template under an Agent Runtime resource. On first use, ADK searches the
    configured Agent Runtime for an active ADK shell template and creates one
-   only if none exists. Creating a template takes roughly 30 seconds to more
-   than 10 minutes, while creating a sandbox from an existing template takes a
-   few seconds.
+   only if none exists. Creating a new template takes significantly longer
+   (often several minutes) than creating a sandbox from an existing template.
 2. **Lazy creation**: Calling `initialize()` creates one sandbox for the
    environment instance. The `EnvironmentToolset` calls `initialize()` on the
    first tool call, so an agent that never invokes an environment tool creates
@@ -210,11 +213,11 @@ sessions helps you avoid cold-start delays and unexpected state loss.
    `ExecutionResult` with `stdout`, `stderr`, `exit_code`, and `timed_out`. A
    non-zero exit code returns normally instead of raising an exception so the
    agent can inspect the error and recover. By default, `EnvironmentToolset`
-   sets a 30-second command timeout. The sandbox service enforces an
-   approximately 10-minute ceiling, so `AgentEngineEnvironment` lowers any
-   explicit timeout above 570 seconds to 570 seconds and relies on the sandbox's
-   300-second default when no timeout is specified. Relative file paths resolve
-   against `/workspace`, which `working_dir` returns even before initialization.
+   sets a 30-second command timeout. To stay below the sandbox service's upper
+   timeout limit, `AgentEngineEnvironment` lowers any explicit timeout above
+   570 seconds to 570 seconds and defers to the service default when no timeout
+   is specified. Relative file paths resolve against `/workspace`, which
+   `working_dir` returns even before initialization.
 
 ### Browser sandbox lifecycle (`AgentEngineSandboxComputer`)
 
@@ -300,7 +303,7 @@ parameters:
 | `sandbox_name` | `str \| None` | `None` | Existing Computer Use sandbox resource name for bring-your-own-sandbox (BYOS) mode. Extracts the parent Agent Runtime automatically. |
 | `sandbox_template_name` | `str \| None` | `None` | Sandbox template resource name for creating new browser sandboxes. |
 | `sandbox_snapshot_name` | `str \| None` | `None` | Sandbox snapshot resource name (`.../sandboxEnvironmentSnapshots/{id}`) for restoring saved browser sandbox state. |
-| `sandbox_ttl_seconds` | `int` | `3600` | Configured TTL value stored on the instance in seconds. In ADK Python `v2.15.1`, this parameter is not forwarded during sandbox creation, so the service default TTL applies. |
+| `sandbox_ttl_seconds` | `int` | `3600` | Configured TTL value stored on the instance in seconds. As of ADK Python `v2.16.0`, this parameter is not forwarded during sandbox creation, so the service default TTL applies. |
 | `search_engine_url` | `str` | `"https://www.google.com"` | URL opened when the agent invokes the `search` tool. |
 | `vertexai_client` | `agentplatform.Client \| None` | `None` | Preconfigured Agent Platform client. Created lazily from `project_id` and `location` when `None`. |
 
@@ -317,8 +320,8 @@ parameters:
   command responses larger than about 2 MB, so redirect large command output to
   a file. Reading files larger than 1 MiB happens in 1 MiB slices.
 - **Cold-start latency**: The first command sent to a new or resumed shell
-  sandbox can take 30 seconds or longer while routing initializes. Subsequent
-  commands typically return in well under a second.
+  sandbox incurs additional delay while routing initializes; subsequent
+  commands avoid this initialization overhead.
 - **TTL applies while paused**: A paused shell sandbox still counts toward its
   time to live. If an environment-owned sandbox expires while paused, the next
   `initialize()` call logs a warning and creates a new empty sandbox.
@@ -341,3 +344,4 @@ parameters:
 - [Agent Runtime Code Execution overview](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/code-execution/overview)
 - [ADK Python `google.adk.integrations.vmaas` API reference](/api-reference/python/google-adk.html#module-google.adk.integrations.vmaas)
 - [AgentEngineEnvironment sample agent (Python)](https://github.com/google/adk-python/tree/main/contributing/samples/environment_and_skills/agent_engine_environment)
+- [AgentEngineSandboxComputer sample agent (Python)](https://github.com/google/adk-python/tree/main/contributing/samples/integrations/sandbox_computer_use)
