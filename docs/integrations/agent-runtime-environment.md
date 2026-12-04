@@ -189,11 +189,14 @@ sessions helps you avoid cold-start delays and unexpected state loss.
    command arrives while the sandbox is paused (for example, paused by another
    process or the service), ADK waits until the sandbox resumes and retries the
    command automatically.
-4. **Timeouts and working directory**: By default, `EnvironmentToolset` sets a
-   30-second command timeout. To stay below the sandbox service's upper timeout
-   limit, `AgentEngineEnvironment` caps explicit timeouts at 570 seconds and
-   defers to the service default when no timeout is specified. Relative file
-   paths resolve against `/workspace` (`working_dir`).
+4. **Timeouts and working directory**: The `EnvironmentToolset` sets a 30-second
+   timeout on `Execute` commands. When you call
+   `AgentEngineEnvironment.execute()` directly, ADK caps explicit timeouts at
+   570 seconds to stay below the sandbox service's upper limit and defers to the
+   service default when no timeout is specified. Relative file paths resolve
+   against `/workspace` (`working_dir`), and in ADK Python `v2.16.0` or later,
+   relative or `/workspace`-prefixed paths that escape `/workspace` with `..`
+   raise `ValueError`.
 
 ### Browser sandbox lifecycle (`AgentEngineSandboxComputer`)
 
@@ -236,9 +239,12 @@ fresh sandbox if appropriate.
 
 ### Direct CDP access with `SandboxClient`
 
-For custom browser automation outside `ComputerUseToolset`, instantiate
-`SandboxClient(vertexai_client, sandbox, access_token)` directly to send browser
-helper calls or raw Chrome DevTools Protocol (CDP) requests. See the
+For custom browser automation outside `ComputerUseToolset`, import
+`SandboxClient` from `google.adk.integrations.vmaas` and instantiate
+`SandboxClient(vertexai_client, sandbox, access_token)` directly, where
+`sandbox` is an Agent Platform SDK `SandboxEnvironment` object rather than a
+string resource name, to send browser helper calls or raw Chrome DevTools
+Protocol (CDP) requests. See the
 [`google.adk.integrations.vmaas` API reference](/api-reference/python/google-adk.html#module-google.adk.integrations.vmaas)
 for available methods.
 
@@ -272,9 +278,9 @@ parameters:
 | `project_id` | `str \| None` | `None` | Google Cloud project ID. Defaults to your Application Default Credentials project. |
 | `location` | `str` | `"us-central1"` | Google Cloud region for the Agent Runtime and sandbox. |
 | `service_account_email` | `str \| None` | `None` | Service account email with `roles/iam.serviceAccountTokenCreator` used to generate sandbox access tokens. Falls back to the Application Default Credentials service account when `None`. |
-| `sandbox_name` | `str \| None` | `None` | Existing Computer Use sandbox resource name for bring-your-own-sandbox (BYOS) mode. Extracts the parent Agent Runtime automatically. |
-| `sandbox_template_name` | `str \| None` | `None` | Sandbox template resource name for creating new browser sandboxes. |
-| `sandbox_snapshot_name` | `str \| None` | `None` | Sandbox snapshot resource name (`.../sandboxEnvironmentSnapshots/{id}`) for restoring saved browser sandbox state. |
+| `sandbox_name` | `str \| None` | `None` | Existing Computer Use sandbox resource name for bring-your-own-sandbox (BYOS) mode. When set, attaches directly and ignores `sandbox_template_name` and `sandbox_snapshot_name`. |
+| `sandbox_template_name` | `str \| None` | `None` | Sandbox template resource name (`projects/{project}/locations/{location}/reasoningEngines/{id}/sandboxEnvironmentTemplates/{id}`) for creating new browser sandboxes. Extracts the parent Agent Runtime automatically and takes precedence over `sandbox_snapshot_name`. |
+| `sandbox_snapshot_name` | `str \| None` | `None` | Sandbox snapshot resource name (`projects/{project}/locations/{location}/reasoningEngines/{id}/sandboxEnvironmentSnapshots/{id}`) for restoring saved browser sandbox state. Extracts the parent Agent Runtime automatically. |
 | `sandbox_ttl_seconds` | `int` | `3600` | Configured TTL value stored on the instance in seconds. As of ADK Python `v2.16.0`, this parameter is not forwarded during sandbox creation, so the service default TTL applies. |
 | `search_engine_url` | `str` | `"https://www.google.com"` | URL opened when the agent invokes the `search` tool. |
 | `vertexai_client` | `agentplatform.Client \| None` | `None` | Preconfigured Agent Platform client. Created lazily from `project_id` and `location` when `None`. |
