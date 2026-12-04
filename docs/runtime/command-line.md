@@ -1,7 +1,7 @@
 # Use the Command Line
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
 ADK provides an interactive terminal interface for testing your agents. This is
@@ -63,6 +63,47 @@ Use the following command to run your agent in the ADK command line interface:
     mvn compile exec:java -Dexec.mainClass="com.example.agent.AgentCliRunner"
     ```
 
+=== "Kotlin"
+
+    In Kotlin, the command-line interface is not a standalone `adk` tool.
+    Instead, pass your agent to `ReplRunner` in your entry point (see
+    [Kotlin Quickstart](../get-started/kotlin.md)):
+
+    ```kotlin title="Main.kt"
+    package com.example.agent
+
+    import com.google.adk.kt.runners.ReplRunner
+
+    fun main() {
+        // ... build your agent, rootAgent ...
+        ReplRunner(rootAgent).start()
+    }
+    ```
+
+    Configure `build.gradle.kts` with the `application` plugin and forward
+    standard input to the `run` task:
+
+    ```kotlin title="build.gradle.kts"
+    dependencies {
+        implementation("com.google.adk:google-adk-kotlin-core:1.7.0")
+        // ...
+    }
+
+    application {
+        mainClass.set("com.example.agent.MainKt")
+    }
+
+    tasks.named<JavaExec>("run") {
+        standardInput = System.`in`
+    }
+    ```
+
+    Run the agent in interactive mode:
+
+    ```shell
+    gradle run
+    ```
+
 This starts an interactive session where you can type queries and see agent
 responses directly in your terminal.
 
@@ -104,6 +145,21 @@ responses directly in your terminal.
     [my_agent]: The weather in New York is sunny with a temperature of 25°C.
     [user]: exit
     ```
+
+=== "Kotlin"
+
+    ```shell
+    Agent my_agent is ready. Type 'exit' to quit.
+
+    You > What's the weather in New York?
+
+    my_agent > The weather in New York is sunny with a temperature of 25°C.
+
+    You > exit
+    Exiting agent.
+    ```
+
+    To exit, type `exit` or `quit`, press Enter on a blank line, or send EOF (**Ctrl+D**).
 
 ## Session options
 
