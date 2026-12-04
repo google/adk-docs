@@ -11,8 +11,9 @@ catalog_tags: ["code", "google"]
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.7.0</span><span class="lst-preview">Preview</span>
 </div>
 
-The `CloudRunSandboxCodeExecutor` class runs model-generated Python code inside
-a [Cloud Run sandbox](https://docs.cloud.google.com/run/docs/code-execution)
+The `CloudRunSandboxCodeExecutor` class in Agent Development Kit (ADK) Python
+runs model-generated Python code inside a
+[Cloud Run sandbox](https://docs.cloud.google.com/run/docs/code-execution)
 within your deployed Cloud Run container. Because each sandbox runs inside the
 same second-generation Cloud Run instance as your agent container, you do not
 need to provision a separate virtual machine or cluster for each execution.
@@ -43,9 +44,9 @@ need to provision a separate virtual machine or cluster for each execution.
   [gcloud CLI](https://docs.cloud.google.com/sdk/docs) installed and configured,
   including the `beta` component (`gcloud components install beta`) when using
   `--with_cloud_run_sandbox`.
-- Deployment to a Cloud Run service with the sandbox launcher enabled
-  (`--with_cloud_run_sandbox` with the ADK CLI, or `--sandbox-launcher` with
-  `gcloud beta run deploy`).
+- Deployment to a Cloud Run service with the sandbox launcher enabled, using
+  `--with_cloud_run_sandbox` with the ADK command-line interface (CLI) or
+  `--sandbox-launcher` with `gcloud beta run deploy`.
 
 ## Installation
 
@@ -109,22 +110,22 @@ for full deployment options.
 
 ## How it works
 
-When the model emits a Python code block, ADK extracts the code and calls
+When the model emits a Python code block, ADK Python extracts the code and calls
 `CloudRunSandboxCodeExecutor.execute_code`:
 
-1. **One-shot sandbox launch**: ADK invokes `<sandbox_bin> do` (adding
-   `--allow-egress` when `allow_egress=True`) with the current process's Python
+1. **One-shot sandbox launch**: ADK Python invokes `<sandbox_bin> do`, adding
+   `--allow-egress` when `allow_egress=True`, with the current process's Python
    executable path (`sys.executable`) and pipes the generated Python code over
    standard input (`stdin`).
 2. **Isolated execution**: Cloud Run runs the Python interpreter in an ephemeral
    sandbox with a read-only view of the host container's root filesystem, so the
    same Python runtime and packages installed in your container image are
    available to the executed code.
-3. **Output capture and cleanup**: ADK captures `stdout`, filtered `stderr`, and
-   the process `exit_code` into a `CodeExecutionResult`, and Cloud Run tears down
-   the sandbox after execution completes. If execution exceeds `timeout_seconds`,
-   ADK terminates the sandbox process and returns any partial output along with a
-   timeout error (or partial `stderr` if captured).
+3. **Output capture and cleanup**: ADK Python captures `stdout`, filtered
+   `stderr`, and the process `exit_code` into a `CodeExecutionResult`, and Cloud
+   Run tears down the sandbox after execution completes. If execution exceeds
+   `timeout_seconds`, ADK Python terminates the sandbox process and returns any
+   partial output along with a timeout error or captured `stderr`.
 
 ## Configuration
 
