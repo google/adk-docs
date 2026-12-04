@@ -47,7 +47,7 @@ Follow the instructions below to install this integration.
     ```
 
 !!! tip "LangChain community tool packages"
-    if you are using LangChain community tool packages, make sure you also install them into your ADK agent development environment.
+    If you are using LangChain community tool packages, make sure you also install them into your ADK agent development environment.
 
 ## Use with agent
 
