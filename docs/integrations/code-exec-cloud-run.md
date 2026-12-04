@@ -126,16 +126,15 @@ When the model emits a Python code block, ADK extracts the code and calls
 
 ## Configuration
 
-Configure `CloudRunSandboxCodeExecutor` with the following parameters:
+Configure `CloudRunSandboxCodeExecutor` with the following parameters. For
+inherited base options such as `error_retry_attempts` and code block delimiters,
+see the [`CloudRunSandboxCodeExecutor` API reference](/api-reference/python/google-adk.html#google.adk.integrations.cloud_run.CloudRunSandboxCodeExecutor).
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `sandbox_bin` | `str` | `"/usr/local/gcp/bin/sandbox"` | Absolute path to the Cloud Run `sandbox` CLI binary inside the container. |
 | `allow_egress` | `bool` | `False` | When `True`, passes `--allow-egress` to `sandbox do` so executed code can make outbound network requests. Leave `False` unless your workflow requires network access. |
-| `timeout_seconds` | `int \| None` | `300` | Wall-clock timeout in seconds for a single code execution. Set to `None` to wait indefinitely (not recommended for untrusted or generated code). |
-| `error_retry_attempts` | `int` | `2` | Inherited from `BaseCodeExecutor`. Number of consecutive execution errors the agent retries before stopping. |
-| `code_block_delimiters` | `list[tuple[str, str]]` | `[('```tool_code\n', '\n```'), ('```python\n', '\n```')]` | Inherited from `BaseCodeExecutor`. Opening and closing delimiters ADK uses to extract code blocks from model responses. |
-| `execution_result_delimiters` | `tuple[str, str]` | `('```tool_output\n', '\n```')` | Inherited from `BaseCodeExecutor`. Delimiters ADK uses to format code execution output sent back to the model. |
+| `timeout_seconds` | `int \| None` | `300` | Wall-clock timeout in seconds for a single code execution. Set to `None` to wait indefinitely, which is not recommended for untrusted or generated code. |
 
 !!! warning "Security considerations for untrusted code"
 
@@ -148,17 +147,15 @@ Configure `CloudRunSandboxCodeExecutor` with the following parameters:
 
 - **Cloud Run runtime required**: The `CloudRunSandboxCodeExecutor` class invokes
   the local guest `sandbox` binary provided by Cloud Run and cannot execute code
-  remotely from a local workstation. Calling it in an environment without the
-  `sandbox` binary returns a `CodeExecutionResult` with an error in `stderr`
-  noting that the sandbox binary was not found.
+  remotely from a local workstation.
 - **Stateless execution only**: Each code block runs in a fresh, ephemeral
   sandbox. Variables, imports, and temporary files do not persist across
   executions. Setting `stateful=True` raises a `ValueError`.
 - **No automatic data-file optimization**: Setting `optimize_data_file=True`
   raises a `ValueError`.
 - **No captured output files**: The `CloudRunSandboxCodeExecutor` class always
-  returns an empty `output_files` list (`[]`). Print results to `stdout` so the
-  agent can read them.
+  returns an empty `output_files` list. Print results to `stdout` so the agent
+  can read them.
 - **Shared container resources**: Sandboxes share the CPU and memory allocated
   to your Cloud Run container instance. Size your service's CPU and memory limits
   to cover both your agent and concurrent sandbox executions.
