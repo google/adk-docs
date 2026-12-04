@@ -11,29 +11,30 @@ catalog_tags: ["code", "google"]
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.5.0</span><span class="lst-preview">Preview</span>
 </div>
 
-The `CloudRunSandboxCodeExecutor` runs model-generated Python code inside an
-isolated [Cloud Run sandbox](https://docs.cloud.google.com/run/docs/code-execution)
-within your deployed Cloud Run container. Because each sandbox runs in the same
-second-generation Cloud Run instance as your agent container, it starts quickly
-and avoids provisioning a separate virtual machine or cluster for each execution.
+The `CloudRunSandboxCodeExecutor` class runs model-generated Python code inside
+a [Cloud Run sandbox](https://docs.cloud.google.com/run/docs/code-execution)
+within your deployed Cloud Run container. Because each sandbox runs inside the
+same second-generation Cloud Run instance as your agent container, you do not
+need to provision a separate virtual machine or cluster for each execution.
 
 !!! example "Preview"
 
-    The Cloud Run sandbox integration is a preview release. Cloud Run sandboxes
-    are also in Preview. This feature may have limitations and is not
+    The Cloud Run sandbox integration is a preview release, and Cloud Run
+    sandboxes are in Preview. This feature may have limitations and is not
     recommended for production use.
 
 ## Use cases
 
 - **Isolated computation and data processing**: Run generated Python calculations,
-  transformations, and scripts without exposing your host container's writable
-  filesystem, environment variables, secrets, or Google Cloud metadata server.
-- **Low-latency agent code execution on Cloud Run**: Execute untrusted code
-  directly alongside an agent already deployed to Cloud Run without managing a
-  separate GKE cluster or remote sandbox infrastructure.
-- **Controlled network isolation**: Block outbound network traffic by default
-  during code execution, or explicitly opt in to egress when a workflow needs to
-  reach external endpoints.
+  transformations, and scripts inside a sandbox that separates execution from
+  your host container's writable filesystem, environment variables, and Google
+  Cloud metadata server by default.
+- **In-instance agent code execution on Cloud Run**: Execute generated code
+  directly alongside an agent deployed to Cloud Run without managing a separate
+  Google Kubernetes Engine (GKE) cluster or remote sandbox infrastructure.
+- **Configurable network egress**: Block outbound network traffic by default
+  during code execution, or opt in to egress when a workflow needs to reach
+  external endpoints.
 
 ## Prerequisites
 
