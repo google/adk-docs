@@ -8,7 +8,7 @@ catalog_tags: ["code", "google"]
 # Cloud Run Sandbox tool for ADK
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.5.0</span><span class="lst-preview">Preview</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.7.0</span><span class="lst-preview">Preview</span>
 </div>
 
 The `CloudRunSandboxCodeExecutor` class runs model-generated Python code inside
@@ -38,9 +38,11 @@ need to provision a separate virtual machine or cluster for each execution.
 
 ## Prerequisites
 
-- Python 3.11 or later with ADK Python v2.5.0 or higher (`google-adk`).
+- Python 3.11 or later with ADK Python v2.7.0 or higher (`google-adk`).
 - A Google Cloud project with Cloud Run enabled and the
-  [gcloud CLI](https://docs.cloud.google.com/sdk/docs) installed and configured.
+  [gcloud CLI](https://docs.cloud.google.com/sdk/docs) installed and configured,
+  including the `beta` component (`gcloud components install beta`) when using
+  `--with_cloud_run_sandbox`.
 - Deployment to a Cloud Run service with the sandbox launcher enabled
   (`--with_cloud_run_sandbox` with the ADK CLI, or `--sandbox-launcher` with
   `gcloud beta run deploy`).
@@ -122,7 +124,7 @@ When the model emits a Python code block, ADK extracts the code and calls
    the process `exit_code` into a `CodeExecutionResult`, and Cloud Run tears down
    the sandbox after execution completes. If execution exceeds `timeout_seconds`,
    ADK terminates the sandbox process and returns any partial output along with a
-   timeout error.
+   timeout error (or partial `stderr` if captured).
 
 ## Configuration
 
