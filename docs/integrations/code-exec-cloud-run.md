@@ -1,11 +1,11 @@
 ---
 catalog_title: Cloud Run Sandbox
-catalog_description: Execute AI-generated Python code inside isolated Cloud Run sandboxes
+catalog_description: Execute generated Python code in isolated container sandboxes
 catalog_icon: /integrations/assets/developer-tools-color.svg
 catalog_tags: ["code", "google"]
 ---
 
-# Cloud Run Sandbox code executor for ADK
+# Cloud Run Sandbox tool for ADK
 
 <div class="language-support-tag">
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.5.0</span><span class="lst-preview">Preview</span>
@@ -145,19 +145,19 @@ Configure `CloudRunSandboxCodeExecutor` with the following parameters:
 
 ## Limitations
 
-- **Cloud Run runtime required**: `CloudRunSandboxCodeExecutor` invokes the local
-  guest `sandbox` binary provided by Cloud Run and cannot execute code remotely
-  from a local workstation. Calling it in an environment without the `sandbox`
-  binary returns a `CodeExecutionResult` with an error in `stderr` noting that
-  the sandbox binary was not found.
+- **Cloud Run runtime required**: The `CloudRunSandboxCodeExecutor` class invokes
+  the local guest `sandbox` binary provided by Cloud Run and cannot execute code
+  remotely from a local workstation. Calling it in an environment without the
+  `sandbox` binary returns a `CodeExecutionResult` with an error in `stderr`
+  noting that the sandbox binary was not found.
 - **Stateless execution only**: Each code block runs in a fresh, ephemeral
   sandbox. Variables, imports, and temporary files do not persist across
   executions. Setting `stateful=True` raises a `ValueError`.
 - **No automatic data-file optimization**: Setting `optimize_data_file=True`
   raises a `ValueError`.
-- **No captured output files**: `CloudRunSandboxCodeExecutor` always returns an
-  empty `output_files` list (`[]`). Print results to `stdout` so the agent can
-  read them.
+- **No captured output files**: The `CloudRunSandboxCodeExecutor` class always
+  returns an empty `output_files` list (`[]`). Print results to `stdout` so the
+  agent can read them.
 - **Shared container resources**: Sandboxes share the CPU and memory allocated
   to your Cloud Run container instance. Size your service's CPU and memory limits
   to cover both your agent and concurrent sandbox executions.
