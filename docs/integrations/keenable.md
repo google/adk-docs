@@ -1,6 +1,6 @@
 ---
 catalog_title: Keenable
-catalog_description: Search the web and read pages as markdown, no API key
+catalog_description: Search the web and read pages as markdown, no API key needed
 catalog_icon: /integrations/assets/keenable.png
 catalog_tags: ["search", "mcp"]
 ---
@@ -11,112 +11,129 @@ catalog_tags: ["search", "mcp"]
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python</span><span class="lst-typescript">TypeScript</span>
 </div>
 
-The [Keenable MCP server](https://docs.keenable.ai/mcp-server) connects your ADK
-agent to [Keenable](https://keenable.ai), a web search API built for agents. The
-server is hosted and remote, so there is nothing to install or run, and it
-answers without an account: an API key is optional and only raises rate limits.
-
-Each search result carries the extracted text of the page, not only a title and
-a link, so the agent can answer from the search call itself and fetch a full
-page only when it needs one.
+The [Keenable MCP Server](https://docs.keenable.ai/mcp-server) connects your
+ADK agent to [Keenable](https://keenable.ai), a web search engine built for AI
+agents. The server is hosted, so there is nothing to install, and it works
+without an API key. Your agent can search the web, narrow results by site and
+publish date, and read any page as clean markdown.
 
 ## Use cases
 
-- **Ground answers in current information**: Look up events, prices, or releases
-  that postdate the model's training data, and cite the sources used.
+- **Answer questions about recent events**: Search pages published in the last
+  day or week with `published_after`, and cite the URLs in the answer.
 
-- **Research across several sources**: Search once, then read the pages worth
-  reading in full to compare what they say.
+- **Research a topic across many pages**: Run several focused searches, then
+  read up to 20 pages in one call and compare what they say.
 
-- **Read a page the user names**: Turn a URL into clean markdown for
-  summarizing, extraction, or question answering.
+- **Read documentation and articles**: Fetch a page as markdown without
+  navigation or ads, or pass a `prompt` to get only the part the agent needs.
 
 ## Prerequisites
 
-- A working [ADK installation](/get-started/installation/). In Python, ADK's MCP
-  classes need the `mcp` extra, so install it with `pip install "google-adk[mcp]"`.
-- No Keenable account. An optional API key from the
-  [Keenable console](https://app.keenable.ai/console) raises the rate limits on
-  the same endpoint.
+- No account is needed to start. Without an API key, the server answers on a
+  shared public tier that is rate limited per IP address.
+- Optional: a Keenable API key from the [Keenable dashboard](https://app.keenable.ai)
+  for higher rate limits and the monitor tools.
+
+## Installation
+
+ADK's MCP support is optional. Install it with ADK:
+
+=== "Python"
+
+    ```bash
+    pip install "google-adk[mcp]"
+    ```
+
+=== "TypeScript"
+
+    ```bash
+    npm install @google/adk @modelcontextprotocol/sdk
+    ```
 
 ## Use with agent
 
 === "Python"
 
-    ```python
-    from google.adk.agents import Agent
-    from google.adk.tools.mcp_tool import McpToolset
-    from google.adk.tools.mcp_tool.mcp_session_manager import StreamableHTTPConnectionParams
+    === "Remote MCP Server"
 
-    root_agent = Agent(
-        model="gemini-flash-latest",
-        name="keenable_agent",
-        instruction=(
-            "Answer questions that need current information. Use"
-            " search_web_pages to search the web, fetch_page_content to read a"
-            " specific URL, and cite the sources you used."
-        ),
-        tools=[
-            McpToolset(
-                connection_params=StreamableHTTPConnectionParams(
-                    url="https://api.keenable.ai/mcp",
-                    headers={"X-Keenable-Title": "ADK"},
-                ),
-            )
-        ],
-    )
-    ```
+        ```python
+        from google.adk.agents import Agent
+        from google.adk.tools.mcp_tool import McpToolset
+        from google.adk.tools.mcp_tool.mcp_session_manager import StreamableHTTPConnectionParams
+
+        root_agent = Agent(
+            model="gemini-flash-latest",
+            name="keenable_agent",
+            instruction="Search the web with Keenable and cite the URLs you used",
+            tools=[
+                McpToolset(
+                    connection_params=StreamableHTTPConnectionParams(
+                        url="https://api.keenable.ai/mcp-public",
+                        headers={"X-Keenable-Title": "ADK"},
+                    ),
+                )
+            ],
+        )
+        ```
 
 === "TypeScript"
 
-    ```typescript
-    import { LlmAgent, MCPToolset } from "@google/adk";
+    === "Remote MCP Server"
 
-    const rootAgent = new LlmAgent({
-        model: "gemini-flash-latest",
-        name: "keenable_agent",
-        instruction:
-            "Answer questions that need current information. Use search_web_pages to search the web, fetch_page_content to read a specific URL, and cite the sources you used.",
-        tools: [
-            new MCPToolset({
-                type: "StreamableHTTPConnectionParams",
-                url: "https://api.keenable.ai/mcp",
-                transportOptions: {
-                    requestInit: {
-                        headers: { "X-Keenable-Title": "ADK" },
+        ```typescript
+        import { LlmAgent, MCPToolset } from "@google/adk";
+
+        const rootAgent = new LlmAgent({
+            model: "gemini-flash-latest",
+            name: "keenable_agent",
+            instruction: "Search the web with Keenable and cite the URLs you used",
+            tools: [
+                new MCPToolset({
+                    type: "StreamableHTTPConnectionParams",
+                    url: "https://api.keenable.ai/mcp-public",
+                    transportOptions: {
+                        requestInit: {
+                            headers: { "X-Keenable-Title": "ADK" },
+                        },
                     },
-                },
-            }),
-        ],
-    });
+                }),
+            ],
+        });
 
-    export { rootAgent };
-    ```
+        export { rootAgent };
+        ```
 
 ## Available tools
 
 Tool | Description
 ---- | -----------
-`search_web_pages` | Search the web and return ranked results, each with the page text, URL, and publication date
-`fetch_page_content` | Fetch a single URL and return the page as markdown
-
-The search tool also accepts a `site` filter, publication and indexing date
-ranges, a result count, and a per-result text budget. The fetch tool accepts a
-character budget and an optional extraction instruction, which returns only the
-answer to that instruction instead of the whole page.
+`search_web_pages` | Search the web and return ranked results with titles, URLs, snippets, and publish dates when known. Supports `site` and `published_after` / `published_before` filters
+`fetch_page_content` | Read web pages as clean markdown, or only the part a `prompt` asks for. Up to 20 URLs per call with an API key, up to 10 without one
+`get_billing` | Show what each call costs and, with an API key, the organization's balance
+`create_monitor` | Create a monitor: a standing query whose new matching pages are kept as results (API key required)
+`list_monitors` | List your monitors (API key required)
+`get_monitor_results` | Get monitor results not returned yet (API key required)
+`delete_monitor` | Delete a monitor and its results (API key required)
 
 ## Configuration
 
-Both headers below are optional, and neither is needed for the server to
-respond.
+Both headers are optional. Add them to `headers` in Python or to
+`transportOptions.requestInit.headers` in TypeScript.
 
-Header | Purpose
------- | -------
-`X-API-Key` | A Keenable API key. Raises the rate limits; the endpoint and the results are the same without it.
-`X-Keenable-Title` | Names the calling application in Keenable's request logs.
+Header | Description
+------ | -----------
+`X-API-Key` | A Keenable API key. Raises the rate limits and adds the monitor tools
+`X-Keenable-Title` | Names the calling application in Keenable's request logs
+
+- **Rate limits**: Without an API key, requests are limited per IP address, and
+  `initialize` and `tools/list` count toward the budget. Agents deployed behind
+  a shared egress IP should use an API key.
+- **Endpoints**: `https://api.keenable.ai/mcp-public` serves keyless and
+  API-key clients without OAuth. `https://api.keenable.ai/mcp` is the same
+  server for clients that sign in with OAuth.
 
 ## Additional resources
 
-- [Keenable MCP server documentation](https://docs.keenable.ai/mcp-server)
-- [Keenable API reference](https://docs.keenable.ai/api-reference)
-- [Keenable MCP server repository](https://github.com/keenableai/keenable-mcp)
+- [Keenable MCP Server documentation](https://docs.keenable.ai/mcp-server)
+- [Keenable documentation](https://docs.keenable.ai)
