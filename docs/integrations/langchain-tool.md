@@ -132,7 +132,7 @@ Symbol | Language | Description
 
 ## Configuration
 
-Configure how the Langchain tool exposes a wrapped tool to your agent by overriding its `name` and `description`. By default, ADK inherits metadata and parameter schemas from the wrapped tool and adapts its execution behavior—such as async calls, `return_direct`, runner resolution, and context forwarding—to match the ADK runtime.
+Configure how the LangChain tool exposes a wrapped tool to your agent by overriding its `name` and `description`. By default, ADK inherits metadata and parameter schemas from the wrapped tool and adapts its execution behavior—such as async calls, `return_direct`, runner resolution, and context forwarding—to match the ADK runtime.
 
 ### Constructor and config options
 
