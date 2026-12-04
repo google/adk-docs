@@ -383,12 +383,18 @@ nav:
 
   - Components:
     - Technical Overview: get-started/about.md
+    - Skills for Agents:
+      - skills/index.md
+    - Artifacts:
+      - artifacts/index.md
+    - Human input:
+      - User choice: human-input/user-choice.md
+      - Action confirmations: tools-custom/confirmation.md
     - Custom Tools:
       - tools-custom/index.md
       - Function tools:
         - Overview: tools-custom/function-tools.md
         - Tool performance: tools-custom/performance.md
-        - Action confirmations: tools-custom/confirmation.md
       - MCP tools: 
         - tools-custom/mcp-tools/index.md
         - Advanced configuration: tools-custom/mcp-tools/advanced.md
@@ -398,10 +404,6 @@ nav:
       - OpenAPI tools: tools-custom/openapi-tools.md
       - Authentication: tools-custom/authentication.md
       - Tool limitations: tools/limitations.md
-    - Artifacts:
-      - artifacts/index.md
-    - Skills for Agents:
-      - skills/index.md
     - App management:
       - apps/index.md
       - Callbacks:
@@ -440,6 +442,7 @@ nav:
         - live/get-started/index.md
         - Python: live/get-started/streaming-python.md
         - Java: live/get-started/streaming-java.md
+        - Kotlin: live/get-started/streaming-kotlin.md
       - Architectures:
         - Choose an architecture: live/architectures/index.md
         - Speech-to-speech: live/architectures/speech-to-speech.md
