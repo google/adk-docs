@@ -26,7 +26,7 @@ Read the `SKILL.md` that setup prints on its last line and follow it in this
 session. When it points to another `google-agents-cli-*` skill, read that
 skill's `SKILL.md` from the same directory.
 
-- Build with ADK only; do not offer other frameworks or framework extensions.
+- Build with ADK.
 - Include the ADK language as one of the choices you ask the user: Python
   (recommended), Go, or experimental TypeScript, Java, or Kotlin.
 - Before running the agent, ask how the user wants to authenticate to models
