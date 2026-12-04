@@ -15,6 +15,7 @@ agents.
 !!! failure "Deprecated"
 
     The Visual Builder feature is deprecated with the ADK Python v2.15.0 release.
+    Do not use this tool for building new ADK Agents.
 
 ## Create an agent
 
