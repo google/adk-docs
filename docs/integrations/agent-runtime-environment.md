@@ -19,20 +19,14 @@ shell workspace or a remote Chromium browser without running untrusted code or
 browser automation on your local machine (see [Limitations](#limitations) for
 per-user isolation guidance).
 
-The module provides two sandbox backends and a low-level client:
+The module provides two sandbox backends and a low-level client. Choose the
+option that matches your agent task:
 
-- **Shell workspaces with `AgentEngineEnvironment`**: Implements
-  `BaseEnvironment` on top of a managed Agent Runtime shell sandbox with an
-  isolated Linux container and persistent filesystem. Pair it with the
-  [Environment Toolset](/integrations/environment-toolset/) to give an agent
-  shell command execution and file tools.
-- **Remote browser control with `AgentEngineSandboxComputer`**: Implements
-  `BaseComputer` on top of an Agent Runtime Computer Use sandbox. Pair it with
-  `ComputerUseToolset` to let a computer-use model navigate, click, type, and
-  capture screenshots in a hosted browser.
-- **Direct browser protocol access with `SandboxClient`**: Provides a low-level
-  Chrome DevTools Protocol (CDP) client that sends browser commands through the
-  Agent Platform SDK.
+| Task | Class | Pair with |
+| :--- | :--- | :--- |
+| Run shell commands and manage files in a persistent Linux container | `AgentEngineEnvironment` | [Environment Toolset](/integrations/environment-toolset/) (`EnvironmentToolset`) |
+| Automate a hosted Chromium browser with clicks, typing, and screenshots | `AgentEngineSandboxComputer` | [Computer Use](/integrations/computer-use/) (`ComputerUseToolset`) |
+| Send raw Chrome DevTools Protocol (CDP) commands to a browser sandbox | `SandboxClient` | Custom client code using the Agent Platform SDK |
 
 If you only need inline execution of model-generated code blocks rather than
 shell tools or remote browser automation, use the
@@ -161,29 +155,16 @@ For supported Computer Use models and browser tool details, see
 
 ## Available tools
 
-When you pair `AgentEngineEnvironment` with `EnvironmentToolset`, the agent
-receives the following tools:
+This integration provides sandbox backends rather than standalone tools:
 
-Tool | Description
----- | -----------
-`Execute` | Run a shell command in the sandbox working directory (`/workspace`)
-`ReadFile` | Read file contents from the sandbox filesystem
-`WriteFile` | Create or overwrite a file in the sandbox, creating missing parent directories
-`EditFile` | Apply targeted text edits to an existing file in the sandbox
-
-When you pair `AgentEngineSandboxComputer` with `ComputerUseToolset`, the agent
-receives browser automation tools for opening the browser, capturing
-screenshots, navigating to URLs, searching, clicking, hovering, typing text,
-scrolling, waiting, pressing key combinations, dragging and dropping, and moving
-back or forward in browser history.
-
-The `google.adk.integrations.vmaas` module exports the following classes:
-
-Symbol | Description
------- | -----------
-`AgentEngineEnvironment` | `BaseEnvironment` backend for persistent Agent Runtime shell sandboxes
-`AgentEngineSandboxComputer` | `BaseComputer` backend for Agent Runtime Computer Use browser sandboxes
-`SandboxClient` | Low-level CDP client for sending browser commands to a Computer Use sandbox
+- Pair `AgentEngineEnvironment` with
+  [Environment Toolset](/integrations/environment-toolset/#file-operations) to
+  expose `Execute`, `ReadFile`, `WriteFile`, and `EditFile` in the remote
+  sandbox.
+- Pair `AgentEngineSandboxComputer` with [Computer Use](/integrations/computer-use/)
+  (`ComputerUseToolset`) to expose hosted Chromium browser automation tools,
+  including navigation, clicking, typing, scrolling, waiting, searching, and
+  screenshots.
 
 ## How it works
 
@@ -200,8 +181,7 @@ sessions helps you avoid cold-start delays and unexpected state loss.
 2. **Lazy creation**: Calling `initialize()` creates one sandbox for the
    environment instance. The `EnvironmentToolset` calls `initialize()` on the
    first tool call, so an agent that never invokes an environment tool creates
-   no sandbox. Repeated calls to `initialize()` are no-ops, and concurrent calls
-   create a single sandbox.
+   no sandbox.
 3. **Pause and automatic resume**: Calling `close()` pauses the sandbox instead
    of deleting it, keeping its files while stopping compute usage. When
    `Runner.close()` shuts down the toolset, it closes the environment and pauses
@@ -209,15 +189,11 @@ sessions helps you avoid cold-start delays and unexpected state loss.
    command arrives while the sandbox is paused (for example, paused by another
    process or the service), ADK waits until the sandbox resumes and retries the
    command automatically.
-4. **Commands, timeouts, and paths**: The `execute()` method returns an
-   `ExecutionResult` with `stdout`, `stderr`, `exit_code`, and `timed_out`. A
-   non-zero exit code returns normally instead of raising an exception so the
-   agent can inspect the error and recover. By default, `EnvironmentToolset`
-   sets a 30-second command timeout. To stay below the sandbox service's upper
-   timeout limit, `AgentEngineEnvironment` lowers any explicit timeout above
-   570 seconds to 570 seconds and defers to the service default when no timeout
-   is specified. Relative file paths resolve against `/workspace`, which
-   `working_dir` returns even before initialization.
+4. **Timeouts and working directory**: By default, `EnvironmentToolset` sets a
+   30-second command timeout. To stay below the sandbox service's upper timeout
+   limit, `AgentEngineEnvironment` caps explicit timeouts at 570 seconds and
+   defers to the service default when no timeout is specified. Relative file
+   paths resolve against `/workspace` (`working_dir`).
 
 ### Browser sandbox lifecycle (`AgentEngineSandboxComputer`)
 
@@ -225,8 +201,6 @@ The `ComputerUseToolset` calls `prepare(tool_context)` before each browser
 action and serializes concurrent calls on the computer instance. Each session
 (keyed by app name, user ID, and session ID) receives its own browser sandbox,
 unless you pass an explicit `sandbox_name` to attach to a pre-existing sandbox.
-Bearer access tokens are cached on the computer instance rather than in session
-state and refreshed automatically 60 seconds before their 3,600-second expiry.
 Calling `close()` is a no-op and leaves sandbox cleanup to the service's time to
 live (TTL), so browser state can survive restarts within the TTL window without
 pausing the sandbox.
@@ -262,13 +236,11 @@ fresh sandbox if appropriate.
 
 ### Direct CDP access with `SandboxClient`
 
-For custom browser automation outside `ComputerUseToolset`, you can instantiate
-`SandboxClient(vertexai_client, sandbox, access_token)` directly. The client
-exposes high-level browser helpers (`navigate`, `click_at`, `hover_at`,
-`type_text`, `type_text_at`, `scroll_at`, `go_back`, `go_forward`,
-`key_combination`, `drag_and_drop`, `get_screenshot`, `get_current_url`,
-`health_check`, and `update_access_token`) as well as raw CDP methods
-(`make_cdp_request` and `make_cdp_batch_request`).
+For custom browser automation outside `ComputerUseToolset`, instantiate
+`SandboxClient(vertexai_client, sandbox, access_token)` directly to send browser
+helper calls or raw Chrome DevTools Protocol (CDP) requests. See the
+[`google.adk.integrations.vmaas` API reference](/api-reference/python/google-adk.html#module-google.adk.integrations.vmaas)
+for available methods.
 
 ## Configuration
 
@@ -313,12 +285,9 @@ parameters:
   `AgentEngineEnvironment` instance owns a single sandbox, so all sessions using
   that instance share the same filesystem. Create a separate environment
   instance per user or session when files must stay isolated.
-- **File size and output limits**: The `write_file()` method base64-encodes
-  content into shell commands, splits files larger than about 72 KB into chunks
-  written to a temporary file and atomically renamed into place, and rejects
-  files larger than 64 MiB with `ValueError`. The sandbox service rejects
-  command responses larger than about 2 MB, so redirect large command output to
-  a file. Reading files larger than 1 MiB happens in 1 MiB slices.
+- **File size and output limits**: The `write_file()` method rejects files
+  larger than 64 MiB with `ValueError`. The sandbox service rejects command
+  responses larger than about 2 MB, so redirect large command output to a file.
 - **Cold-start latency**: The first command sent to a new or resumed shell
   sandbox incurs additional delay while routing initializes; subsequent
   commands avoid this initialization overhead.
