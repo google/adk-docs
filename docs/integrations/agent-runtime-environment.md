@@ -17,8 +17,8 @@ connects your Agent Development Kit (ADK) agent to managed sandboxes hosted in
 on Google Cloud Agent Platform.
 You can use this integration to give an agent either a persistent remote Linux
 shell workspace or a remote Chromium browser without running untrusted code or
-browser automation on your local machine (see [Limitations](#limitations) for
-per-user isolation guidance).
+browser automation on your local machine. See [Limitations](#limitations) for
+per-user isolation guidance.
 
 The module provides two sandbox backends and a low-level client. Choose the
 option that matches your agent task:
@@ -39,8 +39,7 @@ shell tools or remote browser automation, use the
     The `AgentEngineEnvironment` class is an experimental release gated by the
     `AGENT_ENGINE_SANDBOX_ENVIRONMENT` feature flag, which is enabled by
     default. The `ComputerUseToolset` and Gemini Computer Use models are also in
-    Preview. These features may have limitations and are not recommended for
-    production use.
+    Preview. These features have limitations. Do not use them in production.
 
 ## Use cases
 
@@ -56,9 +55,9 @@ shell tools or remote browser automation, use the
 
 ## Prerequisites
 
-- Python 3.11 or later with ADK Python installed (`v2.13.0` or later for
-  `AgentEngineEnvironment`; `v2.15.0` or later for pickling an environment
-  after use).
+- Python 3.11 or later with ADK Python `v2.13.0` or later installed for
+  `AgentEngineEnvironment`, or `v2.15.0` or later to pickle an environment
+  after use.
 - A Google Cloud project with the Agent Platform API
   (`aiplatform.googleapis.com`) enabled.
 - Authentication configured with
@@ -116,8 +115,8 @@ root_agent = Agent(
 )
 ```
 
-Passing `agent_engine_name` is optional, but recommended for any agent that
-starts more than once. Sandbox templates belong to an Agent Runtime resource, so
+Passing `agent_engine_name` is optional, but pass it for any agent that starts
+more than once. Sandbox templates belong to an Agent Runtime resource, so
 reusing one `agent_engine_name` lets subsequent runs reuse the existing shell
 template instead of waiting to create a new template.
 
@@ -174,11 +173,11 @@ sessions helps you avoid cold-start delays and unexpected state loss.
 
 ### Shell sandbox lifecycle (`AgentEngineEnvironment`)
 
-1. **Template reuse**: Every shell sandbox is created from a shell sandbox
-   template under an Agent Runtime resource. On first use, ADK searches the
-   configured Agent Runtime for an active ADK shell template and creates one
-   only if none exists. Creating a new template takes significantly longer
-   (often several minutes) than creating a sandbox from an existing template.
+1. **Template reuse**: Agent Runtime creates each shell sandbox from a shell
+   sandbox template under an Agent Runtime resource. On first use, ADK searches
+   the configured Agent Runtime for an active ADK shell template and creates one
+   only if none exists. Creating a new template takes significantly longer,
+   often several minutes, than creating a sandbox from an existing template.
 2. **Lazy creation**: Calling `initialize()` creates one sandbox for the
    environment instance. The `EnvironmentToolset` calls `initialize()` on the
    first tool call, so an agent that never invokes an environment tool creates
@@ -187,23 +186,22 @@ sessions helps you avoid cold-start delays and unexpected state loss.
    of deleting it, keeping its files while stopping compute usage. When
    `Runner.close()` shuts down the toolset, it closes the environment and pauses
    the sandbox. The next `initialize()` call resumes the paused sandbox. If a
-   command arrives while the sandbox is paused (for example, paused by another
-   process or the service), ADK waits until the sandbox resumes and retries the
-   command automatically.
+   command arrives while another process or the service has paused the sandbox,
+   ADK waits until the sandbox resumes and retries the command automatically.
 4. **Timeouts and working directory**: The `EnvironmentToolset` sets a 30-second
    timeout on `Execute` commands. When you call
    `AgentEngineEnvironment.execute()` directly, ADK caps explicit timeouts at
    570 seconds to stay below the sandbox service's upper limit and defers to the
-   service default when no timeout is specified. Relative file paths resolve
-   against `/workspace` (`working_dir`), and in ADK Python `v2.16.0` or later,
-   relative or `/workspace`-prefixed paths that escape `/workspace` with `..`
-   raise `ValueError`.
+   service default when you do not specify a timeout. Relative file paths
+   resolve against `/workspace`, which `working_dir` returns, and in ADK Python
+   `v2.16.0` or later, relative or `/workspace`-prefixed paths that escape
+   `/workspace` with `..` raise `ValueError`.
 
 ### Browser sandbox lifecycle (`AgentEngineSandboxComputer`)
 
 The `ComputerUseToolset` calls `prepare(tool_context)` before each browser
-action and serializes concurrent calls on the computer instance. Each session
-(keyed by app name, user ID, and session ID) receives its own browser sandbox,
+action and serializes concurrent calls on the computer instance. Each session,
+keyed by app name, user ID, and session ID, receives its own browser sandbox,
 unless you pass an explicit `sandbox_name` to attach to a pre-existing sandbox.
 Calling `close()` is a no-op and leaves sandbox cleanup to the service's time to
 live (TTL), so browser state can survive restarts within the TTL window without
@@ -242,10 +240,10 @@ fresh sandbox if appropriate.
 
 For custom browser automation outside `ComputerUseToolset`, import
 `SandboxClient` from `google.adk.integrations.vmaas` and instantiate
-`SandboxClient(vertexai_client, sandbox, access_token)` directly, where
-`sandbox` is an Agent Platform SDK `SandboxEnvironment` object rather than a
-string resource name, to send browser helper calls or raw Chrome DevTools
-Protocol (CDP) requests. See the
+`SandboxClient(vertexai_client, sandbox, access_token)` directly to send
+browser helper calls or raw Chrome DevTools Protocol (CDP) requests. Pass an
+Agent Platform SDK `SandboxEnvironment` object for `sandbox` rather than a
+string resource name. See the
 [`google.adk.integrations.vmaas` API reference](/api-reference/python/google-adk.html#module-google.adk.integrations.vmaas)
 for available methods.
 
@@ -259,14 +257,14 @@ Configure `AgentEngineEnvironment` with the following keyword-only parameters:
 | :--- | :--- | :--- | :--- |
 | `project_id` | `str \| None` | `None` | Google Cloud project ID for the Agent Runtime and sandbox. Defaults to your Application Default Credentials project. |
 | `location` | `str` | `"us-central1"` | Google Cloud region where Agent Runtime sandboxes are available. |
-| `agent_engine_name` | `str \| None` | `None` | Full Agent Runtime resource name (`projects/{project}/locations/{location}/reasoningEngines/{id}`) to own the template and sandbox. If `None`, a new Agent Runtime is created on first use. |
+| `agent_engine_name` | `str \| None` | `None` | Full Agent Runtime resource name (`projects/{project}/locations/{location}/reasoningEngines/{id}`) to own the template and sandbox. If `None`, ADK creates a new Agent Runtime on first use. |
 | `sandbox_name` | `str \| None` | `None` | Existing shell sandbox resource name (`projects/{project}/locations/{location}/reasoningEngines/{id}/sandboxEnvironments/{id}`) to attach to instead of creating one. |
 | `sandbox_template_name` | `str \| None` | `None` | Shell sandbox template resource name (`projects/{project}/locations/{location}/reasoningEngines/{id}/sandboxEnvironmentTemplates/{id}`) to create the sandbox from. The template's parent Agent Runtime takes precedence over `agent_engine_name`. |
 | `sandbox_ttl_seconds` | `int \| None` | `None` | Time to live in seconds for a created sandbox, including paused time. Uses the service default when `None`. |
-| `vertexai_client` | `agentplatform.Client \| None` | `None` | Preconfigured Agent Platform client to reuse across environments. Created lazily from `project_id` and `location` when `None`. |
+| `vertexai_client` | `agentplatform.Client \| None` | `None` | Preconfigured Agent Platform client to reuse across environments. ADK creates a client lazily from `project_id` and `location` when `None`. |
 
 Passing a custom `vertexai_client` prevents `AgentEngineEnvironment` from being
-pickled (for example, when deploying an agent). Pass `project_id` and `location`
+pickled, such as when deploying an agent. Pass `project_id` and `location`
 instead if you need a serializable environment.
 
 ### `AgentEngineSandboxComputer` options
@@ -282,9 +280,9 @@ parameters:
 | `sandbox_name` | `str \| None` | `None` | Existing Computer Use sandbox resource name for bring-your-own-sandbox (BYOS) mode. When set, attaches directly and ignores `sandbox_template_name` and `sandbox_snapshot_name`. |
 | `sandbox_template_name` | `str \| None` | `None` | Sandbox template resource name (`projects/{project}/locations/{location}/reasoningEngines/{id}/sandboxEnvironmentTemplates/{id}`) for creating new browser sandboxes. Extracts the parent Agent Runtime automatically and takes precedence over `sandbox_snapshot_name`. |
 | `sandbox_snapshot_name` | `str \| None` | `None` | Sandbox snapshot resource name (`projects/{project}/locations/{location}/reasoningEngines/{id}/sandboxEnvironmentSnapshots/{id}`) for restoring saved browser sandbox state. Extracts the parent Agent Runtime automatically. |
-| `sandbox_ttl_seconds` | `int` | `3600` | Configured TTL value stored on the instance in seconds. As of ADK Python `v2.16.0`, this parameter is not forwarded during sandbox creation, so the service default TTL applies. |
+| `sandbox_ttl_seconds` | `int` | `3600` | Configured TTL value stored on the instance in seconds. As of ADK Python `v2.16.0`, `AgentEngineSandboxComputer` does not forward this parameter during sandbox creation, so the service default TTL applies. |
 | `search_engine_url` | `str` | `"https://www.google.com"` | URL opened when the agent invokes the `search` tool. |
-| `vertexai_client` | `agentplatform.Client \| None` | `None` | Preconfigured Agent Platform client. Created lazily from `project_id` and `location` when `None`. |
+| `vertexai_client` | `agentplatform.Client \| None` | `None` | Preconfigured Agent Platform client. ADK creates a client lazily from `project_id` and `location` when `None`. |
 
 ## Limitations
 
