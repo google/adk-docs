@@ -27,8 +27,8 @@ session. When it points to another `google-agents-cli-*` skill, read that
 skill's `SKILL.md` from the same directory.
 
 - Build with ADK.
-- Include the ADK language as one of the choices you ask the user: Python
-  (recommended), Go, or experimental TypeScript, Java, or Kotlin.
+- Include the ADK language as one of the choices you ask the user: Python, Go,
+  or experimental TypeScript, Java, or Kotlin.
 - Before running the agent, ask how the user wants to authenticate to models
   (for example, a Gemini API key from Google AI Studio at
   https://aistudio.google.com/app/apikey, Google Cloud, or another model
