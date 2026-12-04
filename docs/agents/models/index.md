@@ -30,6 +30,7 @@ ADK provides several mechanisms for model integration:
       *  [Apigee models](/agents/models/apigee/)
       *  [LiteLLM models](/agents/models/litellm/)
       *  [Ollama model hosting](/agents/models/ollama/)
+      *  [LM Studio model hosting](/agents/models/lm-studio/)
       *  [vLLM model hosting](/agents/models/vllm/)
       *  [LiteRT-LM model hosting](/agents/models/litert-lm/)
 
