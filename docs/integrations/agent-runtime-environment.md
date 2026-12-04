@@ -8,12 +8,13 @@ catalog_tags: ["code", "google"]
 # Agent Runtime Environment for ADK
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python</span><span class="lst-preview">Experimental</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.13.0</span><span class="lst-preview">Experimental</span>
 </div>
 
 The Agent Runtime Environment integration (`google.adk.integrations.vmaas`)
 connects your Agent Development Kit (ADK) agent to managed sandboxes hosted in
-[Google Cloud Agent Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview).
+[Agent Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview)
+on Google Cloud Agent Platform.
 You can use this integration to give an agent either a persistent remote Linux
 shell workspace or a remote Chromium browser without running untrusted code or
 browser automation on your local machine (see [Limitations](#limitations) for
