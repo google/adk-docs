@@ -168,9 +168,10 @@ Tool | Description
 `EditFile` | Apply targeted text edits to an existing file in the sandbox
 
 When you pair `AgentEngineSandboxComputer` with `ComputerUseToolset`, the agent
-receives browser automation tools for capturing screenshots, navigating to URLs,
-clicking, hovering, typing text, scrolling, pressing key combinations, dragging
-and dropping, and moving back or forward in browser history.
+receives browser automation tools for opening the browser, capturing
+screenshots, navigating to URLs, searching, clicking, hovering, typing text,
+scrolling, waiting, pressing key combinations, dragging and dropping, and moving
+back or forward in browser history.
 
 The `google.adk.integrations.vmaas` module exports the following classes:
 
@@ -223,8 +224,9 @@ action and serializes concurrent calls on the computer instance. Each session
 unless you pass an explicit `sandbox_name` to attach to a pre-existing sandbox.
 Bearer access tokens are cached on the computer instance rather than in session
 state and refreshed automatically 60 seconds before their 3,600-second expiry.
-Calling `close()` leaves sandbox cleanup to the service's time to live (TTL) so
-browser state can survive restarts within the TTL window.
+Calling `close()` is a no-op and leaves sandbox cleanup to the service's time to
+live (TTL), so browser state can survive restarts within the TTL window without
+pausing the sandbox.
 
 ## Advanced usage
 
@@ -298,7 +300,7 @@ parameters:
 | `sandbox_name` | `str \| None` | `None` | Existing Computer Use sandbox resource name for bring-your-own-sandbox (BYOS) mode. Extracts the parent Agent Runtime automatically. |
 | `sandbox_template_name` | `str \| None` | `None` | Sandbox template resource name for creating new browser sandboxes. |
 | `sandbox_snapshot_name` | `str \| None` | `None` | Sandbox snapshot resource name (`.../sandboxEnvironmentSnapshots/{id}`) for restoring saved browser sandbox state. |
-| `sandbox_ttl_seconds` | `int` | `3600` | Configured TTL value in seconds for auto-created sandboxes. |
+| `sandbox_ttl_seconds` | `int` | `3600` | Configured TTL value stored on the instance in seconds. In ADK Python `v2.15.1`, this parameter is not forwarded during sandbox creation, so the service default TTL applies. |
 | `search_engine_url` | `str` | `"https://www.google.com"` | URL opened when the agent invokes the `search` tool. |
 | `vertexai_client` | `agentplatform.Client \| None` | `None` | Preconfigured Agent Platform client. Created lazily from `project_id` and `location` when `None`. |
 
