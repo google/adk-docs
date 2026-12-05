@@ -32,7 +32,7 @@ steps back as ADK events recorded in your session.
 
 - **Workspace-scoped coding and file tasks**: Run a local Antigravity SDK agent
   that reads and writes files in configured workspace directories while
-  streaming events through the ADK `Runner` and ADK Web UI.
+  streaming events through the ADK `Runner` and ADK Web.
 - **Hybrid multi-agent systems**: Delegate hands-on coding tasks from an ADK
   `LlmAgent` to an `AntigravityAgent`, or attach ADK `sub_agents` to an
   `AntigravityAgent` root so the Antigravity model can invoke them as
@@ -141,11 +141,11 @@ reliably across turns and tool calls:
   rules, pair it with `policy.allow(...)` for the built-in tools (such as
   `BuiltinTools.file_tools()`) and any client-side tools your agent needs.
 
-Because ADK stores the conversation ID in session state through `state_delta`
-events keyed by the agent's `name`, run your agent through the ADK `Runner` to
-retain conversation continuity across turns. Keying by agent `name` also lets
-two `AntigravityAgent` instances in the same ADK session maintain separate
-Antigravity conversations.
+Because `AntigravityAgent` stores the conversation ID in session state through
+`state_delta` events keyed by the agent's `name`, run your agent through the
+ADK `Runner` to retain conversation continuity across turns. Keying by agent
+`name` also lets two `AntigravityAgent` instances in the same ADK session
+maintain separate Antigravity conversations.
 
 ## Advanced applications
 
@@ -220,11 +220,12 @@ ADK session history, so you do not need to set `save_dir`.
 
 When you want an `AntigravityAgent` root to consult specialized ADK agents and
 their tools while working in a local workspace, pass those agents in
-`sub_agents`. ADK bridges each child onto the Antigravity SDK `config.tools`
-list as a client-side tool named after the child, accepting a single `request`
-string. Each invocation runs the child in an isolated `Runner` with an in-memory
-session and returns its final text to the Antigravity model, recording the tool
-call and `function_response` in the parent ADK session.
+`sub_agents`. The `AntigravityAgent` class bridges each child onto the
+Antigravity SDK `config.tools` list as a client-side tool named after the
+child, accepting a single `request` string. Each invocation runs the child in
+an isolated `Runner` with an in-memory session and returns its final text to
+the Antigravity model, recording the tool call and `function_response` in the
+parent ADK session.
 
 Follow three rules when attaching ADK `sub_agents`:
 
