@@ -76,7 +76,7 @@ when using compatible AI coding tools in this repo.
 1. **Clone the repository:**
 
     ```shell
-    git clone git@github.com:google/adk-docs.git
+    git clone https://github.com/google/adk-docs.git
     cd adk-docs
     ```
 
