@@ -122,7 +122,8 @@ app = App(
 ```
 
 For every final text response (skipping streamed partial chunks, tool-call
-responses, empty responses, and model thought parts), `GroundingPlugin` verifies
+responses, and empty or thought-only responses, and excluding model thought
+parts from the checked text), `GroundingPlugin` verifies
 the response against all facts in scope and attaches citations to
 `llm_response.grounding_metadata`. Any existing grounding metadata attached by
 the model is preserved, with the check's citations appended after it.
@@ -145,8 +146,10 @@ You can provide facts at three scopes depending on how long they apply:
 When running a check, `GroundingPlugin` prioritizes turn facts first, then
 session facts, then constructor facts, deduplicating identical chunks and
 stopping at `limits.max_facts`. Each `Fact` longer than `limits.max_fact_chars`
-is split into chunks automatically, and omitting `id` deduplicates identical
-facts by content.
+is split into chunks automatically (raising `ValueError` if a single `Fact`
+exceeds `limits.max_facts` chunks), older facts in a scope are evicted when that
+scope exceeds `limits.max_facts` chunks, and omitting `id` deduplicates
+identical facts by `text`, `title`, `link`, and `attributes`.
 
 Use `FactScope.TURN` for time-sensitive data such as live inventory:
 
@@ -303,7 +306,7 @@ All constructor arguments on `GroundingPlugin` are keyword-only:
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `client` | `GroundingClient \| None` | `CheckGroundingClient()` | Grounding backend used for checks. Defaults to `CheckGroundingClient` using `GOOGLE_CLOUD_PROJECT`. |
+| `client` | `GroundingClient \| None` | `None` | Grounding backend used for checks. When `None`, constructs a `CheckGroundingClient()` using `GOOGLE_CLOUD_PROJECT`. |
 | `facts` | `Sequence[Fact]` | `()` | Shared facts checked against every response across all sessions. Raises `ValueError` if total chunks exceed `limits.max_facts`. |
 | `on_result` | `OnResult \| None` | `None` | Optional sync or async hook called after every grounding check with `callback_context`, `llm_response`, and `grounding_result`. |
 | `agent_names` | `Set[str] \| None` | `None` | Optional set of agent names whose responses are checked. `None` checks every agent, including sub-agents and `AgentTool` agents. |
@@ -315,12 +318,12 @@ All constructor arguments on `CheckGroundingClient` are keyword-only:
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `project_id` | `str \| None` | `GOOGLE_CLOUD_PROJECT` env var | Google Cloud project ID. Raises `ValueError` if neither `project_id` nor `GOOGLE_CLOUD_PROJECT` is set. |
-| `location` | `str` | `"global"` | Discovery Engine location for the grounding config. Regional locations target `{location}-discoveryengine.googleapis.com` (with mTLS support when configured). |
+| `project_id` | `str \| None` | `None` | Google Cloud project ID. Defaults to the `GOOGLE_CLOUD_PROJECT` environment variable when `None`; raises `ValueError` if neither is set. |
+| `location` | `str` | `"global"` | Discovery Engine location for the grounding config (`"global"`, `"us"`, or `"eu"`). Non-global multi-regions target `{location}-discoveryengine.googleapis.com` (with mTLS support when configured). |
 | `grounding_config` | `str` | `"default_grounding_config"` | Name of the grounding config resource under `projects/{project_id}/locations/{location}/groundingConfigs/`. |
 | `citation_threshold` | `float` | `0.6` | Minimum confidence score from `0.0` to `1.0` required for a fact to be cited. Raises `ValueError` outside `[0.0, 1.0]`. |
 | `enable_claim_level_score` | `bool` | `True` | Requests per-claim support scores. Claim scores populate `GroundingSupport.confidence_scores`, falling back to `support_score` when omitted. |
-| `limits` | `GroundingLimits \| None` | `GroundingLimits()` | Capacity limits (`max_facts=200`, `max_fact_chars=10000`). Only the first `limits.max_facts` chunks are sent per check. |
+| `limits` | `GroundingLimits \| None` | `None` | Capacity limits. Defaults to `GroundingLimits()` (`max_facts=200`, `max_fact_chars=10000`) when `None`. Only the first `limits.max_facts` chunks are sent per check. |
 | `client` | `GroundedGenerationServiceAsyncClient \| None` | `None` | Optional pre-constructed async client, for example with custom credentials. When omitted, ADK creates one per event loop on first use with Application Default Credentials. |
 
 ### Metadata mapping and error handling
@@ -328,15 +331,18 @@ All constructor arguments on `CheckGroundingClient` are keyword-only:
 - **Fact metadata**: When sending a `FactChunk`, `CheckGroundingClient` sets
   default `"title"` and `"source"` attributes from `title` and `link` without
   overwriting keys already present in `attributes`. Cited chunks map back into
-  `GroundingChunk.retrieved_context`, and claims requiring a check become
-  `GroundingSupport` entries with per-part byte offsets when routed through
-  `GroundingPlugin`.
-- **Error handling**: The `GroundingPlugin` class catches client errors and
-  reports `GroundingStatus.API_ERROR` to `on_result` so verification never fails
-  an agent turn; return a replacement `LlmResponse` in `on_result` if you need
-  to fail closed. Standalone `CheckGroundingClient` returns API errors in
-  `GroundingResult` (`API_ERROR` or `REJECTED_TOO_LONG`) and propagates
-  `GoogleAuthError` and non-API exceptions.
+  `GroundingChunk.retrieved_context`, and claims requiring a check that cite at
+  least one chunk become `GroundingSupport` entries with per-part byte offsets
+  when routed through `GroundingPlugin` (unsupported claims are omitted from
+  `grounding_supports` while still counted in `GroundingResult.num_claims`).
+- **Error handling**: The `GroundingPlugin` class catches exceptions raised by
+  the client and reports `GroundingStatus.API_ERROR` to `on_result` (while
+  preserving `GroundingStatus.REJECTED_TOO_LONG` returned by
+  `CheckGroundingClient`) so verification never fails an agent turn; return a
+  replacement `LlmResponse` in `on_result` if you need to fail closed.
+  Standalone `CheckGroundingClient` returns API errors in `GroundingResult`
+  (`API_ERROR` or `REJECTED_TOO_LONG`) and propagates `GoogleAuthError` and
+  non-API exceptions.
 
 ## Limitations
 
@@ -351,9 +357,12 @@ All constructor arguments on `CheckGroundingClient` are keyword-only:
   4,096 tokens per answer candidate. Answers exceeding the token limit return
   `GroundingStatus.REJECTED_TOO_LONG`.
 - **Structured output**: Responses constrained by `output_schema` are structured
-  data rather than prose and are not suited for claim-level grounding. When
-  combined with tools, ADK returns structured output through a
-  `set_model_response` function call, which `GroundingPlugin` skips.
+  data rather than prose and are not suited for claim-level grounding. For
+  models that use ADK's `set_model_response` tool fallback alongside other
+  tools, `GroundingPlugin` skips the `set_model_response` function call; for
+  models with native structured output and tool support (such as Gemini models
+  on Google Cloud), ADK emits JSON text directly, so `GroundingPlugin` checks
+  that JSON text unless you exclude the agent with `agent_names`.
 - **Sub-agents and `AgentTool`**: By default, `AgentTool` propagates parent
   plugins to the wrapped agent, so each sub-agent response runs its own
   grounding check. Pass `agent_names={"your_agent"}` to restrict checks to
