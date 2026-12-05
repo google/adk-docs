@@ -203,7 +203,7 @@ try:
     async for event in runner.run_live(...):
         if event.error_code:
             logger.error("Model error: %s - %s", event.error_code, event.error_message)
-            if event.error_code in ("SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "MAX_TOKENS"):
+            if event.error_code in ("SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "MAX_TOKENS", "MALFORMED_FUNCTION_CALL"):
                 break       # Model terminated; no more events this turn.
             continue        # Transient; the stream may recover.
         # ... handle content ...
@@ -215,6 +215,7 @@ finally:
 |---|---|---|
 | `SAFETY`, `PROHIBITED_CONTENT`, `BLOCKLIST` | Content policy | `break` — model terminated the response |
 | `MAX_TOKENS` | Limit | `break` — model finished generating |
+| `MALFORMED_FUNCTION_CALL` | Function call | `break` — model produced invalid JSON arguments for a tool |
 | `UNAVAILABLE`, `DEADLINE_EXCEEDED` | Transient | `continue` — network or timeout, may self-resolve |
 | `RESOURCE_EXHAUSTED` | Rate limit | `continue` with exponential backoff |
 | `CANCELLED` | Client | `break` — clean up |
