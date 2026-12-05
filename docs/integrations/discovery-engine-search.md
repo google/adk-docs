@@ -37,9 +37,6 @@ structured document retrieval.
 - **Multiple data stores in one agent**: Register multiple
   `DiscoveryEngineSearchTool` instances with custom `name` and `description`
   values so the model can choose which knowledge base to search.
-- **Location-based endpoint routing**: Query data stores or search engines
-  hosted in `global`, `us`, or `eu` (or other supported Discovery Engine
-  locations) with automatic endpoint routing to the matching API host.
 
 ## Prerequisites
 
@@ -193,6 +190,22 @@ Because `SEARCH_ENGINE_ID` includes `/locations/eu/`, the tool automatically
 routes requests to the EU Discovery Engine API endpoint
 (`eu-discoveryengine.googleapis.com`).
 
+## Selection guidance
+
+Choose between `DiscoveryEngineSearchTool` and
+[`VertexAiSearchTool`](/integrations/agent-search/) based on how you want
+search to run:
+
+- Use **`DiscoveryEngineSearchTool`** when you need to combine search with
+  other tools in the same agent, use non-Gemini models, explicitly choose
+  `SearchResultMode.CHUNKS` or `SearchResultMode.DOCUMENTS`, or customize the
+  tool's name and description across multiple data stores.
+- Use **`VertexAiSearchTool`** when you want Gemini server-side grounding with
+  built-in `grounding_metadata` citations and attribution. Setting
+  `bypass_multi_tools_limit=True` on `VertexAiSearchTool` automatically
+  substitutes `DiscoveryEngineSearchTool` when an agent has multiple tools or
+  sub-agent transfers.
+
 ## Available tools
 
 | Tool name | Class | Description |
@@ -219,45 +232,21 @@ The `DiscoveryEngineSearchTool` constructor accepts the following parameters:
 | `name` | `str \| None` | `None` | Keyword-only. Custom tool name advertised to the model. Defaults to `"discovery_engine_search"`. |
 | `description` | `str \| None` | `None` | Keyword-only. Custom tool description advertised to the model. Defaults to the `discovery_engine_search` docstring. |
 
-### Comparison with Agent Search (`VertexAiSearchTool`)
-
-Choose between `DiscoveryEngineSearchTool` and
-[`VertexAiSearchTool`](/integrations/agent-search/) based on how you want
-search to run:
-
-- Use **`DiscoveryEngineSearchTool`** when you need to combine search with
-  other tools in the same agent, use non-Gemini models, explicitly choose
-  `SearchResultMode.CHUNKS` or `SearchResultMode.DOCUMENTS`, or customize the
-  tool's name and description across multiple data stores.
-- Use **`VertexAiSearchTool`** when you want Gemini server-side grounding with
-  built-in `grounding_metadata` citations and attribution. Note that setting
-  `bypass_multi_tools_limit=True` on `VertexAiSearchTool` automatically
-  substitutes `DiscoveryEngineSearchTool` when an agent has multiple tools or
-  sub-agent transfers.
-
 ## Limitations
 
-- **Python only**: `DiscoveryEngineSearchTool` is currently available only in
-  ADK Python.
 - **No model `grounding_metadata`**: Because this tool runs as a client-side
   `FunctionTool` rather than Gemini server-side grounding, responses return
   search results in the tool output dictionary instead of populating
   `event.grounding_metadata`.
-- **Fixed `default_config` serving configuration**: The tool queries
-  `{data_store_id or search_engine_id}/servingConfigs/default_config` and does
-  not expose a parameter to select a custom serving configuration ID.
-- **Application Default Credentials only**: The client authenticates with
-  `google.auth.default()` at tool initialization time and does not accept
-  per-user OAuth tokens or custom `Credentials` objects.
-- **No adjacent chunks in `CHUNKS` mode**: In `CHUNKS` mode, the tool sets
-  `num_previous_chunks=0` and `num_next_chunks=0` on `ChunkSpec`.
+- **Default serving config and credentials**: The tool always queries the
+  `default_config` serving configuration and authenticates using Application
+  Default Credentials rather than per-user OAuth tokens.
 
 ## Additional resources
 
 - [Agent Search tool for ADK](/integrations/agent-search/)
 - [Grounding with Search for agents](/grounding/grounding_with_search/)
-- [Limitations for ADK tools](/tools/limitations/)
+- [Limitations for ADK tools](/tools/limitations/#one-tool-one-agent)
 - [Discovery Engine documentation](https://cloud.google.com/generative-ai-app-builder/docs/introduction)
 - [Filter search metadata syntax](https://cloud.google.com/generative-ai-app-builder/docs/filter-search-metadata)
 - [Discovery Engine locations](https://cloud.google.com/generative-ai-app-builder/docs/locations)
-- [google-adk on PyPI](https://pypi.org/project/google-adk/)
