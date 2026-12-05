@@ -99,19 +99,15 @@ models after it, then pass the fallback model to your agent:
     }
     ```
 
-When the primary model returns a retriable HTTP status code, ADK rolls back any
-in-place request edits made by the failed attempt, updates the request's model
-name to the next entry, and sends the request to the backup model. The agent
-receives a standard response, and traces record the model that served the turn.
+When the primary model returns a retriable HTTP status code, ADK sends a clean
+request to the next model in the list without carrying over edits from the
+failed attempt.
 
 ## Configure model fallbacks
 
 ADK tries each configured model in order, attempting each model once per turn.
-Before calling a model that has backups after it, ADK snapshots the mutable
-parts of the request (such as contents and generation config) and restores them
-if that attempt fails with a retriable status. Restoring the snapshot prevents
-provider-specific headers, appended turns, or preprocessed settings from leaking
-into the backup model's call.
+Each backup model receives the original request state, so provider-specific
+headers or settings from a failed attempt do not leak into subsequent calls.
 
 When you design your fallback chain, consider the following implementation
 decisions to get reliable results.
@@ -201,8 +197,8 @@ or backup model needs its own retry policy, client settings, or provider class:
     )
     ```
 
-    You can also include `LiteLlm` instances as entries inside `FallbackModel`
-    to wrap providers accessed through LiteLLM.
+    You can also include [`LiteLlm`](litellm.md) instances as entries inside
+    `FallbackModel` to wrap providers accessed through LiteLLM.
 
 === "Go"
 
@@ -265,76 +261,10 @@ well as any streaming error that occurs after a model has already yielded its
 first response chunk—because splicing output from two different models into a
 single turn would corrupt the response.
 
-To return a user-friendly fallback message instead of ending the run with an
-error, handle model errors in an error callback (or the equivalent
-[plugin](/plugins/) hook):
-
-=== "Python"
-
-    ```python
-    from google.adk.agents import LlmAgent
-    from google.adk.agents.callback_context import CallbackContext
-    from google.adk.models import FallbackModel
-    from google.adk.models.llm_request import LlmRequest
-    from google.adk.models.llm_response import LlmResponse
-    from google.genai import types
-
-
-    def on_model_error(
-        callback_context: CallbackContext,
-        llm_request: LlmRequest,
-        error: Exception,
-    ) -> LlmResponse:
-        return LlmResponse(
-            content=types.Content(
-                role="model",
-                parts=[
-                    types.Part.from_text(
-                        text="All models are unavailable. Please try again."
-                    )
-                ],
-            )
-        )
-
-
-    agent = LlmAgent(
-        name="reliable_agent",
-        model=FallbackModel(models=["gemini-pro-latest", "gemini-flash-latest"]),
-        instruction="You are a helpful assistant.",
-        on_model_error_callback=on_model_error,
-    )
-    ```
-
-=== "Go"
-
-    ```go
-    import (
-    	"google.golang.org/adk/v2/agent"
-    	"google.golang.org/adk/v2/agent/llmagent"
-    	"google.golang.org/adk/v2/model"
-    	"google.golang.org/genai"
-    )
-
-    onModelError := func(
-    	ctx agent.Context,
-    	req *model.LLMRequest,
-    	err error,
-    ) (*model.LLMResponse, error) {
-    	return &model.LLMResponse{
-    		Content: genai.NewContentFromText(
-    			"All models are unavailable. Please try again.",
-    			genai.RoleModel,
-    		),
-    	}, nil
-    }
-
-    reliableAgent, err := llmagent.New(llmagent.Config{
-    	Name:                  "reliable_agent",
-    	Model:                 llm,
-    	Instruction:           "You are a helpful assistant.",
-    	OnModelErrorCallbacks: []llmagent.OnModelErrorCallback{onModelError},
-    })
-    ```
+To return a user-friendly message instead of ending the run with an error,
+intercept the error in a model error callback (see
+[Types of callbacks](/callbacks/types-of-callbacks/)) or the equivalent
+[plugin](/plugins/) hook.
 
 ## Configuration options
 
@@ -378,11 +308,8 @@ Consider these limitations when using model fallbacks:
     the `ADK_DISABLE_FALLBACK_MODEL` environment variable.
 *   **Status-based failover only:** Errors without a recognized HTTP status
     code—such as unreachable hosts, dropped sockets, DNS failures, and canceled
-    contexts—propagate without falling back. In Python, ADK also excludes
-    LiteLLM's `APIConnectionError` and `APIResponseValidationError` from
-    status-based failover. In Go, ADK reads
-    status codes from `genai.APIError.Code` or an exported `int` `StatusCode`
-    field along the error's unwrap chain.
+    contexts—propagate without falling back. See
+    [Customize retriable HTTP status codes](#customize-retriable-http-status-codes).
 *   **No mid-stream failover:** Once a model yields its first response in a turn
     (or, in Go, a non-retriable error), the turn stays with that model and later
     errors propagate.
@@ -391,22 +318,15 @@ Consider these limitations when using model fallbacks:
     variant) before calling any model. Keep backup models compatible with the
     features your primary model requires, such as combining tools with an output
     schema.
-*   **Live session constraints:**
-    *   In Python, `FallbackModel.connect()` fails over only while establishing
-        a new live connection; errors after the connection opens propagate. A
-        reconnect carrying a session-resumption handle stays pinned to the model
-        that issued it during the same run, and a handle carried into a new run
-        pins to the primary model by name (raising `ValueError` if multiple
-        entries share that name). Wrapping a `Gemini` model also prevents the
-        live flow from applying Vertex AI's automatic
-        `session_resumption.transparent` default.
-    *   In Go, `fallbackmodel` does not support live sessions (`RunLive`),
-        because Go's live flow requires a direct `*genai.Client`.
+*   **Live session constraints:** In Python, `FallbackModel.connect()` fails
+    over only while establishing a new live connection; errors after the
+    connection opens propagate, and session-resumption reconnects stay pinned to
+    the original model. In Go, `fallbackmodel` does not support live sessions
+    (`RunLive`).
 *   **Deferred model resolution in Python:** String entries in `models` are
-    resolved through `LLMRegistry` on first use so unused provider packages are
-    not imported at startup. As a result, a misspelled backup model name fails
-    only when failover reaches that entry. In Go, all entries are constructed
-    before calling `fallbackmodel.New`.
+    resolved on first use, so a misspelled backup model name fails only when
+    failover reaches that entry. In Go, all entries are constructed before
+    calling `fallbackmodel.New`.
 
 ## Next steps
 
