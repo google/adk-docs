@@ -1,0 +1,210 @@
+---
+catalog_title: E2B Sandbox
+catalog_description: Execute commands, manage files, and install packages in remote sandboxes
+catalog_icon: /integrations/assets/toolbox.svg
+catalog_tags: ["code"]
+---
+
+# E2B sandbox for ADK
+
+<div class="language-support-tag">
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python</span><span class="lst-preview">Preview</span>
+</div>
+
+The `E2BEnvironment` class provides a persistent remote workspace backed by an
+[E2B](https://e2b.dev/) sandbox. It implements ADK's `BaseEnvironment`
+interface so your agents can execute shell commands, read and write files, and
+install software on demand inside an isolated remote Linux sandbox without
+affecting the local host machine.
+
+You typically pass `E2BEnvironment` to
+[EnvironmentToolset](/integrations/environment-toolset/) for general file and
+shell workflows, or to [SkillToolset](/skills/) to run skill scripts remotely.
+
+!!! example "Preview release"
+    The E2B sandbox integration is a preview release. It may have limitations
+    and is not recommended for production use.
+
+## Use cases
+
+- **Isolated code execution**: Run untrusted or model-generated scripts and
+  shell commands in a remote Linux microVM instead of on your local machine.
+- **Data analysis with on-demand packages**: Download datasets, install Python
+  or system packages at runtime (for example, `pip install` or `apt install`),
+  and run analysis scripts in a workspace that persists across turns.
+- **Remote skill script execution**: Pair `E2BEnvironment` with `SkillToolset`
+  to materialize skill resources and execute bundled scripts inside a remote
+  sandbox.
+
+## Prerequisites
+
+- Python 3.11 or later.
+- An [E2B](https://e2b.dev/) account and API key from the
+  [E2B Console](https://console.e2b.dev/?tab=keys).
+- An ADK project configured with model credentials, such as a Gemini API key
+  set in `GOOGLE_API_KEY`.
+
+## Installation
+
+Install ADK with the `e2b` extra:
+
+```bash
+pip install "google-adk[e2b]"
+```
+
+Export your E2B API key so `E2BEnvironment` can authenticate automatically
+(or pass `api_key` directly when constructing `E2BEnvironment`):
+
+```bash
+export E2B_API_KEY="e2b_your_api_key"
+```
+
+## Use with agent
+
+Pass an `E2BEnvironment` instance to `EnvironmentToolset` so your agent can run
+commands and manage files inside the remote sandbox:
+
+```python
+from google.adk.agents import Agent
+from google.adk.integrations.e2b import E2BEnvironment
+from google.adk.tools.environment import EnvironmentToolset
+
+# Initialize the environment with a 10-minute idle timeout
+environment = E2BEnvironment(timeout=600)
+
+root_agent = Agent(
+    model="gemini-flash-latest",
+    name="e2b_sandbox_agent",
+    instruction=(
+        "You have access to a remote Linux sandbox. Use it to download "
+        "datasets, install needed Python packages, and run analysis scripts."
+    ),
+    tools=[EnvironmentToolset(environment=environment)],
+)
+```
+
+### Use with SkillToolset
+
+To execute bundled [Agent Skill](/skills/) scripts inside an E2B sandbox, pass
+`E2BEnvironment` to `SkillToolset`:
+
+```python
+import pathlib
+
+from google.adk.agents import Agent
+from google.adk.integrations.e2b import E2BEnvironment
+from google.adk.skills import load_skills_from_dir
+from google.adk.tools.skill_toolset import SkillToolset
+
+skills = load_skills_from_dir(pathlib.Path(__file__).parent / "skills")
+
+skill_toolset = SkillToolset(
+    skills=skills,
+    environment=E2BEnvironment(),
+)
+
+root_agent = Agent(
+    model="gemini-flash-latest",
+    name="e2b_skill_agent",
+    instruction=(
+        "Use your available skills to complete tasks and execute skill "
+        "scripts in the remote sandbox."
+    ),
+    tools=[skill_toolset],
+)
+```
+
+### Direct environment usage
+
+You can also manage an `E2BEnvironment` directly in async Python code for
+custom setup, package installation, or file I/O. Always call `initialize()`
+before running operations and `close()` to terminate the sandbox when done:
+
+```python
+import asyncio
+
+from google.adk.integrations.e2b import E2BEnvironment
+
+
+async def run_in_sandbox() -> None:
+    env = E2BEnvironment(image="base", timeout=300)
+    await env.initialize()
+    try:
+        await env.execute("pip install pandas==2.2.0")
+        result = await env.execute(
+            "python -c 'import pandas; print(pandas.__version__)'"
+        )
+        print(result.stdout)
+    finally:
+        await env.close()
+
+
+asyncio.run(run_in_sandbox())
+```
+
+## Available tools
+
+When you attach `E2BEnvironment` to `EnvironmentToolset`, ADK exposes the
+following tools to the agent:
+
+Tool | Description
+---- | -----------
+`Execute` | Run shell commands, installers, and scripts inside the E2B sandbox.
+`ReadFile` | Read file contents from the sandbox filesystem.
+`EditFile` | Perform targeted text replacements in an existing sandbox file.
+`WriteFile` | Create or overwrite a file in the sandbox filesystem.
+
+When used directly through `BaseEnvironment`, `E2BEnvironment` provides
+`initialize()`, `execute()`, `read_file()`, `read_file_stream()`,
+`write_file()`, `close()`, and the `working_dir` property.
+
+## Configuration
+
+Configure `E2BEnvironment` using the following keyword-only parameters:
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `image` | `str` | `"base"` | E2B template name or ID used to create the sandbox. |
+| `timeout` | `int` | `300` | Sandbox time-to-live (TTL) in seconds, reset on every operation. |
+| `api_key` | `str \| None` | `None` | E2B API key. Uses the `E2B_API_KEY` environment variable when omitted. |
+| `env_vars` | `dict[str, str] \| None` | `None` | Environment variables set inside the sandbox. |
+
+### Sandbox lifecycle and path handling
+
+- **Automatic keepalive**: One sandbox starts on `initialize()` (invoked
+  automatically on the first tool call by `EnvironmentToolset` and
+  `SkillToolset`) and stops on `close()`. Every call to `execute()`,
+  `read_file()`, `read_file_stream()`, or `write_file()` resets the sandbox
+  TTL to `timeout` seconds so an active workspace does not expire mid-task.
+- **Working directory and path validation**: The `working_dir` property always
+  returns `Path("/home/user")`, even before `initialize()` runs. Relative paths
+  and absolute paths under `/home/user` are validated against `/home/user`;
+  paths that traverse outside `/home/user` raise `ValueError` before any I/O
+  occurs.
+- **Command results**: Non-zero exit codes return an `ExecutionResult` with
+  `exit_code`, `stdout`, and `stderr` rather than raising an exception.
+  Commands that exceed the per-command `timeout` return an `ExecutionResult`
+  with `exit_code=-1` and `timed_out=True`.
+
+## Limitations
+
+- **Volatile state after idle expiration**: If the sandbox stays idle longer
+  than `timeout` seconds, E2B reclaims it. On the next operation,
+  `E2BEnvironment` logs a warning and transparently creates a fresh sandbox
+  from the configured `image`, losing previously installed packages and files.
+- **Shared environment scope**: `E2BEnvironment` inherits
+  `EnvironmentScope.SHARED` from `BaseEnvironment`. Agent runs sharing the same
+  `E2BEnvironment` instance share one remote sandbox.
+- **Optional dependency**: Requires the `e2b` Python package via the
+  `google-adk[e2b]` extra (`e2b>=2.29.5,<3`).
+
+## Additional resources
+
+- [Environment Toolsets for ADK](/integrations/environment-toolset/)
+- [Skills for ADK agents](/skills/)
+- [E2BEnvironment Python API Reference](/api-reference/python/google-adk.html#module-google.adk.integrations.e2b)
+- [E2B environment sample agent](https://github.com/google/adk-python/tree/main/contributing/samples/environment_and_skills/e2b_environment)
+- [E2B SkillToolset sample agent](https://github.com/google/adk-python/tree/main/contributing/samples/environment_and_skills/e2b_env_skill_toolset)
+- [E2B Documentation](https://docs.e2b.dev)
+- [E2B on GitHub](https://github.com/e2b-dev/E2B)
+- [google-adk on PyPI](https://pypi.org/project/google-adk/)
