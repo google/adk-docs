@@ -11,13 +11,14 @@ catalog_tags: ["search", "google"]
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v1.16.0</span><span class="lst-preview">Preview</span>
 </div>
 
-The `DiscoveryEngineSearchTool` connects your Agent Development Kit (ADK) agent
-to the Google Cloud Discovery Engine Search API (v1beta) so the agent can query
-private data stores and search engines. Unlike server-side grounding with [`VertexAiSearchTool`](/integrations/agent-search/),
-`DiscoveryEngineSearchTool` runs as a standard ADK `FunctionTool`: it can be
-combined freely with other tools in the same agent, works with any model that
-supports function calling, and supports both unstructured chunk retrieval and
-structured document retrieval.
+The `DiscoveryEngineSearchTool` class connects your Agent Development Kit (ADK)
+agent to the Google Cloud Discovery Engine Search API (v1beta) so the agent can
+query enterprise data stores and search engines. Unlike server-side grounding
+with [`VertexAiSearchTool`](/integrations/agent-search/),
+`DiscoveryEngineSearchTool` runs as a standard ADK `FunctionTool`: you can
+combine it with other tools in the same agent, it works with any model that
+supports function calling, and it supports both unstructured chunk retrieval
+and structured document retrieval.
 
 !!! example "Preview"
 
@@ -26,13 +27,13 @@ structured document retrieval.
 
 ## Use cases
 
-- **Multi-tool enterprise search**: Combine private enterprise search with
-  function tools, Model Context Protocol (MCP) tools, or other
-  multi-tool-compatible tools in a single agent without triggering Gemini's
-  single-tool-per-agent grounding limit.
+- **Multi-tool enterprise search**: Combine enterprise search with function
+  tools, Model Context Protocol (MCP) tools, or other multi-tool-compatible
+  tools in a single agent without triggering Gemini's single-tool-per-agent
+  grounding limit.
 - **Structured and unstructured data stores**: Search both unstructured
-  document collections (returning chunk excerpts) and structured data stores
-  (returning document fields), with automatic mode detection or explicit
+  document collections for chunk excerpts and structured data stores for
+  document fields, using automatic mode detection or explicit
   `SearchResultMode` selection.
 - **Multiple data stores in one agent**: Register multiple
   `DiscoveryEngineSearchTool` instances with custom `name` and `description`
@@ -46,12 +47,11 @@ structured document retrieval.
   [Get started with custom search](https://cloud.google.com/generative-ai-app-builder/docs/try-enterprise-search)
   to create a data store and locate its resource ID.
 - [Application Default Credentials (ADC)](https://cloud.google.com/docs/authentication/application-default-credentials)
-  configured in your environment (for example, by running
-  `gcloud auth application-default login` locally or attaching a service
-  account in Google Cloud) with permissions to call the Discovery Engine Search
-  API.
-- Model credentials configured for your agent (such as a Gemini API key or
-  Google Cloud credentials).
+  configured in your environment with permissions to call the Discovery Engine
+  Search API, for example by running `gcloud auth application-default login`
+  locally or attaching a service account in Google Cloud.
+- Model credentials configured for your agent, such as a Gemini API key or
+  Google Cloud credentials.
 
 ## Installation
 
@@ -105,13 +105,13 @@ Engine returns results:
   automatically retries with `SearchResultMode.DOCUMENTS` and caches the
   detected mode for subsequent queries on that tool instance.
 - **`SearchResultMode.CHUNKS`**: Returns document chunks with `title`, `url`,
-  and `content` (chunk text). Works with unstructured data stores that have
-  chunking enabled.
+  and `content` containing the chunk text. Works with unstructured data stores
+  that have chunking enabled.
 - **`SearchResultMode.DOCUMENTS`**: Returns document results with `title`,
-  `url`, and `content` (JSON-serialized remaining `struct_data` fields for
-  structured data stores, or extracted snippets, falling back to extractive
-  answers when no snippets are returned, for unstructured data stores).
-  Required for structured data stores.
+  `url`, and `content`. For structured data stores, `content` contains the
+  JSON-serialized remaining `struct_data` fields. For unstructured data stores,
+  `content` contains extracted snippets, or extractive answers when the API
+  returns no snippets. Required for structured data stores.
 
 Setting `search_result_mode` explicitly avoids the initial probe round-trip on
 structured data stores:
@@ -202,11 +202,10 @@ search to run:
   `SearchResultMode.CHUNKS` or `SearchResultMode.DOCUMENTS`, or customize the
   tool's name and description across multiple data stores.
 - Use **`VertexAiSearchTool`** when you want Gemini server-side grounding with
-  built-in `grounding_metadata` citations and attribution. Setting
-  `bypass_multi_tools_limit=True` on `VertexAiSearchTool` automatically
-  substitutes `DiscoveryEngineSearchTool` (requiring `google-adk[gcp]` and
-  running without `grounding_metadata`) when an agent has multiple tools or
-  agent transfers.
+  built-in `grounding_metadata` citations and attribution. When an agent has
+  multiple tools or agent transfers, setting `bypass_multi_tools_limit=True` on
+  `VertexAiSearchTool` automatically substitutes `DiscoveryEngineSearchTool`,
+  which requires `google-adk[gcp]` and runs without `grounding_metadata`.
 
 ## Available tools
 
@@ -225,12 +224,12 @@ The `DiscoveryEngineSearchTool` constructor accepts the following parameters:
 | Parameter | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `data_store_id` | `str \| None` | `None` | Full Discovery Engine data store resource ID (`projects/{project}/locations/{location}/collections/{collection}/dataStores/{dataStore}`). Specify either `data_store_id` or `search_engine_id`, not both. |
-| `data_store_specs` | `list[types.VertexAISearchDataStoreSpec] \| None` | `None` | Specific data stores and optional per-store filters to search within an engine. Requires `search_engine_id`. Dictionaries matching the Discovery Engine `DataStoreSpec` shape are also accepted. |
+| `data_store_specs` | `list[types.VertexAISearchDataStoreSpec] \| None` | `None` | Specific data stores and optional per-store filters to search within an engine. Requires `search_engine_id`. You can also pass dictionaries that match the Discovery Engine `DataStoreSpec` shape. |
 | `search_engine_id` | `str \| None` | `None` | Full Discovery Engine search engine resource ID (`projects/{project}/locations/{location}/collections/{collection}/engines/{engine}`). Specify either `search_engine_id` or `data_store_id`, not both. |
 | `filter` | `str \| None` | `None` | Filter expression applied to the search request. See [Filter search for structured data](https://cloud.google.com/generative-ai-app-builder/docs/filter-search-metadata). |
-| `max_results` | `int \| None` | `None` | Maximum number of results to return per search call (maps to `page_size`). |
+| `max_results` | `int \| None` | `None` | Maximum number of results to return per search call, which maps to `page_size`. |
 | `search_result_mode` | `SearchResultMode \| None` | `None` | Keyword-only. Result format (`SearchResultMode.CHUNKS` or `SearchResultMode.DOCUMENTS`). When `None`, auto-detects by trying `CHUNKS` first and falling back to `DOCUMENTS` for structured data stores. |
-| `location` | `str \| None` | `None` | Keyword-only. Optional API endpoint location override (for example, `"global"`, `"us"`, `"eu"`). Inferred from `data_store_id` or `search_engine_id` when omitted, defaulting to `"global"`. Raises `ValueError` if it conflicts with the location in the resource ID. |
+| `location` | `str \| None` | `None` | Keyword-only. Optional API endpoint location override, such as `"global"`, `"us"`, or `"eu"`. When you omit this parameter, the tool infers the location from `data_store_id` or `search_engine_id` and defaults to `"global"`. Raises `ValueError` if it conflicts with the location in the resource ID. |
 | `name` | `str \| None` | `None` | Keyword-only. Custom tool name advertised to the model. Defaults to `"discovery_engine_search"`. |
 | `description` | `str \| None` | `None` | Keyword-only. Custom tool description advertised to the model. Defaults to the `discovery_engine_search` docstring. |
 
