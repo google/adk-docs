@@ -8,7 +8,7 @@ catalog_tags: ["connectors"]
 # LangGraph agent for ADK
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.15.0</span><span class="lst-typescript">TypeScript v2.3.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v2.3.0</span>
 </div>
 
 In Agent Development Kit (ADK) Python and ADK TypeScript, the `LangGraphAgent`
