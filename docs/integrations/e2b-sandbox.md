@@ -11,11 +11,12 @@ catalog_tags: ["code"]
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python</span>
 </div>
 
-The `E2BEnvironment` class provides a persistent remote workspace backed by an
-[E2B](https://e2b.dev/) sandbox. It implements ADK's `BaseEnvironment`
-interface so your agents can execute shell commands, read and write files, and
-install software on demand inside an isolated remote Linux sandbox without
-affecting the local host machine.
+The `E2BEnvironment` class provides a remote workspace backed by an
+[E2B](https://e2b.dev/) sandbox whose state persists across turns until idle
+expiration or `close()`. It implements ADK's `BaseEnvironment` interface so
+your agents can execute shell commands, read and write files, and install
+software on demand inside an isolated remote Linux sandbox without affecting
+the local host machine.
 
 You typically pass `E2BEnvironment` to
 [EnvironmentToolset](/integrations/environment-toolset/) for general file and
@@ -24,10 +25,11 @@ shell workflows, or to [SkillToolset](/skills/) to run skill scripts remotely.
 ## Use cases
 
 - **Isolated code execution**: Run untrusted or model-generated scripts and
-  shell commands in a remote Linux microVM instead of on your local machine.
+  shell commands in a remote E2B sandbox instead of on your local machine.
 - **Data analysis with on-demand packages**: Download datasets, install Python
   or system packages at runtime (for example, `pip install` or `apt install`),
-  and run analysis scripts in a workspace that persists across turns.
+  and run analysis scripts in a workspace that persists across turns while
+  active.
 - **Remote skill script execution**: Pair `E2BEnvironment` with `SkillToolset`
   to materialize skill resources and execute bundled scripts inside a remote
   sandbox.
@@ -40,6 +42,11 @@ shell workflows, or to [SkillToolset](/skills/) to run skill scripts remotely.
 - An ADK project configured with model credentials, such as a Gemini API key
   set in `GOOGLE_API_KEY`.
 
+!!! note "Third-party service"
+    Commands, file contents, materialized skill resources, and configured
+    `env_vars` are transmitted to and processed by E2B's external service under
+    E2B's terms and privacy policy.
+
 ## Installation
 
 Install ADK with the `e2b` extra:
@@ -49,7 +56,8 @@ pip install "google-adk[e2b]"
 ```
 
 Export your E2B API key so `E2BEnvironment` can authenticate automatically
-(or pass `api_key` directly when constructing `E2BEnvironment`):
+(prefer setting `E2B_API_KEY` rather than hardcoding `api_key` in source
+code):
 
 ```bash
 export E2B_API_KEY="e2b_your_api_key"
@@ -175,10 +183,12 @@ Configure `E2BEnvironment` using the following keyword-only parameters:
   mid-task.
 - **Working directory and path validation**: The `working_dir` property always
   returns `Path("/home/user")`, even before `initialize()` runs. Relative paths
-  and absolute paths under `/home/user` are validated against `/home/user`;
-  paths that traverse outside `/home/user` raise `ValueError` before any I/O
-  occurs, while explicit absolute paths outside `/home/user` (such as
-  `/tmp/data.csv`) pass through unchanged.
+  and absolute paths under `/home/user` are lexically validated against
+  `/home/user`; paths that traverse outside `/home/user` raise `ValueError`
+  before any I/O occurs, while explicit absolute paths outside `/home/user`
+  (such as `/tmp/data.csv`) pass through unchanged. Path validation applies to
+  file operations only and does not resolve symlinks inside the sandbox or
+  restrict shell commands run through `Execute`.
 - **Command results**: Non-zero exit codes return an `ExecutionResult` with
   `exit_code`, `stdout`, and `stderr` rather than raising an exception.
   Commands that exceed the per-command `timeout` parameter passed to
@@ -194,7 +204,11 @@ Configure `E2BEnvironment` using the following keyword-only parameters:
   from the configured `image`, losing previously installed packages and files.
 - **Shared environment scope**: `E2BEnvironment` inherits
   `EnvironmentScope.SHARED` from `BaseEnvironment`. Agent runs sharing the same
-  `E2BEnvironment` instance share one remote sandbox.
+  `E2BEnvironment` instance share one remote sandbox, including its filesystem,
+  running processes, and `env_vars`. In multi-user or multi-session
+  deployments, create separate `E2BEnvironment` instances per user or session,
+  and avoid passing sensitive credentials in `env_vars` when executing
+  untrusted or model-generated code.
 
 ## Additional resources
 
