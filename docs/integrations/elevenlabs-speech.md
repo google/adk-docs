@@ -117,10 +117,11 @@ root_agent = Agent(
 ```
 
 For lower voice latency and cleaner synthesis, keep model thinking low in
-`generate_content_config` and instruct the agent to end sentences with
-punctuation and spell out abbreviations. The same agent also works with
-`Runner.run_async()` for text-only requests, bypassing the speech transforms and
-calling the inner text model directly.
+`generate_content_config` when using a model that supports `thinking_level`,
+and instruct the agent to end sentences with punctuation and spell out
+abbreviations. The same agent also works with `Runner.run_async()` for
+text-only requests, bypassing the speech transforms and calling the inner text
+model directly.
 
 ### Customize voice, model, and VAD settings
 
@@ -207,7 +208,7 @@ Option | Type | Default | Description
 `voice_id` | `str` | `"JBFqnCBsd6RMkjVDRZzb"` | ElevenLabs voice ID to synthesize with (defaults to "George"). Browse voices in the [ElevenLabs Voice Library](https://elevenlabs.io/app/voice-library).
 `model_id` | `str` | `"eleven_flash_v2_5"` | ElevenLabs TTS model ID. See the [ElevenLabs models overview](https://elevenlabs.io/docs/overview/models) for other supported synthesis models.
 `sample_rate` | `int` | `24000` | Output PCM sample rate in Hz (`audio/pcm;rate=<sample_rate>`). Supported values: `8000`, `16000`, `22050`, `24000`, `32000`, `44100`, and `48000`.
-`max_sentence_chars` | `int` | `240` | Maximum characters buffered before forcing a split at the last word boundary (or at the limit when no space exists).
+`max_sentence_chars` | `int` | `240` | Maximum characters buffered before forcing a split at the last word boundary, or at the limit when no space exists. Set to `0` or a negative value to disable length-based splitting.
 `api_key` | `str \| None` | `None` | Explicit ElevenLabs API key override. Defaults to `ELEVENLABS_API_KEY`.
 
 ## Limitations
@@ -218,10 +219,12 @@ Option | Type | Default | Description
   Tune `vad_silence_threshold_secs`, `vad_threshold`, `min_speech_duration_ms`,
   and `min_silence_duration_ms` to match your audio environment.
 - **Regex-based sentence splitting**: `ElevenLabsTTS` splits text on Latin
-  punctuation (`.`, `!`, `?`, `…` followed by whitespace), CJK terminators
-  (`。`, `！`, `？`), newlines, or at `max_sentence_chars`. Abbreviations such as
-  `Dr. Smith` trigger an early split, and punctuation from scripts not covered
-  by the regex falls back to the character limit.
+  punctuation (`.`, `!`, `?`, `…` followed by optional quotes or brackets and
+  whitespace), CJK terminators (`。`, `！`, `？` followed by optional closing
+  quotes or brackets once the next character arrives), newlines, or at
+  `max_sentence_chars`. Abbreviations such as `Dr. Smith` trigger an early
+  split, and punctuation from scripts not covered by the regex falls back to the
+  character limit.
 - **Per-segment STT connections**: Ending an audio segment closes the Scribe
   WebSocket session, and the next audio frame opens a new connection, adding
   connection setup latency when toggling the microphone repeatedly.
