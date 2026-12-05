@@ -11,7 +11,8 @@ catalog_tags: ["google", "search"]
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.16.0</span><span class="lst-preview">Experimental</span>
 </div>
 
-The Discovery Engine grounding integration verifies final model responses
+The Discovery Engine grounding integration for Agent Development Kit (ADK)
+verifies final model responses
 against reference facts you supply and attaches structured citations to each
 response using the Google Cloud
 [Discovery Engine CheckGrounding API](https://docs.cloud.google.com/generative-ai-app-builder/docs/check-grounding).
@@ -350,8 +351,6 @@ All constructor arguments on `CheckGroundingClient` are keyword-only:
   `UserWarning` (which you can filter using Python's `warnings` module), and
   construction raises `RuntimeError` if the experimental feature flag is
   disabled.
-- **Python only**: Discovery Engine grounding is currently implemented only in
-  ADK Python.
 - **API input limits**: The Discovery Engine CheckGrounding API supports up to
   200 fact chunks per request, up to 10,000 characters per chunk, and up to
   4,096 tokens per answer candidate. Answers exceeding the token limit return
