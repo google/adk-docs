@@ -19,7 +19,7 @@ the client returns an answer-level support score, claim-level confidence scores,
 and ADK `GroundingMetadata` containing citations mapped back to your source
 facts.
 
-!!! example "Experimental:"
+!!! example "Experimental"
     The Discovery Engine grounding feature is an experimental release. It may
     have limitations and is not recommended for production use.
 
@@ -179,7 +179,8 @@ async def main() -> None:
             if result.metadata and result.metadata.grounding_chunks:
                 for chunk in result.metadata.grounding_chunks:
                     ctx = chunk.retrieved_context
-                    print(f"Cited: {ctx.title} ({ctx.uri})")
+                    if ctx:
+                        print(f"Cited: {ctx.title} ({ctx.uri})")
         else:
             print(f"Grounding status: {result.status} ({result.error})")
     finally:
@@ -304,3 +305,4 @@ When mapping the response into `types.GroundingMetadata`:
 - [Discovery Engine IAM roles and permissions](https://docs.cloud.google.com/iam/docs/roles-permissions/discoveryengine)
 - [Callbacks in ADK](/callbacks/)
 - [Grounding in ADK](/grounding/)
+- [Connect to Google Cloud and Agent Platform](/get-started/google-cloud/)
