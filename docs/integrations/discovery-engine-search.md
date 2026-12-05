@@ -1,6 +1,6 @@
 ---
 catalog_title: Discovery Engine Search
-catalog_description: Search Discovery Engine data stores and engines with selectable result modes
+catalog_description: Query enterprise data stores and engines with chunk or document results
 catalog_icon: /integrations/assets/agent-platform.svg
 catalog_tags: ["search", "google"]
 ---
@@ -197,7 +197,7 @@ routes requests to the EU regional Discovery Engine API endpoint
 
 | Tool name | Class | Description |
 | :--- | :--- | :--- |
-| `discovery_engine_search` (overridable via `name`) | `DiscoveryEngineSearchTool` | Executes a `query: str` search against the configured Discovery Engine data store or search engine and returns `{"status": "success", "results": [{"title", "url", "content"}, ...]}` or `{"status": "error", "error_message": "..."}`. |
+| `discovery_engine_search` (overridable via `name`) | `DiscoveryEngineSearchTool` | Executes a `query: str` search against the configured Discovery Engine data store or search engine and returns `{"status": "success", "results": [{"title": "...", "url": "...", "content": "..."}, ...]}` or `{"status": "error", "error_message": "..."}`. |
 
 The module also exports `SearchResultMode` (`CHUNKS`, `DOCUMENTS`), available
 from both `google.adk.tools` and
