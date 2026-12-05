@@ -8,7 +8,7 @@ catalog_tags: ["code"]
 # E2B sandbox for ADK
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python</span><span class="lst-preview">Preview</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python</span>
 </div>
 
 The `E2BEnvironment` class provides a persistent remote workspace backed by an
@@ -20,10 +20,6 @@ affecting the local host machine.
 You typically pass `E2BEnvironment` to
 [EnvironmentToolset](/integrations/environment-toolset/) for general file and
 shell workflows, or to [SkillToolset](/skills/) to run skill scripts remotely.
-
-!!! example "Preview release"
-    The E2B sandbox integration is a preview release. It may have limitations
-    and is not recommended for production use.
 
 ## Use cases
 
@@ -172,19 +168,23 @@ Configure `E2BEnvironment` using the following keyword-only parameters:
 ### Sandbox lifecycle and path handling
 
 - **Automatic keepalive**: One sandbox starts on `initialize()` (invoked
-  automatically on the first tool call by `EnvironmentToolset` and
-  `SkillToolset`) and stops on `close()`. Every call to `execute()`,
-  `read_file()`, `read_file_stream()`, or `write_file()` resets the sandbox
-  TTL to `timeout` seconds so an active workspace does not expire mid-task.
+  automatically on the first tool call that uses the environment in
+  `EnvironmentToolset` and `SkillToolset`) and stops on `close()`. Every call
+  to `execute()`, `read_file()`, `read_file_stream()`, or `write_file()` resets
+  the sandbox TTL to `timeout` seconds so an active workspace does not expire
+  mid-task.
 - **Working directory and path validation**: The `working_dir` property always
   returns `Path("/home/user")`, even before `initialize()` runs. Relative paths
   and absolute paths under `/home/user` are validated against `/home/user`;
   paths that traverse outside `/home/user` raise `ValueError` before any I/O
-  occurs.
+  occurs, while explicit absolute paths outside `/home/user` (such as
+  `/tmp/data.csv`) pass through unchanged.
 - **Command results**: Non-zero exit codes return an `ExecutionResult` with
   `exit_code`, `stdout`, and `stderr` rather than raising an exception.
-  Commands that exceed the per-command `timeout` return an `ExecutionResult`
-  with `exit_code=-1` and `timed_out=True`.
+  Commands that exceed the per-command `timeout` parameter passed to
+  `execute()` (which defaults to `None` when called directly, or `30` seconds
+  when invoked through `EnvironmentToolset`) return an `ExecutionResult` with
+  `exit_code=-1` and `timed_out=True`.
 
 ## Limitations
 
@@ -195,8 +195,6 @@ Configure `E2BEnvironment` using the following keyword-only parameters:
 - **Shared environment scope**: `E2BEnvironment` inherits
   `EnvironmentScope.SHARED` from `BaseEnvironment`. Agent runs sharing the same
   `E2BEnvironment` instance share one remote sandbox.
-- **Optional dependency**: Requires the `e2b` Python package via the
-  `google-adk[e2b]` extra (`e2b>=2.29.5,<3`).
 
 ## Additional resources
 
