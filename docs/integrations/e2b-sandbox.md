@@ -75,7 +75,7 @@ from google.adk.agents import Agent
 from google.adk.integrations.e2b import E2BEnvironment
 from google.adk.tools.environment import EnvironmentToolset
 
-# Initialize the environment with a 10-minute idle timeout
+# Configure the environment with a 10-minute idle timeout
 environment = E2BEnvironment(timeout=600)
 
 root_agent = Agent(
@@ -182,16 +182,23 @@ Configure `E2BEnvironment` using the following keyword-only parameters:
   to `execute()`, `read_file()`, `read_file_stream()`, or `write_file()` resets
   the sandbox TTL to `timeout` seconds so an active workspace does not expire
   mid-task.
-- **Working directory and path validation**: The default `working_dir` is
-  `/home/user`. File operations validate relative paths and paths under
-  `/home/user` against directory traversal (raising `ValueError`), while
-  explicit absolute paths outside `/home/user` (such as `/tmp/data.csv`) pass
-  through unchanged. Path validation does not resolve symlinks inside the
-  sandbox or restrict shell commands run through `Execute`.
-- **Command results**: Non-zero exit codes and timed-out commands return an
-  `ExecutionResult` rather than raising an exception. See the
-  [E2BEnvironment Python API Reference](/api-reference/python/google-adk.html#module-google.adk.integrations.e2b)
-  for `execute()` timeout and return-field details.
+- **Working directory and path validation**: The `working_dir` property is fixed
+  to `/home/user`. File operations (`read_file()`, `read_file_stream()`, and
+  `write_file()`) validate relative paths and paths under `/home/user` against
+  directory traversal, raising `ValueError` (which `EnvironmentToolset`
+  surfaces as a tool error response), while explicit absolute paths outside
+  `/home/user` (such as `/tmp/data.csv`) pass through unchanged. Path
+  validation does not resolve symlinks inside the sandbox or restrict shell
+  commands run through `Execute`.
+- **Command results and timeouts**: Non-zero exit codes and timed-out commands
+  return an `ExecutionResult` rather than raising an exception. Note that
+  `E2BEnvironment(timeout=...)` sets the sandbox idle TTL, not the per-command
+  timeout: direct `E2BEnvironment.execute()` calls default to `timeout=None`,
+  `EnvironmentToolset`'s `Execute` tool enforces a 30-second command timeout
+  (and 30,000-character output truncation via `max_output_chars`), and
+  `SkillToolset` uses `script_timeout` (300 seconds by default). See the
+  [E2BEnvironment.execute() Python API Reference](https://adk.dev/api-reference/python/google-adk.html#google.adk.integrations.e2b.E2BEnvironment.execute)
+  for return-field details.
 
 ## Limitations
 
@@ -211,7 +218,7 @@ Configure `E2BEnvironment` using the following keyword-only parameters:
 
 - [Environment Toolsets for ADK](/integrations/environment-toolset/)
 - [Skills for ADK agents](/skills/)
-- [E2BEnvironment Python API Reference](/api-reference/python/google-adk.html#module-google.adk.integrations.e2b)
+- [E2BEnvironment Python API Reference](https://adk.dev/api-reference/python/google-adk.html#google.adk.integrations.e2b.E2BEnvironment)
 - [E2B environment sample agent](https://github.com/google/adk-python/tree/main/contributing/samples/environment_and_skills/e2b_environment)
 - [E2B SkillToolset sample agent](https://github.com/google/adk-python/tree/main/contributing/samples/environment_and_skills/e2b_env_skill_toolset)
 - [E2B Documentation](https://docs.e2b.dev)
