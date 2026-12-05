@@ -16,7 +16,7 @@ agents to [ElevenLabs](https://elevenlabs.io/) speech models. In a
 [cascaded live architecture](/live/architectures/cascade/), `ElevenLabsSTT`
 streams incoming client audio to ElevenLabs Scribe v2 Realtime for speech
 recognition and voice activity detection (VAD), while `ElevenLabsTTS` streams
-model text replies through ElevenLabs text-to-speech to generate low-latency
+model text replies through ElevenLabs text-to-speech to generate streamed PCM
 audio.
 
 !!! example "Experimental"
@@ -48,8 +48,7 @@ sound effects, or batch transcription, see the
 - Python 3.11 or later with ADK Python v2.12.0 or later.
 - An [ElevenLabs account](https://elevenlabs.io/app/sign-up) and an
   [ElevenLabs API key](https://elevenlabs.io/app/settings/api-keys) set in the
-  `ELEVENLABS_API_KEY` environment variable (the free tier is sufficient for
-  local testing).
+  `ELEVENLABS_API_KEY` environment variable.
 - Credentials for the text LLM used as the `CascadeLive` reasoner, such as a
   Gemini API key in `GOOGLE_API_KEY` or Vertex AI credentials. Because
   `CascadeLive` calls standard text generation on the reasoner, Gemini Live API
@@ -206,7 +205,7 @@ All parameters are keyword-only:
 Option | Type | Default | Description
 ------ | ---- | ------- | -----------
 `voice_id` | `str` | `"JBFqnCBsd6RMkjVDRZzb"` | ElevenLabs voice ID to synthesize with (defaults to "George"). Browse voices in the [ElevenLabs Voice Library](https://elevenlabs.io/app/voice-library).
-`model_id` | `str` | `"eleven_flash_v2_5"` | ElevenLabs TTS model ID. Swap in `eleven_multilingual_v2` for higher quality or other supported models from the [ElevenLabs models overview](https://elevenlabs.io/docs/overview/models).
+`model_id` | `str` | `"eleven_flash_v2_5"` | ElevenLabs TTS model ID. See the [ElevenLabs models overview](https://elevenlabs.io/docs/overview/models) for other supported synthesis models.
 `sample_rate` | `int` | `24000` | Output PCM sample rate in Hz (`audio/pcm;rate=<sample_rate>`). Supported values: `8000`, `16000`, `22050`, `24000`, `32000`, `44100`, and `48000`.
 `max_sentence_chars` | `int` | `240` | Maximum characters buffered before forcing a split at the last word boundary (or at the limit when no space exists).
 `api_key` | `str \| None` | `None` | Explicit ElevenLabs API key override. Defaults to `ELEVENLABS_API_KEY`.
