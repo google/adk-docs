@@ -156,13 +156,15 @@ extend the defaults with provider-specific overload codes such as HTTP `529`:
     	"google.golang.org/adk/v2/model/anthropicmodel"
     )
 
-    codes := append(fallbackmodel.DefaultStatusCodes(), anthropicmodel.StatusOverloaded)
+    func newFallbackModel(primary, backup model.LLM) (model.LLM, error) {
+    	codes := append(fallbackmodel.DefaultStatusCodes(), anthropicmodel.StatusOverloaded)
 
-    llm, err := fallbackmodel.New(fallbackmodel.Config{
-    	Models:               []model.LLM{primary, backup},
-    	RetriableStatusCodes: codes,
-    	Logger:               slog.Default(),
-    })
+    	return fallbackmodel.New(fallbackmodel.Config{
+    		Models:               []model.LLM{primary, backup},
+    		RetriableStatusCodes: codes,
+    		Logger:               slog.Default(),
+    	})
+    }
     ```
 
 ### Combine per-model settings and cross-provider backups
@@ -207,6 +209,7 @@ or backup model needs its own retry policy, client settings, or provider class:
     	"context"
     	"os"
 
+    	"google.golang.org/adk/v2/agent"
     	"google.golang.org/adk/v2/agent/llmagent"
     	"google.golang.org/adk/v2/exp/fallbackmodel"
     	"google.golang.org/adk/v2/model"
@@ -215,34 +218,36 @@ or backup model needs its own retry policy, client settings, or provider class:
     	"google.golang.org/genai"
     )
 
-    primary, err := gemini.NewModel(ctx, "gemini-pro-latest", &genai.ClientConfig{
-    	APIKey: os.Getenv("GOOGLE_API_KEY"),
-    })
-    if err != nil {
-    	return err
-    }
+    func newCrossProviderAgent(ctx context.Context) (agent.Agent, error) {
+    	primary, err := gemini.NewModel(ctx, "gemini-pro-latest", &genai.ClientConfig{
+    		APIKey: os.Getenv("GOOGLE_API_KEY"),
+    	})
+    	if err != nil {
+    		return nil, err
+    	}
 
-    maxRetries := 2
-    backup, err := anthropicmodel.NewModel(ctx, "claude-sonnet-4-6", anthropicmodel.ClientConfig{
-    	APIKey:     os.Getenv("ANTHROPIC_API_KEY"),
-    	MaxRetries: &maxRetries,
-    })
-    if err != nil {
-    	return err
-    }
+    	maxRetries := 2
+    	backup, err := anthropicmodel.NewModel(ctx, "claude-sonnet-4-6", anthropicmodel.ClientConfig{
+    		APIKey:     os.Getenv("ANTHROPIC_API_KEY"),
+    		MaxRetries: &maxRetries,
+    	})
+    	if err != nil {
+    		return nil, err
+    	}
 
-    llm, err := fallbackmodel.New(fallbackmodel.Config{
-    	Models: []model.LLM{primary, backup},
-    })
-    if err != nil {
-    	return err
-    }
+    	llm, err := fallbackmodel.New(fallbackmodel.Config{
+    		Models: []model.LLM{primary, backup},
+    	})
+    	if err != nil {
+    		return nil, err
+    	}
 
-    reliableAgent, err := llmagent.New(llmagent.Config{
-    	Name:        "reliable_agent",
-    	Model:       llm,
-    	Instruction: "You are a helpful assistant.",
-    })
+    	return llmagent.New(llmagent.Config{
+    		Name:        "reliable_agent",
+    		Model:       llm,
+    		Instruction: "You are a helpful assistant.",
+    	})
+    }
     ```
 
     In Go, construct each model explicitly (or use `model.NewLLM` if you have
@@ -291,7 +296,7 @@ optional diagnostics for each supported language.
 
     | Option | Type | Default | Description |
     | :--- | :--- | :--- | :--- |
-    | `Models` | `[]model.LLM` | Required | Ordered slice of `model.LLM` instances to try. Must contain at least one non-nil entry; the first entry is the primary model. |
+    | `Models` | `[]model.LLM` | Required | Ordered slice of `model.LLM` instances to try. Must contain at least one entry, and no entry may be `nil`; the first entry is the primary model. |
     | `RetriableStatusCodes` | `[]int` | `fallbackmodel.DefaultStatusCodes()` (`429`, `500`, `502`, `503`, `504`) | HTTP status codes that trigger failover to the next model. When empty, ADK uses `DefaultStatusCodes()`. |
     | `Logger` | `*slog.Logger` | `nil` | Optional structured logger that receives a `DEBUG` record on each failover (`model`, `status_code`, and `next_model`). When `nil`, no fallback records are logged. |
 
@@ -310,9 +315,8 @@ Consider these limitations when using model fallbacks:
     code—such as unreachable hosts, dropped sockets, DNS failures, and canceled
     contexts—propagate without falling back. See
     [Customize retriable HTTP status codes](#customize-retriable-http-status-codes).
-*   **No mid-stream failover:** Once a model yields its first response in a turn
-    (or, in Go, a non-retriable error), the turn stays with that model and later
-    errors propagate.
+*   **No mid-stream failover:** Once a model yields its first response in a turn,
+    the turn stays with that model and later errors propagate.
 *   **Capabilities come from the primary model:** ADK builds each request using
     the primary model's reported capabilities (and in Go, its Google backend
     variant) before calling any model. Keep backup models compatible with the
@@ -335,4 +339,4 @@ Consider these limitations when using model fallbacks:
 *   [Google Gemini models](google-gemini/index.md) to configure Gemini models,
     authentication, and client options.
 *   [Types of callbacks](/callbacks/types-of-callbacks/) to intercept model
-    errors with `on_model_error_callback` or `OnModelErrorCallbacks`.
+    errors with a model error callback.
