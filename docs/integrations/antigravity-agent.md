@@ -17,11 +17,12 @@ configured `google.antigravity.AgentConfig` as a standard ADK `BaseAgent`,
 delegating each turn to the Antigravity SDK runner and streaming trajectory
 steps back as ADK events recorded in your session.
 
-Use `AntigravityAgent` to combine the local workspace tools and policy controls
-of the Antigravity SDK with ADK orchestration, sessions, and developer UI:
+Use `AntigravityAgent` to combine the local workspace tools and tool-approval
+policies of the Antigravity SDK with ADK orchestration, sessions, and developer
+UI:
 
 - **Workspace-scoped coding and file tasks**: Run a local Antigravity SDK agent
-  that reads and writes files inside allowed workspace directories while
+  that reads and writes files in configured workspace directories while
   streaming events through the ADK `Runner` and ADK Web UI.
 - **Hybrid multi-agent systems**: Delegate hands-on coding tasks from an ADK
   `LlmAgent` to an `AntigravityAgent`, or attach ADK `sub_agents` to an
@@ -82,12 +83,13 @@ as your ADK `root_agent`:
         ),
         workspaces=[workspace],
         policies=[
-            # Approve built-in file tools explicitly; local harnesses fail closed.
+            # Approve built-in file tools explicitly; the local harness denies
+            # any tool that no policy approves.
             *[
                 policy.allow(tool.value)
                 for tool in antigravity_types.BuiltinTools.file_tools()
             ],
-            # Restrict file operations to the configured workspace directory.
+            # Scope file operations to the configured workspace directory.
             *policy.workspace_only([workspace]),
         ],
         # Persist trajectories to a stable directory for multi-turn continuity.
@@ -122,8 +124,8 @@ reliably across turns and tool calls:
   previous conversation to resume. Set `save_dir` to a persistent directory for
   multi-turn conversations, or set `mode="single_turn"` if you want independent
   turns.
-- **Explicitly approve tools alongside `policy.workspace_only()`**: A local
-  Antigravity harness fails closed and denies any tool that no policy approves.
+- **Explicitly approve tools alongside `policy.workspace_only()`**: The local
+  Antigravity harness denies any tool call that no policy explicitly approves.
   Because `policy.workspace_only()` adds scoped deny rules rather than allow
   rules, pair it with `policy.allow(...)` for the built-in tools (such as
   `BuiltinTools.file_tools()`) and any client-side tools your agent needs.
@@ -221,9 +223,10 @@ Follow three rules when attaching ADK `sub_agents`:
 - **Use unique names**: Child names must be unique among siblings and must not
   collide with any tool already present in `config.tools`, or initialization
   raises a `ValueError`.
-- **Approve each child in local policies**: Because a local Antigravity harness
-  fails closed, add `policy.allow(child.name)` to `policies` so the harness can
-  invoke the bridged sub-agent tool.
+- **Approve each child in local policies**: Because the local Antigravity
+  harness denies any tool that no policy approves, add
+  `policy.allow(child.name)` to `policies` so the harness can invoke the bridged
+  sub-agent tool.
 
 === "Python"
 
