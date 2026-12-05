@@ -8,15 +8,15 @@ catalog_tags: ["code"]
 # E2B sandbox for ADK
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.3.0</span>
 </div>
 
 The `E2BEnvironment` class provides a remote workspace backed by an
 [E2B](https://e2b.dev/) sandbox whose state persists across turns until idle
-expiration or `close()`. It implements ADK's `BaseEnvironment` interface so
-your agents can execute shell commands, read and write files, and install
-software on demand inside an isolated remote Linux sandbox without affecting
-the local host machine.
+expiration or `close()`. It implements the Agent Development Kit (ADK)
+`BaseEnvironment` interface so your agents can execute shell commands, read and
+write files, and install software on demand inside an isolated remote Linux
+sandbox without affecting the local host machine.
 
 You typically pass `E2BEnvironment` to
 [EnvironmentToolset](/integrations/environment-toolset/) for general file and
@@ -91,7 +91,7 @@ root_agent = Agent(
 
 ### Use with SkillToolset
 
-To execute bundled [Agent Skill](/skills/) scripts inside an E2B sandbox, pass
+To execute bundled [skill](/skills/) scripts inside an E2B sandbox, pass
 `E2BEnvironment` to `SkillToolset`:
 
 ```python
