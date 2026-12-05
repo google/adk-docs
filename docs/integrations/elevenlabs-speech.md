@@ -1,6 +1,6 @@
 ---
 catalog_title: ElevenLabs Speech
-catalog_description: Stream real-time speech-to-text and text-to-speech in cascaded voice agents
+catalog_description: Stream real-time speech-to-text and text-to-speech in live agents
 catalog_icon: /integrations/assets/elevenlabs.png
 catalog_tags: ["connectors"]
 ---
@@ -129,7 +129,9 @@ Pass keyword arguments to `ElevenLabsSTT` and `ElevenLabsTTS` to change the
 voice, synthesis model, output sample rate, or server-side VAD sensitivity:
 
 ```python
+from google.adk.agents import Agent
 from google.adk.integrations.eleven_labs import ElevenLabsSTT, ElevenLabsTTS
+from google.adk.live import CascadeLive
 
 stt = ElevenLabsSTT(
     model_id="scribe_v2_realtime",
@@ -142,6 +144,20 @@ tts = ElevenLabsTTS(
     voice_id="JBFqnCBsd6RMkjVDRZzb",  # Replace with any Voice ID from the ElevenLabs Voice Library
     model_id="eleven_flash_v2_5",
     sample_rate=24000,
+)
+
+root_agent = Agent(
+    name="elevenlabs_voice_agent",
+    model=CascadeLive(
+        model="gemini-flash-latest",
+        stt=stt,
+        tts=tts,
+    ),
+    instruction=(
+        "You are a helpful voice assistant. Keep answers to one or two short "
+        "sentences and end every sentence with punctuation. Write numbers, "
+        "symbols, and abbreviations as spoken words."
+    ),
 )
 ```
 
