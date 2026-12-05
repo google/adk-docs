@@ -33,6 +33,10 @@ ADK provides several mechanisms for model integration:
       *  [vLLM model hosting](/agents/models/vllm/)
       *  [LiteRT-LM model hosting](/agents/models/litert-lm/)
 
-3. **[Model routing](/agents/models/routing/):** For dynamically selecting
+3. **[Model fallbacks](/agents/models/fallback/):** For trying an ordered
+   sequence of models and automatically failing over to a backup model when a
+   request returns a retriable error.
+
+4. **[Model routing](/agents/models/routing/):** For dynamically selecting
    between multiple models at runtime using a router function, with automatic
    failover on error.
