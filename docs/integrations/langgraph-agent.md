@@ -11,14 +11,13 @@ catalog_tags: ["connectors"]
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v2.3.0</span>
 </div>
 
-In Agent Development Kit (ADK) Python and ADK TypeScript, the `LangGraphAgent`
-class adapts a compiled
+The `LangGraphAgent` class in ADK allows you to adapt a compiled
 [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) state
 graph into an ADK `BaseAgent`. You can run existing LangGraph graphs inside ADK
 applications, pass ADK session messages to the graph, and return the graph's
 final response as an ADK event.
 
-Because `LangGraphAgent` inherits from `BaseAgent`, you can deploy a compiled
+Since `LangGraphAgent` inherits from `BaseAgent`, you can deploy a compiled
 graph as a standalone root agent, delegate tasks to it as a sub-agent from an
 ADK orchestrator, or include it inside [ADK workflows](/workflows/).
 
