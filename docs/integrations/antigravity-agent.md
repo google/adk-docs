@@ -43,8 +43,9 @@ steps back as ADK events recorded in your session.
 ## Prerequisites
 
 - Python 3.11 or later.
-- ADK Python v2.3.0 or later (v2.7.0 or later is required for
-  `mode="single_turn"` and `Workflow` node support).
+- ADK Python v2.3.0 or later (v2.7.0 or later for `mode="single_turn"` and
+  `Workflow` node support; v2.12.0 or later for model thinking parts and
+  client-side tool `function_response` events).
 - A Gemini API key exported as `GEMINI_API_KEY`, which the Antigravity SDK uses
   to call models:
 
@@ -120,10 +121,10 @@ On every turn, `AntigravityAgent` constructs and enters a fresh Antigravity SDK
 `Agent`, resumes the conversation ID stored in ADK session state, sends the
 latest user prompt, and translates each streamed `Step` into standard ADK
 `Event` objects, covering model text responses, model thinking parts, function
-calls, function responses, and turn token usage metadata. When SSE streaming
-(`StreamingMode.SSE`) is active, incremental thinking and text deltas are also
-emitted as partial events. When the turn finishes, the wrapper exits the
-Antigravity SDK `Agent` so no live harness process stays open between turns.
+calls, function responses, and turn token usage metadata. When SSE streaming is enabled in your run configuration, incremental thinking
+and text deltas are also emitted as partial events. When the turn finishes, the
+wrapper exits the Antigravity SDK `Agent` so no live harness process stays open
+between turns.
 
 Two configuration choices determine whether a local `AntigravityAgent` behaves
 reliably across turns and tool calls:
