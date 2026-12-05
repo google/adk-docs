@@ -1,11 +1,11 @@
 ---
 catalog_title: Antigravity Agent
-catalog_description: Run a Google Antigravity SDK agent as a native ADK agent node
+catalog_description: Run a local workspace coding agent as a native ADK agent node
 catalog_icon: /integrations/assets/adk.png
 catalog_tags: ["code", "google"]
 ---
 
-# Run Antigravity SDK agents in ADK
+# Antigravity agent for ADK
 
 <div class="language-support-tag">
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.3.0</span><span class="lst-preview">Experimental</span>
@@ -17,9 +17,18 @@ configured `google.antigravity.AgentConfig` as a standard ADK `BaseAgent`,
 delegating each turn to the Antigravity SDK runner and streaming trajectory
 steps back as ADK events recorded in your session.
 
-Use `AntigravityAgent` to combine the local workspace tools and tool-approval
-policies of the Antigravity SDK with ADK orchestration, sessions, and developer
-UI:
+!!! example "Experimental:"
+    The Antigravity agent feature is an experimental release.
+    It may have limitations and is not recommended for production use.
+
+!!! note "AntigravityAgent vs. ManagedAgent"
+    Use `AntigravityAgent` when you want to wrap an Antigravity SDK
+    configuration (such as `LocalAgentConfig`) with local workspaces,
+    tool-approval policies, and client-side tools. To connect to a
+    server-hosted managed agent over the Managed Agents API instead, see
+    [Managed agents](/agents/managed-agents/).
+
+## Use cases
 
 - **Workspace-scoped coding and file tasks**: Run a local Antigravity SDK agent
   that reads and writes files in configured workspace directories while
@@ -31,29 +40,30 @@ UI:
 - **Deterministic workflows**: Combine an `AntigravityAgent` with other ADK
   nodes inside a `Workflow` to separate planning from workspace file execution.
 
-!!! example "Experimental:"
-    The Antigravity agent feature is an experimental release.
-    It may have limitations and is not recommended for production use.
+## Prerequisites
 
-!!! note "AntigravityAgent vs. ManagedAgent"
-    Use `AntigravityAgent` when you want to wrap an Antigravity SDK
-    configuration (such as `LocalAgentConfig`) with local workspaces, local
-    policies, and client-side tools. To connect to a server-hosted managed
-    agent over the Managed Agents API instead, see
-    [Managed agents](/agents/managed-agents/).
+- Python 3.11 or later.
+- ADK Python v2.3.0 or later (v2.7.0 or later is required for
+  `mode="single_turn"` and `Workflow` node support).
+- A Gemini API key exported as `GEMINI_API_KEY`, which the Antigravity SDK uses
+  to call models:
 
-## Get started
+```bash
+export GEMINI_API_KEY="your-api-key"
+```
 
-Before you begin, install ADK Python v2.3.0 or later with the `antigravity`
-extra (v2.7.0 or later is required for `mode="single_turn"` and `Workflow` node
-support) and configure your Gemini API key:
+## Installation
+
+Install ADK Python with the `antigravity` extra to include the
+`google-antigravity` package and its required Protobuf runtime:
 
 === "Python"
 
     ```bash
     pip install "google-adk[antigravity]"
-    export GEMINI_API_KEY="your-api-key"
     ```
+
+## Use with agent
 
 Create a `LocalAgentConfig` with your instructions, workspace directories,
 policies, and trajectory storage directory, then wrap it in `AntigravityAgent`
@@ -109,7 +119,7 @@ as your ADK `root_agent`:
 On every turn, `AntigravityAgent` constructs and enters a fresh Antigravity SDK
 `Agent`, resumes the conversation ID stored in ADK session state, sends the
 latest user prompt, and translates each streamed `Step` into standard ADK
-`Event` objects—covering model text responses, model thinking parts, function
+`Event` objects, covering model text responses, model thinking parts, function
 calls, function responses, and turn token usage metadata. When SSE streaming
 (`StreamingMode.SSE`) is active, incremental thinking and text deltas are also
 emitted as partial events. When the turn finishes, the wrapper exits the
@@ -157,7 +167,7 @@ ADK session history, so you do not need to set `save_dir`.
     ```python
     import os
 
-    from google.adk import Agent
+    from google.adk.agents import Agent
     from google.adk.labs.antigravity import AntigravityAgent
     from google.antigravity import LocalAgentConfig
     from google.antigravity import types as antigravity_types
@@ -233,7 +243,7 @@ Follow three rules when attaching ADK `sub_agents`:
     ```python
     import os
 
-    from google.adk import Agent
+    from google.adk.agents import Agent
     from google.adk.labs.antigravity import AntigravityAgent
     from google.antigravity import LocalAgentConfig
     from google.antigravity import types as antigravity_types
@@ -295,18 +305,18 @@ Follow three rules when attaching ADK `sub_agents`:
 When you want to separate planning from file generation in a deterministic
 pipeline, wire an `LlmAgent` and an `AntigravityAgent` as nodes in an ADK
 `Workflow`. Each node's text output becomes the next node's input. Because
-`Workflow` connects nodes with edges rather than `sub_agents`, `mode="single_turn"`
-is not required to avoid parent-adoption errors, but setting it is recommended
-for single-shot workflow runs so each run starts cleanly without requiring a
-persistent `save_dir`.
+`Workflow` connects nodes with edges rather than `sub_agents`,
+`mode="single_turn"` is not required to avoid parent-adoption errors, but
+setting it is recommended for single-shot workflow runs so each run starts
+cleanly without requiring a persistent `save_dir`.
 
 === "Python"
 
     ```python
     import os
 
-    from google.adk import Agent
     from google.adk import Workflow
+    from google.adk.agents import Agent
     from google.adk.labs.antigravity import AntigravityAgent
     from google.antigravity import LocalAgentConfig
     from google.antigravity import types as antigravity_types
@@ -375,7 +385,7 @@ standard `BaseAgent` fields (`name`, `description`, and `sub_agents`):
 - **Sub-agent isolation and root resolution**: Bridged ADK `sub_agents` run in
   fresh in-memory sessions and return only their final text (code-execution
   output and executable code parts are not returned). In a three-level tree
-  (`LlmAgent` → `AntigravityAgent(mode="single_turn")` → child), ADK's
+  (`LlmAgent` -> `AntigravityAgent(mode="single_turn")` -> child), ADK's
   `root_agent` still resolves to the outermost agent, which exposes ADK
   transfer tools to the child's model. Keep children of an `AntigravityAgent`
   leaf-like, or set `disallow_transfer_to_parent=True` and
@@ -392,16 +402,22 @@ standard `BaseAgent` fields (`name`, `description`, and `sub_agents`):
   turns relies on the ADK `Runner` applying `state_delta` events to session
   state.
 
-## Next steps
+## Additional resources
 
 - [Managed agents](/agents/managed-agents/): Connect to server-hosted managed
   agents through the Managed Agents API instead of running a local Antigravity
   SDK harness.
 - [Environment Toolset](/integrations/environment-toolset/): Give standard ADK
   `LlmAgent` instances local or sandboxed shell and file tools.
-- [Workflows](/graphs/): Build deterministic multi-agent graphs using the ADK
-  `Workflow` API.
-- [Antigravity samples on GitHub](https://github.com/google/adk-python/tree/main/contributing/samples/integrations):
-  Explore complete runnable samples (`antigravity_agent`,
-  `antigravity_agent_as_sub_agent`, `antigravity_agent_with_sub_agents`, and
-  `antigravity_workflow`).
+- [Graph-based agent workflows](/graphs/): Build deterministic multi-agent
+  graphs using the ADK `Workflow` API.
+- [Standalone Antigravity agent sample](https://github.com/google/adk-python/tree/main/contributing/samples/integrations/antigravity_agent):
+  A game-developer agent writing self-contained HTML files to a local workspace.
+- [Antigravity as an ADK sub-agent sample](https://github.com/google/adk-python/tree/main/contributing/samples/integrations/antigravity_agent_as_sub_agent):
+  An ADK `LlmAgent` coordinator delegating coding tasks to a `single_turn`
+  `AntigravityAgent`.
+- [Antigravity with an ADK sub-agent sample](https://github.com/google/adk-python/tree/main/contributing/samples/integrations/antigravity_agent_with_sub_agents):
+  An `AntigravityAgent` root consulting a bridged ADK `LlmAgent` tool.
+- [Antigravity in an ADK Workflow sample](https://github.com/google/adk-python/tree/main/contributing/samples/integrations/antigravity_workflow):
+  A two-node `Workflow` chaining an ADK planner into an `AntigravityAgent`
+  builder.
