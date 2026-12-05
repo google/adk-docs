@@ -65,6 +65,8 @@ export E2B_API_KEY="e2b_your_api_key"
 
 ## Use with agent
 
+### Use with EnvironmentToolset
+
 Pass an `E2BEnvironment` instance to `EnvironmentToolset` so your agent can run
 commands and manage files inside the remote sandbox:
 
@@ -121,8 +123,11 @@ root_agent = Agent(
 ### Direct environment usage
 
 You can also manage an `E2BEnvironment` directly in async Python code for
-custom setup, package installation, or file I/O. Always call `initialize()`
-before running operations and `close()` to terminate the sandbox when done:
+custom setup, package installation, or file I/O using `BaseEnvironment` methods
+(`initialize()`, `execute()`, `read_file()`, `read_file_stream()`,
+`write_file()`, `close()`, and the `working_dir` property). Always call
+`initialize()` before running operations and `close()` to terminate the sandbox
+when done:
 
 ```python
 import asyncio
@@ -158,10 +163,6 @@ Tool | Description
 `EditFile` | Perform targeted text replacements in an existing sandbox file.
 `WriteFile` | Create or overwrite a file in the sandbox filesystem.
 
-When used directly through `BaseEnvironment`, `E2BEnvironment` provides
-`initialize()`, `execute()`, `read_file()`, `read_file_stream()`,
-`write_file()`, `close()`, and the `working_dir` property.
-
 ## Configuration
 
 Configure `E2BEnvironment` using the following keyword-only parameters:
@@ -181,20 +182,16 @@ Configure `E2BEnvironment` using the following keyword-only parameters:
   to `execute()`, `read_file()`, `read_file_stream()`, or `write_file()` resets
   the sandbox TTL to `timeout` seconds so an active workspace does not expire
   mid-task.
-- **Working directory and path validation**: The `working_dir` property always
-  returns `Path("/home/user")`, even before `initialize()` runs. Relative paths
-  and absolute paths under `/home/user` are lexically validated against
-  `/home/user`; paths that traverse outside `/home/user` raise `ValueError`
-  before any I/O occurs, while explicit absolute paths outside `/home/user`
-  (such as `/tmp/data.csv`) pass through unchanged. Path validation applies to
-  file operations only and does not resolve symlinks inside the sandbox or
-  restrict shell commands run through `Execute`.
-- **Command results**: Non-zero exit codes return an `ExecutionResult` with
-  `exit_code`, `stdout`, and `stderr` rather than raising an exception.
-  Commands that exceed the per-command `timeout` parameter passed to
-  `execute()` (which defaults to `None` when called directly, or `30` seconds
-  when invoked through `EnvironmentToolset`) return an `ExecutionResult` with
-  `exit_code=-1` and `timed_out=True`.
+- **Working directory and path validation**: The default `working_dir` is
+  `/home/user`. File operations validate relative paths and paths under
+  `/home/user` against directory traversal (raising `ValueError`), while
+  explicit absolute paths outside `/home/user` (such as `/tmp/data.csv`) pass
+  through unchanged. Path validation does not resolve symlinks inside the
+  sandbox or restrict shell commands run through `Execute`.
+- **Command results**: Non-zero exit codes and timed-out commands return an
+  `ExecutionResult` rather than raising an exception. See the
+  [E2BEnvironment Python API Reference](/api-reference/python/google-adk.html#module-google.adk.integrations.e2b)
+  for `execute()` timeout and return-field details.
 
 ## Limitations
 
