@@ -28,8 +28,8 @@ structured document retrieval.
 ## Use cases
 
 - **Multi-tool enterprise search**: Combine private enterprise search with
-  function tools, MCP tools, or other built-in tools in a single agent without
-  hitting Gemini's single-tool-per-agent grounding limit.
+  function tools, MCP tools, or other multi-tool-compatible tools in a single
+  agent without triggering Gemini's single-tool-per-agent grounding limit.
 - **Structured and unstructured data stores**: Search both unstructured
   document collections (returning chunk excerpts) and structured data stores
   (returning document fields), with automatic mode detection or explicit
@@ -37,9 +37,9 @@ structured document retrieval.
 - **Multiple data stores in one agent**: Register multiple
   `DiscoveryEngineSearchTool` instances with custom `name` and `description`
   values so the model can choose which knowledge base to search.
-- **Regional data residency**: Query data stores or search engines hosted in
-  `global`, `us`, `eu`, or regional Google Cloud locations, with automatic
-  regional endpoint routing.
+- **Location-based endpoint routing**: Query data stores or search engines
+  hosted in `global`, `us`, or `eu` (or other supported Discovery Engine
+  locations) with automatic endpoint routing to the matching API host.
 
 ## Prerequisites
 
@@ -190,7 +190,7 @@ root_agent = Agent(
 ```
 
 Because `SEARCH_ENGINE_ID` includes `/locations/eu/`, the tool automatically
-routes requests to the EU regional Discovery Engine API endpoint
+routes requests to the EU Discovery Engine API endpoint
 (`eu-discoveryengine.googleapis.com`).
 
 ## Available tools
