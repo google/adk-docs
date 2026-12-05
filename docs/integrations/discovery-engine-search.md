@@ -12,9 +12,8 @@ catalog_tags: ["search", "google"]
 </div>
 
 The `DiscoveryEngineSearchTool` connects your Agent Development Kit (ADK) agent
-to the Google Cloud Discovery Engine Search API (`discoveryengine_v1beta`) so
-the agent can query private data stores and search engines. Unlike server-side
-grounding with [`VertexAiSearchTool`](/integrations/agent-search/),
+to the Google Cloud Discovery Engine Search API (v1beta) so the agent can query
+private data stores and search engines. Unlike server-side grounding with [`VertexAiSearchTool`](/integrations/agent-search/),
 `DiscoveryEngineSearchTool` runs as a standard ADK `FunctionTool`: it can be
 combined freely with other tools in the same agent, works with any model that
 supports function calling, and supports both unstructured chunk retrieval and
@@ -108,9 +107,10 @@ Engine returns results:
   and `content` (chunk text). Works with unstructured data stores that have
   chunking enabled.
 - **`SearchResultMode.DOCUMENTS`**: Returns document results with `title`,
-  `url`, and `content` (JSON-serialized `struct_data` fields for structured
-  data stores, or extracted snippets and extractive answers for unstructured
-  data stores). Required for structured data stores.
+  `url`, and `content` (JSON-serialized remaining `struct_data` fields for
+  structured data stores, or extracted snippets, falling back to extractive
+  answers when no snippets are returned, for unstructured data stores).
+  Required for structured data stores.
 
 Setting `search_result_mode` explicitly avoids the initial probe round-trip on
 structured data stores:
@@ -203,8 +203,9 @@ search to run:
 - Use **`VertexAiSearchTool`** when you want Gemini server-side grounding with
   built-in `grounding_metadata` citations and attribution. Setting
   `bypass_multi_tools_limit=True` on `VertexAiSearchTool` automatically
-  substitutes `DiscoveryEngineSearchTool` when an agent has multiple tools or
-  sub-agent transfers.
+  substitutes `DiscoveryEngineSearchTool` (requiring `google-adk[gcp]` and
+  running without `grounding_metadata`) when an agent has multiple tools or
+  agent transfers.
 
 ## Available tools
 
