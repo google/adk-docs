@@ -8,7 +8,7 @@ catalog_tags: ["search", "google"]
 # Discovery Engine Search tool for ADK
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python</span><span class="lst-preview">Preview</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v1.16.0</span><span class="lst-preview">Preview</span>
 </div>
 
 The `DiscoveryEngineSearchTool` connects your Agent Development Kit (ADK) agent
@@ -27,8 +27,9 @@ structured document retrieval.
 ## Use cases
 
 - **Multi-tool enterprise search**: Combine private enterprise search with
-  function tools, MCP tools, or other multi-tool-compatible tools in a single
-  agent without triggering Gemini's single-tool-per-agent grounding limit.
+  function tools, Model Context Protocol (MCP) tools, or other
+  multi-tool-compatible tools in a single agent without triggering Gemini's
+  single-tool-per-agent grounding limit.
 - **Structured and unstructured data stores**: Search both unstructured
   document collections (returning chunk excerpts) and structured data stores
   (returning document fields), with automatic mode detection or explicit
