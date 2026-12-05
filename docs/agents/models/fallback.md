@@ -22,7 +22,7 @@ scenarios:
     model when the primary returns an HTTP `429` (Too Many Requests) or `503`
     (Service Unavailable) error.
 *   **Degrade gracefully by tier:** Pair a flagship reasoning model with a
-    faster, higher-quota model as a backup during peak traffic.
+    backup model from a separate quota pool or tier during peak traffic.
 *   **Fail over across providers:** Configure a backup model from a different
     provider, such as falling back from a Gemini model to a Claude model.
 
@@ -125,12 +125,11 @@ status codes: `429` (Too Many Requests), `500` (Internal Server Error), `502`
 ADK deliberately excludes HTTP `408` (Request Timeout) and errors without an
 HTTP status code—such as connection resets, DNS failures, or canceled
 contexts—from default failover. A timeout or dropped connection does not tell
-ADK whether the first provider already processed and billed the request, so
-failing over automatically could execute the same prompt twice.
+ADK whether the first provider already processed the request, so failing over
+automatically could execute the same prompt twice.
 
 You can narrow the status code set (for example, failing over only on `429`) or
-extend the defaults for providers that use other overload statuses, such as HTTP
-`529` from Anthropic:
+extend the defaults with provider-specific overload codes such as HTTP `529`:
 
 === "Python"
 
@@ -202,9 +201,8 @@ or backup model needs its own retry policy, client settings, or provider class:
     )
     ```
 
-    If every model you use goes through LiteLLM, you can also configure
-    provider-level fallbacks with `LiteLlm(model=..., fallbacks=[...])`, or
-    include a `LiteLlm` instance as an entry inside `FallbackModel`.
+    You can also include `LiteLlm` instances as entries inside `FallbackModel`
+    to wrap providers accessed through LiteLLM.
 
 === "Go"
 
@@ -380,9 +378,9 @@ Consider these limitations when using model fallbacks:
     the `ADK_DISABLE_FALLBACK_MODEL` environment variable.
 *   **Status-based failover only:** Errors without a recognized HTTP status
     code—such as unreachable hosts, dropped sockets, DNS failures, and canceled
-    contexts—propagate without falling back. In Python, ADK also treats
-    LiteLLM's `APIConnectionError` and `APIResponseValidationError` as carrying
-    no status even though LiteLLM assigns them status `500`. In Go, ADK reads
+    contexts—propagate without falling back. In Python, ADK also excludes
+    LiteLLM's `APIConnectionError` and `APIResponseValidationError` from
+    status-based failover. In Go, ADK reads
     status codes from `genai.APIError.Code` or an exported `int` `StatusCode`
     field along the error's unwrap chain.
 *   **No mid-stream failover:** Once a model yields its first response in a turn
