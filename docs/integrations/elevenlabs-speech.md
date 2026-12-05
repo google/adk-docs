@@ -213,11 +213,10 @@ Option | Type | Default | Description
 ## Limitations
 
 - **Silence-based turn detection**: `ElevenLabsSTT` uses server-side VAD
-  (`CommitStrategy.VAD`) with no semantic turn detection. A long mid-sentence
-  pause can split an utterance into two turns, and continuous background noise
-  can prevent a turn from committing. Tune `vad_silence_threshold_secs`,
-  `vad_threshold`, `min_speech_duration_ms`, and `min_silence_duration_ms` to
-  match your audio environment.
+  (`CommitStrategy.VAD`). A long mid-sentence pause can split an utterance into
+  two turns, and continuous background noise can prevent a turn from committing.
+  Tune `vad_silence_threshold_secs`, `vad_threshold`, `min_speech_duration_ms`,
+  and `min_silence_duration_ms` to match your audio environment.
 - **Regex-based sentence splitting**: `ElevenLabsTTS` splits text on Latin
   punctuation (`.`, `!`, `?`, `…` followed by whitespace), CJK terminators
   (`。`, `！`, `？`), newlines, or at `max_sentence_chars`. Abbreviations such as
