@@ -23,7 +23,7 @@ steps back as ADK events recorded in your session.
 
 !!! note "AntigravityAgent vs. ManagedAgent"
     Use `AntigravityAgent` when you want to wrap an Antigravity SDK
-    configuration (such as `LocalAgentConfig`) with local workspaces,
+    configuration, such as `LocalAgentConfig`, with local workspaces,
     tool-approval policies, and client-side tools. To connect to a
     server-hosted managed agent over the Managed Agents API instead, see
     [Managed agents](/agents/managed-agents/).
@@ -43,9 +43,9 @@ steps back as ADK events recorded in your session.
 ## Prerequisites
 
 - Python 3.11 or later.
-- ADK Python v2.3.0 or later (v2.7.0 or later for `mode="single_turn"` and
-  `Workflow` node support; v2.12.0 or later for model thinking parts and
-  client-side tool `function_response` events).
+- ADK Python v2.3.0 or later. Use v2.7.0 or later for `mode="single_turn"` and
+  `Workflow` node support, and v2.12.0 or later for model thinking parts and
+  client-side tool `function_response` events.
 - A Gemini API key exported as `GEMINI_API_KEY`, which the Antigravity SDK uses
   to call models:
 
@@ -121,10 +121,11 @@ On every turn, `AntigravityAgent` constructs and enters a fresh Antigravity SDK
 `Agent`, resumes the conversation ID stored in ADK session state, sends the
 latest user prompt, and translates each streamed `Step` into standard ADK
 `Event` objects, covering model text responses, model thinking parts, function
-calls, function responses, and turn token usage metadata. When SSE streaming is enabled in your run configuration, incremental thinking
-and text deltas are also emitted as partial events. When the turn finishes, the
-wrapper exits the Antigravity SDK `Agent` so no live harness process stays open
-between turns.
+calls, function responses, and turn token usage metadata. When you enable SSE
+streaming in your run configuration, the wrapper also emits incremental
+thinking and text deltas as partial events. When the turn finishes, the wrapper
+exits the Antigravity SDK `Agent` so no live harness process stays open between
+turns.
 
 Two configuration choices determine whether a local `AntigravityAgent` behaves
 reliably across turns and tool calls:
@@ -138,8 +139,8 @@ reliably across turns and tool calls:
 - **Explicitly approve tools alongside `policy.workspace_only()`**: The local
   Antigravity harness denies any tool call that no policy explicitly approves.
   Because `policy.workspace_only()` adds scoped deny rules rather than allow
-  rules, pair it with `policy.allow(...)` for the built-in tools (such as
-  `BuiltinTools.file_tools()`) and any client-side tools your agent needs.
+  rules, pair it with `policy.allow(...)` for built-in tools, such as
+  `BuiltinTools.file_tools()`, and any client-side tools your agent needs.
 
 Because `AntigravityAgent` stores the conversation ID in session state through
 `state_delta` events keyed by the agent's `name`, run your agent through the
@@ -307,10 +308,10 @@ Follow three rules when attaching ADK `sub_agents`:
 When you want to separate planning from file generation in a deterministic
 pipeline, wire an `LlmAgent` and an `AntigravityAgent` as nodes in an ADK
 `Workflow`. Each node's text output becomes the next node's input. Because
-`Workflow` connects nodes with edges rather than `sub_agents`,
-`mode="single_turn"` is not required to avoid parent-adoption errors, but
-setting it is recommended for single-shot workflow runs so each run starts
-cleanly without requiring a persistent `save_dir`.
+`Workflow` connects nodes with edges rather than `sub_agents`, you do not need
+`mode="single_turn"` to avoid parent-adoption errors. However, set
+`mode="single_turn"` for single-shot workflow runs so each run starts cleanly
+without requiring a persistent `save_dir`.
 
 === "Python"
 
@@ -373,33 +374,32 @@ standard `BaseAgent` fields (`name`, `description`, and `sub_agents`):
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `config` | `AgentConfig` | Required | The `google.antigravity.AgentConfig` (typically `LocalAgentConfig`) defining the Antigravity SDK agent's instructions, workspaces, tools, policies, and storage. Excluded from serialization. |
-| `mode` | `Literal['single_turn'] \| None` | `None` | Composition mode when used under an ADK parent agent. Set to `'single_turn'` to expose the agent as an inline tool on a parent `LlmAgent`; leave as `None` for a standalone root agent. Frozen after construction. |
+| `config` | `AgentConfig` | Required | The `google.antigravity.AgentConfig`, typically `LocalAgentConfig`, defining the Antigravity SDK agent's instructions, workspaces, tools, policies, and storage. Excluded from serialization. |
+| `mode` | `Literal['single_turn'] \| None` | `None` | Composition mode when you use the agent under an ADK parent agent. Set to `'single_turn'` to expose the agent as an inline tool on a parent `LlmAgent`; leave as `None` for a standalone root agent. Frozen after construction. |
 
 ## Limitations
 
 - **Root-only unless `mode="single_turn"`**: Because the Antigravity harness
   owns its own conversation loop, adding an `AntigravityAgent` as a sub-agent
-  of an ADK parent raises a `ValueError` unless `mode="single_turn"` is set at
+  of an ADK parent raises a `ValueError` unless you set `mode="single_turn"` at
   construction. This restriction applies only when `AntigravityAgent` has an
   ADK parent; attaching ADK `sub_agents` beneath an `AntigravityAgent` does not
   require `mode`.
 - **Sub-agent isolation and root resolution**: Bridged ADK `sub_agents` run in
-  fresh in-memory sessions and return only their final text (code-execution
-  output and executable code parts are not returned). In a three-level tree
-  (`LlmAgent` -> `AntigravityAgent(mode="single_turn")` -> child), ADK's
-  `root_agent` still resolves to the outermost agent, which exposes ADK
-  transfer tools to the child's model. Keep children of an `AntigravityAgent`
-  leaf-like, or set `disallow_transfer_to_parent=True` and
-  `disallow_transfer_to_peers=True` on them.
+  fresh in-memory sessions and return only their final text, excluding
+  code-execution output and executable code parts. In a three-level tree where
+  an `LlmAgent` delegates to an `AntigravityAgent` with `mode="single_turn"`
+  that has its own child, ADK's `root_agent` still resolves to the outermost
+  agent, which exposes ADK transfer tools to the child's model. Keep children
+  of an `AntigravityAgent` leaf-like, or set `disallow_transfer_to_parent=True`
+  and `disallow_transfer_to_peers=True` on each child.
 - **No concurrent turns in one session**: Running two turns of the same ADK
   session concurrently is undefined because both turns open the same stored
   Antigravity conversation.
 - **Missing local conversation history**: If the stored conversation directory
-  is deleted or unavailable when resuming a multi-turn local session,
-  `AntigravityAgent` clears the stored conversation ID and raises a
-  `RuntimeError`. The next turn starts a new conversation, and prior turns are
-  not recoverable.
+  does not exist when resuming a multi-turn local session, `AntigravityAgent`
+  clears the stored conversation ID and raises a `RuntimeError`. The next turn
+  starts a new conversation, and you cannot recover prior turns.
 - **Runner required for state persistence**: Conversation continuity across
   turns relies on the ADK `Runner` applying `state_delta` events to session
   state.
