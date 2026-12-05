@@ -21,9 +21,9 @@ model text replies through ElevenLabs text-to-speech to generate streamed PCM
 audio.
 
 !!! example "Experimental"
-    The ElevenLabs speech integration (`ElevenLabsSTT` and `ElevenLabsTTS`) is
-    an experimental feature. Its API may change in future releases, and it is not
-    recommended for production use.
+    The ElevenLabs speech integration, including `ElevenLabsSTT` and
+    `ElevenLabsTTS`, is an experimental feature. Its API may change in future
+    releases. Do not use it in production.
 
 To give an agent tool-based access to ElevenLabs features such as voice cloning,
 sound effects, or batch transcription, see the
@@ -51,15 +51,15 @@ integration instead.
 - An [ElevenLabs account](https://elevenlabs.io/app/sign-up) and an
   [ElevenLabs API key](https://elevenlabs.io/app/settings/api-keys) set in the
   `ELEVENLABS_API_KEY` environment variable.
-- Credentials for the text LLM used as the `CascadeLive` reasoner, such as a
-  Gemini API key in `GOOGLE_API_KEY` or Google Cloud credentials. Because
-  `CascadeLive` calls standard text generation on the reasoner, Gemini Live API
-  access is not required.
+- Credentials for the text LLM that acts as the `CascadeLive` reasoner, such as
+  a Gemini API key in `GOOGLE_API_KEY` or Google Cloud credentials. Because
+  `CascadeLive` calls standard text generation on the reasoner, you do not need
+  Gemini Live API access.
 
 ## Installation
 
 Install ADK Python with the `elevenlabs` extra, which installs a compatible
-`elevenlabs` SDK (`>=2.22.1,<3`):
+`elevenlabs` SDK version `>=2.22.1,<3`:
 
 ```bash
 pip install "google-adk[elevenlabs]"
@@ -179,7 +179,7 @@ Class | Base class | Description
 
 Variable | Required | Description
 -------- | -------- | -----------
-`ELEVENLABS_API_KEY` | Yes (unless passed via `api_key`) | ElevenLabs API key used by `ElevenLabsSTT` and `ElevenLabsTTS`.
+`ELEVENLABS_API_KEY` | Yes, unless you pass `api_key` | ElevenLabs API key used by `ElevenLabsSTT` and `ElevenLabsTTS`.
 
 ### `ElevenLabsSTT` options
 
@@ -189,17 +189,17 @@ Option | Type | Default | Description
 ------ | ---- | ------- | -----------
 `model_id` | `str` | `"scribe_v2_realtime"` | ElevenLabs Scribe realtime model ID used for transcription.
 `language_code` | `str \| None` | `None` | Optional ISO-639-1 or ISO-639-3 language code hint.
-`vad_silence_threshold_secs` | `float` | `0.8` | Seconds of silence before server-side VAD commits and ends a user turn (supported range: `0.3` to `3.0`).
-`vad_threshold` | `float` | `0.4` | Voice activity detection threshold (`0.1` to `0.9`).
+`vad_silence_threshold_secs` | `float` | `0.8` | Seconds of silence before server-side VAD commits and ends a user turn. Supported range: `0.3` to `3.0`.
+`vad_threshold` | `float` | `0.4` | Voice activity detection threshold. Supported range: `0.1` to `0.9`.
 `min_speech_duration_ms` | `int` | `100` | Minimum speech duration in milliseconds for VAD detection.
 `min_silence_duration_ms` | `int` | `100` | Minimum silence duration in milliseconds for VAD detection.
 `min_chunk_ms` | `int` | `100` | Minimum audio duration in milliseconds buffered before sending a chunk to ElevenLabs.
 `flush_timeout_secs` | `float` | `3.0` | Seconds to wait for a final committed transcript after closing the input audio stream.
 `api_key` | `str \| None` | `None` | Explicit ElevenLabs API key override. Defaults to `ELEVENLABS_API_KEY`.
 
-Supported input PCM sample rates for `ElevenLabsSTT` are `8000`, `16000`
-(default when no `rate` parameter is present in `mime_type`), `22050`, `24000`,
-`44100`, and `48000` Hz.
+Supported input PCM sample rates for `ElevenLabsSTT` are `8000`, `16000`,
+`22050`, `24000`, `44100`, and `48000` Hz. When `mime_type` omits a `rate`
+parameter, `ElevenLabsSTT` defaults to `16000` Hz.
 
 ### `ElevenLabsTTS` options
 
@@ -207,26 +207,27 @@ All parameters are keyword-only:
 
 Option | Type | Default | Description
 ------ | ---- | ------- | -----------
-`voice_id` | `str` | `"JBFqnCBsd6RMkjVDRZzb"` | ElevenLabs voice ID to synthesize with (defaults to "George"). Browse voices in the [ElevenLabs Voice Library](https://elevenlabs.io/app/voice-library).
+`voice_id` | `str` | `"JBFqnCBsd6RMkjVDRZzb"` | ElevenLabs voice ID for synthesis, defaulting to the "George" voice. Browse voices in the [ElevenLabs Voice Library](https://elevenlabs.io/app/voice-library).
 `model_id` | `str` | `"eleven_flash_v2_5"` | ElevenLabs TTS model ID. See the [ElevenLabs models overview](https://elevenlabs.io/docs/overview/models) for other supported synthesis models.
-`sample_rate` | `int` | `24000` | Output PCM sample rate in Hz (`audio/pcm;rate=<sample_rate>`). Supported values: `8000`, `16000`, `22050`, `24000`, `32000`, `44100`, and `48000`.
+`sample_rate` | `int` | `24000` | Output PCM sample rate in Hz, emitted with MIME type `audio/pcm;rate=<sample_rate>`. Supported values: `8000`, `16000`, `22050`, `24000`, `32000`, `44100`, and `48000`.
 `max_sentence_chars` | `int` | `240` | Maximum characters buffered before forcing a split at the last word boundary, or at the limit when no space exists. Set to `0` or a negative value to disable length-based splitting.
 `api_key` | `str \| None` | `None` | Explicit ElevenLabs API key override. Defaults to `ELEVENLABS_API_KEY`.
 
 ## Limitations
 
-- **Silence-based turn detection**: `ElevenLabsSTT` uses server-side VAD
-  (`CommitStrategy.VAD`). A long mid-sentence pause can split an utterance into
-  two turns, and continuous background noise can prevent a turn from committing.
-  Tune `vad_silence_threshold_secs`, `vad_threshold`, `min_speech_duration_ms`,
-  and `min_silence_duration_ms` to match your audio environment.
-- **Regex-based sentence splitting**: `ElevenLabsTTS` splits text on Latin
-  punctuation (`.`, `!`, `?`, `…` followed by optional quotes or brackets and
-  whitespace), CJK terminators (`。`, `！`, `？` followed by optional closing
-  quotes or brackets once the next character arrives), newlines, or at
-  `max_sentence_chars`. Abbreviations such as `Dr. Smith` trigger an early
-  split, and punctuation from scripts not covered by the regex falls back to the
-  character limit.
+- **Silence-based turn detection**: The `ElevenLabsSTT` adapter uses server-side
+  VAD (`CommitStrategy.VAD`). A long mid-sentence pause can split an utterance
+  into two turns, and continuous background noise can prevent a turn from
+  committing. Tune `vad_silence_threshold_secs`, `vad_threshold`,
+  `min_speech_duration_ms`, and `min_silence_duration_ms` to match your audio
+  environment.
+- **Regex-based sentence splitting**: The `ElevenLabsTTS` adapter splits text on
+  Latin punctuation `.`, `!`, `?`, or `…` followed by optional quotes or
+  brackets and whitespace; on CJK terminators `。`, `！`, or `？` followed by
+  optional closing quotes or brackets once the next character arrives; on
+  newlines; or at `max_sentence_chars`. Abbreviations such as `Dr. Smith`
+  trigger an early split, and punctuation from scripts not covered by the regex
+  falls back to the character limit.
 - **Per-segment STT connections**: Ending an audio segment closes the Scribe
   WebSocket session, and the next audio frame opens a new connection, adding
   connection setup latency when toggling the microphone repeatedly.
