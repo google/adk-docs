@@ -12,10 +12,13 @@ catalog_tags: ["google", "search"]
 </div>
 
 The Discovery Engine grounding integration verifies final model responses
-against reference facts and attaches structured citations to each response using
-the Google Cloud
+against reference facts you supply and attaches structured citations to each
+response using the Google Cloud
 [Discovery Engine CheckGrounding API](https://docs.cloud.google.com/generative-ai-app-builder/docs/check-grounding).
-The integration ships with two components:
+Unlike [Agent Search](/integrations/agent-search/), which retrieves documents
+from an indexed datastore during generation, this integration verifies a
+completed response against caller-supplied evidence. The integration ships with
+two components:
 
 - **`GroundingPlugin`**: A `BasePlugin` subclass (introduced in ADK Python
   v2.16.0) that manages facts across global, session, and turn scopes, checks
@@ -142,10 +145,8 @@ You can provide facts at three scopes depending on how long they apply:
 When running a check, `GroundingPlugin` prioritizes turn facts first, then
 session facts, then constructor facts, deduplicating identical chunks and
 stopping at `limits.max_facts`. Each `Fact` longer than `limits.max_fact_chars`
-is automatically split at paragraph, line, sentence, or word boundaries. If a
-`Fact` omits `id`, ADK derives a content hash from its text, title, link, and
-attributes so registering the same fact twice replaces rather than duplicates
-it.
+is split into chunks automatically, and omitting `id` deduplicates identical
+facts by content.
 
 Use `FactScope.TURN` for time-sensitive data such as live inventory:
 
@@ -278,49 +279,21 @@ yourself during application shutdown.
 ## Available classes and types
 
 The `google.adk.integrations.discovery_engine` module exports the following
-public classes, protocols, and types:
+public symbols. For complete method, protocol, and field signatures, see the
+[Python API reference](/api-reference/python/google-adk.html#google-adk-integrations-discovery-engine-module).
 
 | Symbol | Since | Description |
 | :--- | :--- | :--- |
-| `GroundingPlugin` | v2.16.0 | `BasePlugin` subclass that tracks scoped facts, verifies final responses in `after_model_callback`, and attaches `GroundingMetadata`. |
-| `CheckGroundingClient` | v2.15.0 | Async client for the Discovery Engine CheckGrounding API that maps API responses onto ADK `GroundingMetadata`. |
+| `GroundingPlugin` | v2.16.0 | `BasePlugin` subclass with `register_fact`, `delete_fact`, `clear_facts`, and `close` methods that verifies final responses in `after_model_callback`. |
+| `CheckGroundingClient` | v2.15.0 | Async client (`check_grounding_async`, `close`, `client`, `limits`) that calls the Discovery Engine CheckGrounding API and returns ADK `GroundingMetadata`. |
 | `GroundingClient` | v2.16.0 | Protocol defining the backend interface (`limits`, `check_grounding_async`, `close`) accepted by `GroundingPlugin`. |
-| `OnResult` | v2.16.0 | Protocol for the `on_result` callback invoked after every grounding check. |
-| `Fact` | v2.16.0 | Pydantic model for evidence registered with `GroundingPlugin`. Supports arbitrary text length (split into chunks automatically) and optional `id`, `title`, `link`, and `attributes`. |
-| `FactChunk` | v2.15.0 | Pydantic model representing one evidence chunk sent to a `GroundingClient` (`text`, optional `title`, `link`, and `attributes`). |
-| `FactScope` | v2.16.0 | String enum (`SESSION`, `TURN`) controlling the lifetime of facts registered with `register_fact`. |
-| `GroundingLimits` | v2.15.0 | Frozen Pydantic model defining backend capacity limits (`max_facts`, default `200`; `max_fact_chars`, default `10000` in v2.16.0+). |
-| `GroundingResult` | v2.15.0 | Pydantic model returned by `check_grounding_async` with `status`, `num_facts_evaluated`, `metadata`, `support_score`, `num_claims`, and `error`. |
-| `GroundingStatus` | v2.15.0 | String enum (`OK`, `SKIPPED_NO_FACTS`, `SKIPPED_EMPTY`, `REJECTED_TOO_LONG`, `API_ERROR`) reporting the outcome of a grounding check. |
-
-### `GroundingPlugin` methods
-
-| Method | Description |
-| :--- | :--- |
-| `register_fact(fact, *, context, scope=FactScope.SESSION)` | Stores a `Fact` in session or turn state for the context's session or invocation. Raises `ValueError` if splitting the fact exceeds `limits.max_facts`. |
-| `delete_fact(fact_id, *, context)` | Deletes the fact with `fact_id` from both session and turn scopes in `context`. Returns `True` if a fact was deleted. |
-| `clear_facts(scope, *, context)` | Deletes all facts in the specified `FactScope` for `context`. |
-| `await close()` | Closes the default `CheckGroundingClient` created by the plugin. Leaves a caller-supplied `client` open. |
-
-### `CheckGroundingClient` methods and properties
-
-| Member | Description |
-| :--- | :--- |
-| `await check_grounding_async(*, answer_candidate, facts)` | Evaluates `answer_candidate` against `facts` and returns a `GroundingResult`. Keyword-only arguments. |
-| `await close()` | Closes the async gRPC client created for the running event loop. Leaves a caller-supplied `client` open for its owner to close. |
-| `client` | Property returning the `GroundedGenerationServiceAsyncClient` for the running event loop, creating one on first access if none was supplied. |
-| `limits` | Property returning the configured `GroundingLimits` (available in v2.16.0+). |
-
-### `GroundingResult` fields and `GroundingStatus` values
-
-| `GroundingResult` field | Type | Description |
-| :--- | :--- | :--- |
-| `status` | `GroundingStatus` | Outcome of the check (`"ok"`, `"skipped_no_facts"`, `"skipped_empty"`, `"rejected_too_long"`, or `"api_error"`). |
-| `num_facts_evaluated` | `int` | Number of fact chunks sent to the backend (`0` when skipped). |
-| `metadata` | `types.GroundingMetadata \| None` | Citation chunks and claim-level supports. Set only when `status` is `GroundingStatus.OK`. |
-| `support_score` | `float \| None` | Answer-level support score from `0.0` to `1.0` when returned by the backend. |
-| `num_claims` | `int \| None` | Number of claims in the answer where the API reported `grounding_check_required=True`. |
-| `error` | `str \| None` | Error message when `status` is `GroundingStatus.REJECTED_TOO_LONG` or `GroundingStatus.API_ERROR`. |
+| `OnResult` | v2.16.0 | Protocol for the `on_result` hook called after every grounding check. |
+| `Fact` | v2.16.0 | Evidence model registered with `GroundingPlugin`, supporting arbitrary text length and optional `id`, `title`, `link`, and `attributes`. |
+| `FactChunk` | v2.15.0 | Single evidence chunk sent to a `GroundingClient` (`text`, optional `title`, `link`, and `attributes`). |
+| `FactScope` | v2.16.0 | Enum (`SESSION`, `TURN`) controlling the lifetime of registered facts. |
+| `GroundingLimits` | v2.15.0 | Frozen capacity-limit model (`max_facts` and, in v2.16.0+, `max_fact_chars`). |
+| `GroundingResult` | v2.15.0 | Check outcome containing `status`, `num_facts_evaluated`, `metadata`, `support_score`, `num_claims`, and `error`. |
+| `GroundingStatus` | v2.15.0 | Outcome enum: `OK`, `SKIPPED_NO_FACTS`, `SKIPPED_EMPTY`, `REJECTED_TOO_LONG`, and `API_ERROR`. |
 
 ## Configuration
 
@@ -350,7 +323,7 @@ All constructor arguments on `CheckGroundingClient` are keyword-only:
 | `limits` | `GroundingLimits \| None` | `GroundingLimits()` | Capacity limits (`max_facts=200`, `max_fact_chars=10000`). Only the first `limits.max_facts` chunks are sent per check. |
 | `client` | `GroundedGenerationServiceAsyncClient \| None` | `None` | Optional pre-constructed async client, for example with custom credentials. When omitted, ADK creates one per event loop on first use with Application Default Credentials. |
 
-### Metadata mapping, retries, and error handling
+### Metadata mapping and error handling
 
 - **Fact metadata**: When sending a `FactChunk`, `CheckGroundingClient` sets
   default `"title"` and `"source"` attributes from `title` and `link` without
@@ -358,24 +331,19 @@ All constructor arguments on `CheckGroundingClient` are keyword-only:
   `GroundingChunk.retrieved_context`, and claims requiring a check become
   `GroundingSupport` entries with per-part byte offsets when routed through
   `GroundingPlugin`.
-- **Retries and timeouts**: The `CheckGroundingClient` class applies per-attempt
-  timeouts and automatically retries transient rate-limit and service
-  availability errors with bounded exponential backoff.
-- **Error handling**: In `CheckGroundingClient`, `GoogleAPIError` failures are
-  logged as warnings and returned in `GroundingResult` with `REJECTED_TOO_LONG`
-  or `API_ERROR` and `metadata=None`, while missing credentials
-  (`GoogleAuthError`) and non-API exceptions propagate. Inside
-  `GroundingPlugin`, all client exceptions are caught, logged as warnings, and
-  reported as `GroundingStatus.API_ERROR` to `on_result` so verification errors
-  never fail an agent turn.
+- **Error handling**: The `GroundingPlugin` class catches client errors and
+  reports `GroundingStatus.API_ERROR` to `on_result` so verification never fails
+  an agent turn; return a replacement `LlmResponse` in `on_result` if you need
+  to fail closed. Standalone `CheckGroundingClient` returns API errors in
+  `GroundingResult` (`API_ERROR` or `REJECTED_TOO_LONG`) and propagates
+  `GoogleAuthError` and non-API exceptions.
 
 ## Limitations
 
-- **Experimental release**: Both `GroundingPlugin` and `CheckGroundingClient`
-  are experimental and their APIs may change between releases. First use emits a
-  one-time `UserWarning` (which you can filter using Python's `warnings`
-  module), and construction raises `RuntimeError` if the experimental feature
-  flag is disabled.
+- **Experimental warning and feature flag**: First use emits a one-time
+  `UserWarning` (which you can filter using Python's `warnings` module), and
+  construction raises `RuntimeError` if the experimental feature flag is
+  disabled.
 - **Python only**: Discovery Engine grounding is currently implemented only in
   ADK Python.
 - **API input limits**: The Discovery Engine CheckGrounding API supports up to
