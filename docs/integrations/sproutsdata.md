@@ -1,6 +1,6 @@
 ---
 catalog_title: SproutsData
-catalog_description: Search companies and people and find look-alike companies
+catalog_description: Power agentic queries across thousands of unique datasets
 catalog_icon: /integrations/assets/sproutsdata.png
 catalog_tags: ["mcp", "data", "search"]
 ---
@@ -12,12 +12,12 @@ catalog_tags: ["mcp", "data", "search"]
 </div>
 
 The [SproutsData MCP server](https://dashboard.sproutsdata.ai/docs/mcp) connects
-your ADK agent to [SproutsData](https://sproutsdata.ai), a business data
-platform for AI agents. Your agent asks in plain English, for example "Find
-companies like Datadog with 1,000+ people in the US", and gets back matching
-companies and people, with a note on how the question was read and how each
-record matches it. The index links companies, their people, funding rounds,
-job openings, patents, research papers and news.
+your ADK agent to [SproutsData](https://sproutsdata.ai). SproutsData powers
+agentic queries across thousands of unique datasets like verified company and
+people intelligence, social signals, event attendee lists and healthcare
+professionals. Your agent asks in plain English, for example "Find companies
+like Datadog with 1,000+ people in the US", and gets back matching records,
+with a note on how the question was read and how each record matches it.
 
 The server is hosted at `https://mcp.sproutsdata.ai` over streamable HTTP, so
 no local install is required. The agent connects to the remote endpoint and
