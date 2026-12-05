@@ -11,8 +11,9 @@ catalog_tags: ["connectors"]
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.12.0</span><span class="lst-preview">Experimental</span>
 </div>
 
-The `ElevenLabsSTT` and `ElevenLabsTTS` classes connect ADK cascaded live voice
-agents to [ElevenLabs](https://elevenlabs.io/) speech models. In a
+The `ElevenLabsSTT` and `ElevenLabsTTS` classes in Agent Development Kit (ADK)
+Python connect cascaded live voice agents to
+[ElevenLabs](https://elevenlabs.io/) speech models. In a
 [cascaded live architecture](/live/architectures/cascade/), `ElevenLabsSTT`
 streams incoming client audio to ElevenLabs Scribe v2 Realtime for speech
 recognition and voice activity detection (VAD), while `ElevenLabsTTS` streams
@@ -26,7 +27,8 @@ audio.
 
 To give an agent tool-based access to ElevenLabs features such as voice cloning,
 sound effects, or batch transcription, see the
-[ElevenLabs MCP tool](/integrations/elevenlabs/) integration instead.
+[ElevenLabs Model Context Protocol (MCP) tool](/integrations/elevenlabs/)
+integration instead.
 
 ## Use cases
 
@@ -50,13 +52,13 @@ sound effects, or batch transcription, see the
   [ElevenLabs API key](https://elevenlabs.io/app/settings/api-keys) set in the
   `ELEVENLABS_API_KEY` environment variable.
 - Credentials for the text LLM used as the `CascadeLive` reasoner, such as a
-  Gemini API key in `GOOGLE_API_KEY` or Vertex AI credentials. Because
+  Gemini API key in `GOOGLE_API_KEY` or Google Cloud credentials. Because
   `CascadeLive` calls standard text generation on the reasoner, Gemini Live API
   access is not required.
 
 ## Installation
 
-Install ADK with the `elevenlabs` extra, which installs a compatible
+Install ADK Python with the `elevenlabs` extra, which installs a compatible
 `elevenlabs` SDK (`>=2.22.1,<3`):
 
 ```bash
@@ -72,8 +74,8 @@ export ELEVENLABS_API_KEY="YOUR_ELEVENLABS_API_KEY"
 ## Use with agent
 
 Pass `ElevenLabsSTT` and `ElevenLabsTTS` into `CascadeLive` and assign it to
-your agent's `model` parameter. Run the agent with `adk web` (using the audio
-button in the Dev UI) or drive it programmatically with
+your agent's `model` parameter. Run the agent with `adk web` and click the audio
+button in ADK Web, or drive it programmatically with
 [`Runner.run_live()`](/live/sessions/#the-run_live-loop).
 
 ```python
