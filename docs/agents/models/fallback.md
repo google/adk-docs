@@ -124,8 +124,8 @@ contexts—from default failover. A timeout or dropped connection does not tell
 ADK whether the first provider already processed the request, so failing over
 automatically could execute the same prompt twice.
 
-You can narrow the status code set (for example, failing over only on `429`) or
-extend the defaults with provider-specific overload codes such as HTTP `529`:
+You can narrow the status code set, for example by failing over only on `429`,
+or extend the defaults with provider-specific overload codes such as HTTP `529`:
 
 === "Python"
 
@@ -143,8 +143,8 @@ extend the defaults with provider-specific overload codes such as HTTP `529`:
 
 === "Go"
 
-    Append to `fallbackmodel.DefaultStatusCodes()` (which returns a fresh slice
-    on each call) and pass it in `RetriableStatusCodes`. You can also pass an
+    Append to `fallbackmodel.DefaultStatusCodes()`, which returns a fresh slice
+    on each call, and pass it in `RetriableStatusCodes`. You can also pass an
     optional `Logger` to record each failover at `DEBUG` level:
 
     ```go
@@ -250,8 +250,8 @@ or backup model needs its own retry policy, client settings, or provider class:
     }
     ```
 
-    In Go, construct each model explicitly (or use `model.NewLLM` if you have
-    registered name patterns) and pass the resulting `model.LLM` values in
+    In Go, construct each model explicitly, or use `model.NewLLM` if you have
+    registered name patterns, and pass the resulting `model.LLM` values in
     `Config.Models`.
 
 If you need to choose between models dynamically per request based on input
@@ -267,9 +267,8 @@ first response chunk—because splicing output from two different models into a
 single turn would corrupt the response.
 
 To return a user-friendly message instead of ending the run with an error,
-intercept the error in a model error callback (see
-[Types of callbacks](/callbacks/types-of-callbacks/)) or the equivalent
-[plugin](/plugins/) hook.
+intercept the error in a [model error callback](/callbacks/types-of-callbacks/)
+or the equivalent [plugin](/plugins/) hook.
 
 ## Configuration options
 
@@ -285,9 +284,9 @@ optional diagnostics for each supported language.
     | `models` | `list[str \| BaseLlm]` | Required | Ordered list of model names or `BaseLlm` instances to try. Must contain at least one entry; the first entry is the primary model. |
     | `retriable_status_codes` | `frozenset[int]` | `FallbackModel.DEFAULT_STATUS_CODES` (`{429, 500, 502, 503, 504}`) | HTTP status codes that trigger failover to the next model. Pass an empty `frozenset()` to disable failover. |
 
-    The inherited `model` attribute is derived automatically from the first
+    ADK automatically derives the inherited `model` attribute from the first
     entry of `models`; do not pass `model` to the `FallbackModel` constructor.
-    Each failover is logged at `WARNING` level on the `google_adk` logger.
+    ADK logs each failover at the `WARNING` level on the `google_adk` logger.
 
 === "Go"
 
@@ -298,7 +297,7 @@ optional diagnostics for each supported language.
     | :--- | :--- | :--- | :--- |
     | `Models` | `[]model.LLM` | Required | Ordered slice of `model.LLM` instances to try. Must contain at least one entry, and no entry may be `nil`; the first entry is the primary model. |
     | `RetriableStatusCodes` | `[]int` | `fallbackmodel.DefaultStatusCodes()` (`429`, `500`, `502`, `503`, `504`) | HTTP status codes that trigger failover to the next model. When empty, ADK uses `DefaultStatusCodes()`. |
-    | `Logger` | `*slog.Logger` | `nil` | Optional structured logger that receives a `DEBUG` record on each failover (`model`, `status_code`, and `next_model`). When `nil`, no fallback records are logged. |
+    | `Logger` | `*slog.Logger` | `nil` | Optional structured logger that receives a `DEBUG` record on each failover (`model`, `status_code`, and `next_model`). When `nil`, ADK does not log fallback records. |
 
     The returned `model.LLM` holds no per-call state and is safe for concurrent
     use when the wrapped models are safe for concurrent use.
@@ -318,19 +317,19 @@ Consider these limitations when using model fallbacks:
 *   **No mid-stream failover:** Once a model yields its first response in a turn,
     the turn stays with that model and later errors propagate.
 *   **Capabilities come from the primary model:** ADK builds each request using
-    the primary model's reported capabilities (and in Go, its Google backend
-    variant) before calling any model. Keep backup models compatible with the
+    the primary model's reported capabilities, and in Go its Google backend
+    variant, before calling any model. Keep backup models compatible with the
     features your primary model requires, such as combining tools with an output
     schema.
 *   **Live session constraints:** In Python, `FallbackModel.connect()` fails
     over only while establishing a new live connection; errors after the
     connection opens propagate, and session-resumption reconnects stay pinned to
-    the original model. In Go, `fallbackmodel` does not support live sessions
-    (`RunLive`).
-*   **Deferred model resolution in Python:** String entries in `models` are
-    resolved on first use, so a misspelled backup model name fails only when
-    failover reaches that entry. In Go, all entries are constructed before
-    calling `fallbackmodel.New`.
+    the original model. In Go, the `fallbackmodel` package does not support live
+    sessions (`RunLive`).
+*   **Deferred model resolution in Python:** ADK resolves string entries in
+    `models` on first use, so a misspelled backup model name fails only when
+    failover reaches that entry. In Go, you construct all entries before calling
+    `fallbackmodel.New`.
 
 ## Next steps
 
