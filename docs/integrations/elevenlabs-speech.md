@@ -1,0 +1,227 @@
+---
+catalog_title: ElevenLabs Speech
+catalog_description: Stream real-time speech-to-text and text-to-speech in cascaded voice agents
+catalog_icon: /integrations/assets/elevenlabs.png
+catalog_tags: ["connectors"]
+---
+
+# ElevenLabs speech integration for ADK
+
+<div class="language-support-tag">
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.12.0</span><span class="lst-preview">Experimental</span>
+</div>
+
+The `ElevenLabsSTT` and `ElevenLabsTTS` classes connect ADK cascaded live voice
+agents to [ElevenLabs](https://elevenlabs.io/) speech models. In a
+[cascaded live architecture](/live/architectures/cascade/), `ElevenLabsSTT`
+streams incoming client audio to ElevenLabs Scribe v2 Realtime for speech
+recognition and voice activity detection (VAD), while `ElevenLabsTTS` streams
+model text replies through ElevenLabs text-to-speech to generate low-latency
+audio.
+
+!!! example "Experimental"
+    The ElevenLabs speech integration (`ElevenLabsSTT` and `ElevenLabsTTS`) is
+    an experimental feature. Its API may change in future releases, and it is not
+    recommended for production use.
+
+To give an agent tool-based access to ElevenLabs features such as voice cloning,
+sound effects, or batch transcription, see the
+[ElevenLabs MCP tool](/integrations/elevenlabs/) integration instead.
+
+## Use cases
+
+- **Real-time voice agents with any text model**: Pair ElevenLabs streaming
+  speech recognition and synthesis with any ADK-supported text LLM, keeping your
+  existing tools, instructions, and workflows unchanged.
+- **Custom voice selection and multilingual speech**: Pick voices from the
+  [ElevenLabs Voice Library](https://elevenlabs.io/app/voice-library) and switch
+  synthesis models to balance latency, quality, and language coverage.
+- **Live captions and barge-in**: Emit live partial transcripts while the user
+  speaks and cancel in-flight synthesis immediately when the user interrupts the
+  agent.
+- **Pre-synthesis text guardrails**: Wrap `ElevenLabsTTS` in a custom
+  `LiveEgress` transform to inspect or redact streamed model text before audio
+  synthesis begins.
+
+## Prerequisites
+
+- Python 3.11 or later with ADK Python v2.12.0 or later.
+- An [ElevenLabs account](https://elevenlabs.io/app/sign-up) and an
+  [ElevenLabs API key](https://elevenlabs.io/app/settings/api-keys) set in the
+  `ELEVENLABS_API_KEY` environment variable (the free tier is sufficient for
+  local testing).
+- Credentials for the text LLM used as the `CascadeLive` reasoner, such as a
+  Gemini API key in `GOOGLE_API_KEY` or Vertex AI credentials. Because
+  `CascadeLive` calls standard text generation on the reasoner, Gemini Live API
+  access is not required.
+
+## Installation
+
+Install ADK with the `elevenlabs` extra, which installs a compatible
+`elevenlabs` SDK (`>=2.22.1,<3`):
+
+```bash
+pip install "google-adk[elevenlabs]"
+```
+
+Export your ElevenLabs API key before running your agent:
+
+```bash
+export ELEVENLABS_API_KEY="YOUR_ELEVENLABS_API_KEY"
+```
+
+## Use with agent
+
+Pass `ElevenLabsSTT` and `ElevenLabsTTS` into `CascadeLive` and assign it to
+your agent's `model` parameter. Run the agent with `adk web` (using the audio
+button in the Dev UI) or drive it programmatically with
+[`Runner.run_live()`](/live/sessions/#the-run_live-loop).
+
+```python
+from google.adk.agents import Agent
+from google.adk.integrations.eleven_labs import ElevenLabsSTT, ElevenLabsTTS
+from google.adk.live import CascadeLive
+from google.genai import types
+
+
+def convert_temperature(value: float, from_unit: str) -> str:
+    """Convert a temperature between Celsius and Fahrenheit."""
+    unit = from_unit.strip().lower()
+    if unit in ("c", "celsius"):
+        converted = value * 9 / 5 + 32
+        return f"{value:g} degrees Celsius is {converted:.1f} degrees Fahrenheit."
+    if unit in ("f", "fahrenheit"):
+        converted = (value - 32) * 5 / 9
+        return f"{value:g} degrees Fahrenheit is {converted:.1f} degrees Celsius."
+    return f"I can convert Celsius and Fahrenheit, but not {from_unit}."
+
+
+root_agent = Agent(
+    name="elevenlabs_voice_agent",
+    model=CascadeLive(
+        model="gemini-flash-latest",
+        stt=ElevenLabsSTT(),
+        tts=ElevenLabsTTS(),
+    ),
+    instruction=(
+        "You are a helpful voice assistant. Keep answers to one or two short "
+        "sentences and end every sentence with punctuation. Write numbers, "
+        "symbols, and abbreviations as spoken words."
+    ),
+    tools=[convert_temperature],
+    generate_content_config=types.GenerateContentConfig(
+        thinking_config=types.ThinkingConfig(
+            thinking_level=types.ThinkingLevel.LOW
+        ),
+    ),
+)
+```
+
+For lower voice latency and cleaner synthesis, keep model thinking low in
+`generate_content_config` and instruct the agent to end sentences with
+punctuation and spell out abbreviations. The same agent also works with
+`Runner.run_async()` for text-only requests, bypassing the speech transforms and
+calling the inner text model directly.
+
+### Customize voice, model, and VAD settings
+
+Pass keyword arguments to `ElevenLabsSTT` and `ElevenLabsTTS` to change the
+voice, synthesis model, output sample rate, or server-side VAD sensitivity:
+
+```python
+from google.adk.integrations.eleven_labs import ElevenLabsSTT, ElevenLabsTTS
+
+stt = ElevenLabsSTT(
+    model_id="scribe_v2_realtime",
+    language_code="en",
+    vad_silence_threshold_secs=1.0,
+    vad_threshold=0.5,
+)
+
+tts = ElevenLabsTTS(
+    voice_id="JBFqnCBsd6RMkjVDRZzb",  # Replace with any Voice ID from the ElevenLabs Voice Library
+    model_id="eleven_flash_v2_5",
+    sample_rate=24000,
+)
+```
+
+## Available transforms
+
+This integration exports two stream transform classes from
+`google.adk.integrations.eleven_labs`:
+
+Class | Base class | Description
+----- | ---------- | -----------
+`ElevenLabsSTT` | `LiveIngress` | Streams 16-bit mono PCM audio (`audio/pcm` or `audio/l16`) to ElevenLabs Scribe v2 Realtime over WebSocket using server-side VAD. Emits `UserSpeechStarted`, `PartialTranscript`, and `UserTurnFinished` events.
+`ElevenLabsTTS` | `LiveEgress` | Segments streamed LLM text into sentences and synthesizes raw 16-bit little-endian PCM audio via ElevenLabs streaming TTS. Emits `AudioChunk` and `AgentSpokenOutput` events, passes preceding sentence text for prosody continuity, and halts synthesis when canceled on barge-in.
+
+## Configuration
+
+### Environment variables
+
+Variable | Required | Description
+-------- | -------- | -----------
+`ELEVENLABS_API_KEY` | Yes (unless passed via `api_key`) | ElevenLabs API key used by `ElevenLabsSTT` and `ElevenLabsTTS`.
+
+### `ElevenLabsSTT` options
+
+All parameters are keyword-only:
+
+Option | Type | Default | Description
+------ | ---- | ------- | -----------
+`model_id` | `str` | `"scribe_v2_realtime"` | ElevenLabs Scribe realtime model ID used for transcription.
+`language_code` | `str \| None` | `None` | Optional ISO-639-1 or ISO-639-3 language code hint.
+`vad_silence_threshold_secs` | `float` | `0.8` | Seconds of silence before server-side VAD commits and ends a user turn (supported range: `0.3` to `3.0`).
+`vad_threshold` | `float` | `0.4` | Voice activity detection threshold (`0.1` to `0.9`).
+`min_speech_duration_ms` | `int` | `100` | Minimum speech duration in milliseconds for VAD detection.
+`min_silence_duration_ms` | `int` | `100` | Minimum silence duration in milliseconds for VAD detection.
+`min_chunk_ms` | `int` | `100` | Minimum audio duration in milliseconds buffered before sending a chunk to ElevenLabs.
+`flush_timeout_secs` | `float` | `3.0` | Seconds to wait for a final committed transcript after closing the input audio stream.
+`api_key` | `str \| None` | `None` | Explicit ElevenLabs API key override. Defaults to `ELEVENLABS_API_KEY`.
+
+Supported input PCM sample rates for `ElevenLabsSTT` are `8000`, `16000`
+(default when no `rate` parameter is present in `mime_type`), `22050`, `24000`,
+`44100`, and `48000` Hz.
+
+### `ElevenLabsTTS` options
+
+All parameters are keyword-only:
+
+Option | Type | Default | Description
+------ | ---- | ------- | -----------
+`voice_id` | `str` | `"JBFqnCBsd6RMkjVDRZzb"` | ElevenLabs voice ID to synthesize with (defaults to "George"). Browse voices in the [ElevenLabs Voice Library](https://elevenlabs.io/app/voice-library).
+`model_id` | `str` | `"eleven_flash_v2_5"` | ElevenLabs TTS model ID. Swap in `eleven_multilingual_v2` for higher quality or other supported models from the [ElevenLabs models overview](https://elevenlabs.io/docs/overview/models).
+`sample_rate` | `int` | `24000` | Output PCM sample rate in Hz (`audio/pcm;rate=<sample_rate>`). Supported values: `8000`, `16000`, `22050`, `24000`, `32000`, `44100`, and `48000`.
+`max_sentence_chars` | `int` | `240` | Maximum characters buffered before forcing a split at the last word boundary (or at the limit when no space exists).
+`api_key` | `str \| None` | `None` | Explicit ElevenLabs API key override. Defaults to `ELEVENLABS_API_KEY`.
+
+## Limitations
+
+- **Silence-based turn detection**: `ElevenLabsSTT` uses server-side VAD
+  (`CommitStrategy.VAD`) with no semantic turn detection. A long mid-sentence
+  pause can split an utterance into two turns, and continuous background noise
+  can prevent a turn from committing. Tune `vad_silence_threshold_secs`,
+  `vad_threshold`, `min_speech_duration_ms`, and `min_silence_duration_ms` to
+  match your audio environment.
+- **Regex-based sentence splitting**: `ElevenLabsTTS` splits text on Latin
+  punctuation (`.`, `!`, `?`, `…` followed by whitespace), CJK terminators
+  (`。`, `！`, `？`), newlines, or at `max_sentence_chars`. Abbreviations such as
+  `Dr. Smith` trigger an early split, and punctuation from scripts not covered
+  by the regex falls back to the character limit.
+- **Per-segment STT connections**: Ending an audio segment closes the Scribe
+  WebSocket session, and the next audio frame opens a new connection, adding
+  connection setup latency when toggling the microphone repeatedly.
+- **Cascaded live considerations**: For general cascaded live limitations such
+  as acoustic echo cancellation (AEC) and avoiding speech during synchronous
+  tool calls, see [Cascaded architecture](/live/architectures/cascade/#considerations-and-limitations).
+
+## Additional resources
+
+- [Cascaded architecture guide](/live/architectures/cascade/)
+- [ElevenLabs MCP tool for ADK](/integrations/elevenlabs/)
+- [Cascade live sample (Python)](https://github.com/google/adk-python/tree/main/contributing/samples/live/cascade)
+- [Cascade ElevenLabs sample README](https://github.com/google/adk-python/blob/main/contributing/samples/live/cascade/README_elevenlabs.md)
+- [ElevenLabs models overview](https://elevenlabs.io/docs/overview/models)
+- [ElevenLabs Scribe Realtime server-side streaming](https://elevenlabs.io/docs/eleven-api/guides/how-to/speech-to-text/realtime/server-side-streaming)
+- [ElevenLabs streaming text-to-speech API](https://elevenlabs.io/docs/api-reference/text-to-speech/stream)
+- [google-adk on PyPI](https://pypi.org/project/google-adk/)
