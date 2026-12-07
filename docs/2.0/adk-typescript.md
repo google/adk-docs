@@ -1,22 +1,18 @@
-# ADK TypeScript 2.0
-
-<div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-typescript">TypeScript v2.0.0</span>
-</div>
+# ADK TypeScript 2.0 release
 
 ADK TypeScript 2.0 introduces powerful tools for building sophisticated AI agents,
 and helps you structure agents to execute challenging tasks with more control,
 predictability, and reliability. ADK TypeScript 2.0 includes the following key
 features:
 
--   [**Graph-based workflows**](/graphs/): Build deterministic agent
+-   [**Graph-based workflows**](/graphs/#typescript): Build deterministic agent
     workflows with more control over how tasks are routed and executed.
 
--   [**Dynamic workflows**](/graphs/dynamic/):
+-   [**Dynamic workflows**](/graphs/dynamic/#typescript):
     Use code-based logic for building more complex workflows including
     iterative loops and complex decision-based branching.
 
--   [**Collaborative workflows**](/workflows/collaboration/):
+-   [**Collaborative workflows**](/workflows/collaboration/#typescript):
     Build complex agent architectures with coordinator agents and multiple
     subagents working together.
 
@@ -28,7 +24,7 @@ features:
 For an overview of ADK 2.0 across all supported languages, see the
 [ADK 2.0 release page](/2.0/).
 
-## ADK TypeScript 1.x compatibility
+## ADK TypeScript 1.x compatibility with 2.0
 
 ADK TypeScript 2.0 is designed to be compatible with agents developed with ADK
 TypeScript 1.x releases. However, there are a few breaking changes you should be
@@ -140,9 +136,9 @@ npm install @google/adk@^1.6.0
 
 Read the developer guides for building agents with ADK 2.0 features:
 
--   [**Graph-based workflows**](/graphs/)
--   [**Collaborative agents**](/workflows/collaboration/)
--   [**Dynamic workflows**](/graphs/dynamic/)
+-   [**Graph-based workflows**](/graphs/#typescript)
+-   [**Collaborative agents**](/workflows/collaboration/#typescript)
+-   [**Dynamic workflows**](/graphs/dynamic/#typescript)
 
 Check out these ADK TypeScript 2.0 code samples for testing and inspiration:
 
