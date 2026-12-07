@@ -1,22 +1,18 @@
-# ADK Python 2.0
-
-<div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span>
-</div>
+# ADK Python 2.0 release
 
 ADK Python 2.0 introduces powerful tools for building sophisticated AI agents,
 and helps you structure agents to execute challenging tasks with more control,
 predictability, and reliability. ADK Python 2.0 includes the following key
 features:
 
--   [**Graph-based workflows**](/graphs/): Build deterministic agent
+-   [**Graph-based workflows**](/graphs/#python): Build deterministic agent
     workflows with more control over how tasks are routed and executed.
 
--   [**Dynamic workflows**](/graphs/dynamic/):
+-   [**Dynamic workflows**](/graphs/dynamic/#python):
     Use code-based logic for building more complex workflows including
     iterative loops and complex decision-based branching.
 
--   [**Collaborative workflows**](/workflows/collaboration/):
+-   [**Collaborative workflows**](/workflows/collaboration/#python):
     Build complex agent architectures with coordinator agents and multiple
     subagents working together.
 
@@ -27,7 +23,7 @@ features:
 For an overview of ADK 2.0 across all supported languages, see the
 [ADK 2.0 release page](/2.0/).
 
-## ADK Python 1.x compatibility
+## ADK Python 1.x compatibility with 2.x
 
 ADK 2.0 is designed to be compatible with agents developed with ADK 1.x
 releases. However, there are a few breaking changes you should be aware of
@@ -179,9 +175,9 @@ To install the latest version of ADK 1.x, follow these steps:
 
 Read the developer guides for building agents with ADK 2.0 features:
 
--   [**Graph-based workflows**](/graphs/)
--   [**Collaborative agents**](/workflows/collaboration/)
--   [**Dynamic workflows**](/graphs/dynamic/)
+-   [**Graph-based workflows**](/graphs/#python)
+-   [**Collaborative agents**](/workflows/collaboration/#python)
+-   [**Dynamic workflows**](/graphs/dynamic/#python)
 
 Check out these ADK Python 2.0 code samples for testing and inspiration:
 
