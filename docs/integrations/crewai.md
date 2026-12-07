@@ -22,20 +22,21 @@ The `CrewaiTool` wrapper adapts [CrewAI](https://docs.crewai.com/) tools and Cre
 ## Prerequisites
 
 - An ADK project configured with model credentials, such as a Gemini API key set in `GOOGLE_API_KEY`.
-- Python 3.11 or later for ADK Python, or Node.js 24.13.0 or later for ADK TypeScript.
+- Python 3.11 or higher for ADK Python, or Node.js 24.13.0 or higher for ADK TypeScript.
 - Any API keys or credentials required by the specific CrewAI tool you wrap.
 
 ## Installation
 
+Install this integration using the ADK packages and supporting libraries, as shown below:
+
 === "Python"
 
-    Install ADK with the `extensions` extra:
 
     ```bash
     pip install "google-adk[extensions]"
     ```
 
-    !!! note "Python version note"
+    ??? note "Using CrewAI pre-built tools"
 
         The `extensions` extra installs `crewai[tools]` automatically on Python 3.11. On newer Python versions supported by CrewAI, install `google-adk` and `crewai`, plus `crewai-tools` if you use pre-built tools:
 
@@ -45,7 +46,6 @@ The `CrewaiTool` wrapper adapts [CrewAI](https://docs.crewai.com/) tools and Cre
 
 === "TypeScript"
 
-    Install the ADK core package, the integrations package, and `zod` for schema definitions:
 
     ```bash
     npm install @google/adk @google/adk-integrations zod
@@ -186,8 +186,8 @@ During tool declaration and execution, `CrewaiTool` translates parameter schemas
         description: str = "Search using the active session ID."
         args_schema: type[BaseModel] = SessionSearchInput
 
-        def run(self, tool_context: Context, query: str, **kwargs) -> str:
-            session_id = tool_context.session.id
+        def run(self, query: str, tool_context: Context | None = None, **kwargs) -> str:
+            session_id = tool_context.session.id if tool_context else "unknown"
             return f"Searching for '{query}' in session {session_id}"
 
         def _run(self, query: str, **kwargs) -> str:
@@ -227,7 +227,11 @@ During tool declaration and execution, `CrewaiTool` translates parameter schemas
     });
     ```
 
-### Loading from Agent Config (ADK Python)
+### Load from Agent Config
+
+<div class="language-support-tag">
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python</span>
+</div>
 
 In ADK Python, you can instantiate `CrewaiTool` from an [Agent Config](/agents/config/) YAML file using `CrewaiTool.from_config` and `CrewaiToolConfig`. Specify `tool` as the fully qualified Python path to an existing CrewAI tool instance:
 
