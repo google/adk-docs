@@ -274,11 +274,10 @@ Stop the server by pressing `Ctrl-C` in the terminal.
 
 ## Next steps: build a custom streaming application
 
-To build a custom live streaming application in ADK Kotlin, opt in with
-`@OptIn(ExperimentalLiveApi::class)` and call `runner.runLive()` with a
-`LiveRequestQueue` and a `RunConfig` that carries your `LiveRunConfig`
-settings, such as `RunConfig(live = LiveRunConfig(...))`. For a complete Kotlin
-microphone and speaker example, see
+To build a custom live streaming application in ADK Kotlin, call
+`runner.runLive()` with a `LiveRequestQueue` and a `RunConfig` that carries
+your `LiveRunConfig` settings, such as `RunConfig(live = LiveRunConfig(...))`.
+For a complete Kotlin microphone and speaker example, see
 [`LiveAgentDemo.kt`](https://github.com/google/adk-kotlin/blob/v1.6.0/examples/src/main/kotlin/com/google/adk/kt/examples/live/LiveAgentDemo.kt)
 in the `google/adk-kotlin` repository.
 
