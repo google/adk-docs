@@ -33,7 +33,7 @@ private const val AGENT_NAME = "calculator_agent"
 private const val APP_NAME = "calculator"
 private const val USER_ID = "user1234"
 private const val SESSION_ID = "session_code_exec_async"
-private const val GEMINI_MODEL = "gemini-2.0-flash"
+private const val GEMINI_MODEL = "gemini-flash-latest"
 
 // Agent Definition
 val codeAgent =
