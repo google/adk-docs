@@ -12,7 +12,7 @@ catalog_tags: ["mcp", "data", "search"]
 </div>
 
 The [SproutsData MCP server](https://dashboard.sproutsdata.ai/docs/mcp) connects
-your ADK agent to [SproutsData](https://sproutsdata.ai). SproutsData powers
+your ADK agent to [SproutsData](https://sproutsdata.ai/?utm_source=google_vertex_ai&utm_medium=directory&utm_campaign=p0_listings&utm_content=m-025). SproutsData powers
 agentic queries across thousands of unique datasets like verified company and
 people intelligence, social signals, event attendee lists and healthcare
 professionals. Your agent asks in plain English, for example "Find companies
@@ -111,5 +111,5 @@ Tool | Description
 
 - [SproutsData MCP server documentation](https://dashboard.sproutsdata.ai/docs/mcp)
 - [SproutsData tool reference](https://dashboard.sproutsdata.ai/docs/mcp/tools)
-- [SproutsData homepage](https://sproutsdata.ai)
+- [SproutsData homepage](https://sproutsdata.ai/?utm_source=google_vertex_ai&utm_medium=directory&utm_campaign=p0_listings&utm_content=m-025)
 - [Pricing](https://sproutsdata.ai/pricing)
