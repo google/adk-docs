@@ -8,7 +8,7 @@ catalog_tags: ["connectors"]
 # CrewAI tool for ADK
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python</span><span class="lst-typescript">TypeScript</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.14.0</span><span class="lst-typescript">TypeScript v2.4.0</span>
 </div>
 
 The `CrewaiTool` wrapper adapts [CrewAI](https://docs.crewai.com/) tools and CrewAI-compatible tool objects so your Agent Development Kit (ADK) agents can call them directly. Instead of rewriting existing tool definitions, you wrap a tool instance and register it in your agent's `tools` list. The wrapper translates parameter schemas into model-compatible function declarations, normalizes tool names, and forwards arguments and ADK context during execution.
