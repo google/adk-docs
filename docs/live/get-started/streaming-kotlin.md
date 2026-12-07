@@ -272,7 +272,7 @@ To build a custom live streaming application in ADK Kotlin, call
 `runner.runLive()` with a `LiveRequestQueue` and a `RunConfig` that carries
 your `LiveRunConfig` settings, such as `RunConfig(live = LiveRunConfig(...))`.
 For a complete Kotlin microphone and speaker example, see
-[`LiveAgentDemo.kt`](https://github.com/google/adk-kotlin/blob/v2.0.0/examples/src/main/kotlin/com/google/adk/kt/examples/live/LiveAgentDemo.kt)
+[`LiveAgentDemo.kt`](https://github.com/google/adk-kotlin/blob/main/examples/src/main/kotlin/com/google/adk/kt/examples/live/LiveAgentDemo.kt)
 in the `google/adk-kotlin` repository.
 
 To learn more about live agent concepts and server design, see the following
