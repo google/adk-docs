@@ -31,7 +31,7 @@ model, or chain speech-to-text, any text LLM, and text-to-speech in a [cascaded 
 
 !!! example "Experimental in Java"
 
-    The Graph-based agent workflow feature is experimental in ADK Java. It may have limitations and its behavior may change.
+    The live and voice agents feature is experimental in ADK Java. It may have limitations and its behavior may change.
 
 ## Build live agents
 
