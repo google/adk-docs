@@ -1,19 +1,13 @@
 # Build a live streaming agent with Kotlin
 
 <div class="language-support-tag">
-    <span class="lst-supported">Supported in ADK</span><span class="lst-kotlin">Kotlin v1.6.0</span><span class="lst-preview">Experimental</span>
+    <span class="lst-supported">Supported in ADK</span><span class="lst-kotlin">Kotlin v1.6.0</span>
 </div>
 
 In this quickstart, you build a live streaming agent with ADK Kotlin and hold
 a real-time, bidirectional voice conversation with it. You set up a
 Gradle project, define a Google Search agent with `GoogleSearchTool`, and run
 the agent in the ADK web interface with `AdkDevServer`.
-
-!!! example "Experimental for Kotlin"
-
-    The live streaming API in ADK Kotlin is an experimental release. 
-    It may change in future releases and is not recommended for production
-    use.
 
 ## Supported models for voice streaming {#supported-models}
 
