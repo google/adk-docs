@@ -1,8 +1,3 @@
----
-hide:
-  - navigation
----
-
 # Welcome to ADK 2.0
 
 <div class="language-support-tag">
