@@ -171,7 +171,6 @@ result.
 
 === "Kotlin"
 
-    Pass a `NodeConfig` to `node()`.
 
     ```kotlin
     --8<-- "examples/kotlin/snippets/graphs/RetryExample.kt:get-started"
