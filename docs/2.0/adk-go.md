@@ -1,22 +1,18 @@
-# ADK Go 2.0
-
-<div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-go">Go v2.0.0</span>
-</div>
+# ADK Go 2.0 release
 
 ADK Go 2.0 introduces powerful tools for building sophisticated AI agents,
 and helps you structure agents to execute challenging tasks with more control,
 predictability, and reliability. ADK Go 2.0 includes the following key
 features:
 
--   [**Graph-based workflows**](/graphs/): Build deterministic agent
+-   [**Graph-based workflows**](/graphs/#go): Build deterministic agent
     workflows with more control over how tasks are routed and executed.
 
--   [**Dynamic workflows**](/graphs/dynamic/):
+-   [**Dynamic workflows**](/graphs/dynamic/#go):
     Use code-based logic for building more complex workflows including
     iterative loops and complex decision-based branching.
 
--   [**Collaborative workflows**](/workflows/collaboration/):
+-   [**Collaborative workflows**](/workflows/collaboration/#go):
     Build complex agent architectures with coordinator agents and multiple
     subagents working together.
 
@@ -27,7 +23,7 @@ features:
 For an overview of ADK 2.0 across all supported languages, see the
 [ADK 2.0 release page](/2.0/).
 
-## ADK Go 1.x compatibility
+## ADK Go 1.x compatibility with 2.x
 
 ADK Go 2.0 is designed to be compatible with agents developed with ADK Go 1.x
 releases. However, there are a few breaking changes you should be aware of
@@ -144,9 +140,9 @@ go get google.golang.org/adk@v1
 
 Read the developer guides for building agents with ADK 2.0 features:
 
--   [**Graph-based workflows**](/graphs/)
--   [**Collaborative agents**](/workflows/collaboration/)
--   [**Dynamic workflows**](/graphs/dynamic/)
+-   [**Graph-based workflows**](/graphs/#go)
+-   [**Collaborative agents**](/workflows/collaboration/#go)
+-   [**Dynamic workflows**](/graphs/dynamic/#go)
 
 Check out these ADK Go 2.0 code samples for testing and inspiration:
 
