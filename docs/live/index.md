@@ -29,10 +29,6 @@ model, or chain speech-to-text, any text LLM, and text-to-speech in a [cascaded 
   </div>
 </div>
 
-!!! example "Experimental in Java"
-
-    The live and voice agents feature is experimental in ADK Java. It may have limitations and its behavior may change.
-
 ## Build live agents
 
 <div class="grid cards" markdown>
