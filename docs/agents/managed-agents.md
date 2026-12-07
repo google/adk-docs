@@ -166,8 +166,8 @@ state; it never re-sends prior turns.
 
 In ADK Python, you connect a `ManagedAgent` to a remote Model Context Protocol
 (MCP) server using the `RemoteMcpServer` class. Unlike `McpToolset` for
-`LlmAgent`, which connects and executes tools from your local ADK process,
-`RemoteMcpServer` delegates execution to the Managed Agents backend. ADK Python
+standard ADK agents, which connect and execute tools from your local ADK process,
+`RemoteMcpServer` delegates execution to the Managed Agents backend. The ADK agent
 resolves any headers and sends the server URL, headers, and optional tool
 allowlist to the backend, which opens the MCP session over Streamable HTTP and
 runs the tools remotely.
@@ -187,20 +187,21 @@ runs the tools remotely.
 ### Configure `RemoteMcpServer` with dynamic headers
 
 Pass one or more `RemoteMcpServer` instances in the `tools` list of a
-`ManagedAgent`. Set `name` to a unique server label matching `^[a-z0-9_-]+$`
+`ManagedAgent`. Set `name` to a unique server label matching lowercase 
+alphanumeric characters, underscores, and hyphens, regular expression `^[a-z0-9_-]+$`
 (lowercase alphanumeric characters, underscores, and hyphens), as required by
 the Gemini API backend. Use `header_provider` to generate authentication
 headers at runtime rather than hardcoding credentials at startup.
 
-ADK Python invokes the `header_provider` callback once per turn during tool
+ADK invokes the `header_provider` callback once per turn during tool
 resolution. The callback accepts a `ReadonlyContext` object (for reading
 per-user credentials from `ctx.state`), and it can also read from environment
 variables or a secret manager before returning a dictionary of headers
 synchronously or asynchronously. This callback follows the same contract as
 `McpToolset.header_provider`.
 
-This example connects a `ManagedAgent` to Maps Experience agent tools (formerly
-Maps Grounding Lite) and injects an API key on every turn:
+This example connects a `ManagedAgent` to Maps Experience agent tools, formerly
+Maps Grounding Lite, and injects an API key on every turn:
 
 === "Python"
 
@@ -240,7 +241,7 @@ Maps Grounding Lite) and injects an API key on every turn:
 !!! tip "Static headers and tool scoping"
 
     Set the `headers` field for static HTTP headers that do not rotate between
-    turns. If you configure both `headers` and `header_provider`, ADK Python
+    turns. If you configure both `headers` and `header_provider`, ADK
     merges both dictionaries on every turn, and `header_provider` overrides
     matching keys in `headers`. Set the `allowed_tools` field to expose only
     specific tools from the remote server. For full field definitions, see the
