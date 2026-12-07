@@ -11,7 +11,7 @@ catalog_tags: ["mcp", "data", "search"]
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python</span>
 </div>
 
-The [SproutsData MCP server](https://dashboard.sproutsdata.ai/docs/mcp) connects
+The [SproutsData MCP server](https://dashboard.sproutsdata.ai/docs/mcp?utm_source=google_vertex_ai&utm_medium=directory&utm_campaign=p0_listings&utm_content=m-025) connects
 your ADK agent to [SproutsData](https://sproutsdata.ai/?utm_source=google_vertex_ai&utm_medium=directory&utm_campaign=p0_listings&utm_content=m-025). SproutsData powers
 agentic queries across thousands of unique datasets like verified company and
 people intelligence, social signals, event attendee lists and healthcare
@@ -44,9 +44,9 @@ authenticates with an API key in the `X-API-Key` header.
 
 - A working [ADK installation](/get-started/installation/)
 - A SproutsData account and API key. Sign up free at
-  [dashboard.sproutsdata.ai](https://dashboard.sproutsdata.ai/signup) (no card
+  [dashboard.sproutsdata.ai](https://dashboard.sproutsdata.ai/signup?utm_source=google_vertex_ai&utm_medium=directory&utm_campaign=p0_listings&utm_content=m-025) (no card
   needed), then create a key under
-  [API keys](https://dashboard.sproutsdata.ai/api-keys). Usage is billed in
+  [API keys](https://dashboard.sproutsdata.ai/api-keys?utm_source=google_vertex_ai&utm_medium=directory&utm_campaign=p0_listings&utm_content=m-025). Usage is billed in
   prepaid credits; every billed answer shows its cost and the balance left.
 
 ## Use with agent
@@ -109,7 +109,7 @@ Tool | Description
 
 ## Additional resources
 
-- [SproutsData MCP server documentation](https://dashboard.sproutsdata.ai/docs/mcp)
-- [SproutsData tool reference](https://dashboard.sproutsdata.ai/docs/mcp/tools)
+- [SproutsData MCP server documentation](https://dashboard.sproutsdata.ai/docs/mcp?utm_source=google_vertex_ai&utm_medium=directory&utm_campaign=p0_listings&utm_content=m-025)
+- [SproutsData tool reference](https://dashboard.sproutsdata.ai/docs/mcp/tools?utm_source=google_vertex_ai&utm_medium=directory&utm_campaign=p0_listings&utm_content=m-025)
 - [SproutsData homepage](https://sproutsdata.ai/?utm_source=google_vertex_ai&utm_medium=directory&utm_campaign=p0_listings&utm_content=m-025)
-- [Pricing](https://sproutsdata.ai/pricing)
+- [Pricing](https://sproutsdata.ai/pricing?utm_source=google_vertex_ai&utm_medium=directory&utm_campaign=p0_listings&utm_content=m-025)
