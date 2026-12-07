@@ -156,14 +156,6 @@ state; it never re-sends prior turns.
 
 ## Connect to a remote MCP server
 
-!!! note "When to use `RemoteMcpServer` vs. `McpToolset`"
-
-    Use `RemoteMcpServer` with `ManagedAgent` when you want the Managed Agents
-    backend to connect to and execute tools on a remotely hosted MCP server over
-    HTTPS. If you are using `LlmAgent`, or if you need to connect to a local MCP
-    server (such as `stdio` or `localhost`), use `LlmAgent` with `McpToolset`
-    instead.
-
 In ADK Python, you connect a `ManagedAgent` to a remote Model Context Protocol
 (MCP) server using the `RemoteMcpServer` class. Unlike `McpToolset` for
 standard ADK agents, which connect and execute tools from your local ADK process,
@@ -171,6 +163,14 @@ standard ADK agents, which connect and execute tools from your local ADK process
 resolves any headers and sends the server URL, headers, and optional tool
 allowlist to the backend, which opens the MCP session over Streamable HTTP and
 runs the tools remotely.
+
+!!! note "When to use `RemoteMcpServer` vs. `McpToolset`"
+
+    Use `RemoteMcpServer` with `ManagedAgent` when you want the Managed Agents
+    backend to connect to and execute tools on a remotely hosted MCP server over
+    HTTPS. If you are using `LlmAgent`, or if you need to connect to a local MCP
+    server (such as `stdio` or `localhost`), use `LlmAgent` with `McpToolset`
+    instead.
 
 ### Requirements
 
@@ -249,6 +249,10 @@ Maps Grounding Lite, and injects an API key on every turn:
     reference](https://adk.dev/api-reference/python/google-adk.html#google.adk.tools.RemoteMcpServer).
 
 ### Run the example
+
+These steps set up your API keys and start `managed_maps_agent` locally in ADK
+Web. When you finish, you can send location-based prompts to the agent and get
+answers from the Google Maps remote MCP server.
 
 1. Enable [Maps Experience agent
    tools](https://developers.google.com/maps/ai/maps-experience-agent-tools)
