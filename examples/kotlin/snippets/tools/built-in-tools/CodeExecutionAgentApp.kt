@@ -53,7 +53,7 @@ val codeAgent =
     )
 
 // Agent Interaction (Async)
-suspend fun callAgentAsync(
+suspend fun callAgent(
     runner: Runner,
     query: String,
 ) {
@@ -121,7 +121,7 @@ fun main() =
                 sessionService = sessionService,
             )
 
-        callAgentAsync(runner, "Calculate the value of (5 + 7) * 3")
-        callAgentAsync(runner, "What is 10 factorial?")
+        callAgent(runner, "Calculate the value of (5 + 7) * 3")
+        callAgent(runner, "What is 10 factorial?")
     }
 // --8<-- [end:full_code]
