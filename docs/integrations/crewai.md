@@ -227,7 +227,7 @@ During tool declaration and execution, `CrewaiTool` translates parameter schemas
     });
     ```
 
-### Load from Agent Config
+## Load from Agent Config
 
 <div class="language-support-tag">
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python</span>
