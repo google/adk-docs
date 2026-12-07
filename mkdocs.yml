@@ -278,7 +278,7 @@ plugins:
         - grounding/*.md
         Reference:
         - release-notes.md
-        - 2.0/index.md
+        - 2.0/*.md
         - api-reference/index.md
         Community:
         - community/*.md
@@ -488,3 +488,6 @@ nav:
 
   - ADK 2.0:
     - 2.0/index.md
+    - ADK Python 2.0: 2.0/adk-python.md
+    - ADK TypeScript 2.0: 2.0/adk-typescript.md
+    - ADK Go 2.0: 2.0/adk-go.md
