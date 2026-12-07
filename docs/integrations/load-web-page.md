@@ -8,7 +8,7 @@ catalog_tags: ["google"]
 # Load Web Page tool for ADK
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v1.5.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.15.0</span><span class="lst-typescript">TypeScript v1.5.0</span>
 </div>
 
 The Load Web Page tool fetches a single public HTTP or HTTPS web page and
@@ -16,8 +16,8 @@ returns its readable plain text. It strips HTML markup and short noise lines,
 letting your agent read articles, documentation pages, or reference URLs
 provided by a user or discovered during a workflow. Because the tool runs as a
 standard function tool in your application, it works with any model supported by
-Agent Development Kit (ADK) and applies built-in URL validation checks to help
-mitigate server-side request forgery (SSRF).
+Agent Development Kit (ADK) that supports tool calling and applies built-in URL
+validation checks to help mitigate server-side request forgery (SSRF).
 
 ## Use cases
 
@@ -30,13 +30,16 @@ mitigate server-side request forgery (SSRF).
 
 ## Prerequisites
 
-- A supported runtime: Python 3.11 or later, or Node.js for ADK TypeScript. The
-  ADK TypeScript tool requires Node.js networking modules and runs only in
-  Node.js environments.
+- A supported runtime: Python 3.11 or later, or Node.js 20.19 or later. The ADK
+  TypeScript tool requires Node.js networking modules and runs only in Node.js
+  environments.
 - Model credentials configured for ADK, such as a Gemini API key in
-  `GOOGLE_API_KEY`, or a Google Cloud project with the Vertex AI API enabled.
+  `GOOGLE_API_KEY`, or a Google Cloud project with the Agent Platform API
+  enabled.
 
 ## Installation
+
+Install ADK and any required HTML parser dependencies for your runtime:
 
 === "Python"
 
@@ -71,9 +74,9 @@ demand.
 
 === "Python"
 
-    Import `load_web_page` from `google.adk.tools.load_web_page`. The top-level
-    `google.adk.tools` package does not re-export this function. Passing the
-    function directly in `tools` wraps it automatically as a `FunctionTool`.
+    The top-level `google.adk.tools` package does not re-export
+    `load_web_page`. Passing the function directly in `tools` wraps it
+    automatically as a `FunctionTool`.
 
     ```python
     from google.adk.agents import Agent
@@ -93,9 +96,6 @@ demand.
 
 === "TypeScript"
 
-    Import the pre-configured `LOAD_WEB_PAGE` `FunctionTool` from `@google/adk`
-    and add it to your `LlmAgent`.
-
     ```typescript
     import { LlmAgent, LOAD_WEB_PAGE } from "@google/adk";
 
@@ -114,9 +114,8 @@ demand.
 
 ### Call directly or set a custom timeout
 
-You can also call the underlying fetch function directly in application code. In
-TypeScript, you can pass `LoadWebPageOptions` to customize the request timeout
-or wrap `loadWebPage` in a custom `FunctionTool` for an agent.
+Call the fetch function directly in application code or customize the request
+timeout where your runtime supports it:
 
 === "Python"
 
@@ -129,7 +128,7 @@ or wrap `loadWebPage` in a custom `FunctionTool` for an agent.
 
 === "TypeScript"
 
-    Call `loadWebPage` directly in an async function with a custom timeout:
+    Pass `LoadWebPageOptions` to `loadWebPage` to set a custom request timeout:
 
     ```typescript
     import { loadWebPage } from "@google/adk";
@@ -174,9 +173,11 @@ or wrap `loadWebPage` in a custom `FunctionTool` for an agent.
 
 ## Available tools
 
+Adding this integration exposes a single tool to your agent:
+
 | Tool | Parameter | Description |
 | :--- | :--- | :--- |
-| `load_web_page` | `url` (`string`) | Fetches a public HTTP or HTTPS URL and returns the extracted plain text from the page. |
+| `load_web_page`{ style="white-space: nowrap" } | `url` (`string`) | Fetches a public HTTP or HTTPS URL and returns the extracted plain text from the page. |
 
 ## Configuration
 
@@ -196,7 +197,7 @@ Request limits and timeout options depend on the runtime:
 
     | Option | Type | Default | Description |
     | :--- | :--- | :--- | :--- |
-    | `timeoutMs` | `number` | `30000` | Request timeout in milliseconds. Defaults to 30 seconds. |
+    | `timeoutMs`{ style="white-space: nowrap" } | `number` | `30000` | Request timeout in milliseconds. Defaults to 30 seconds. |
 
     The pre-configured `LOAD_WEB_PAGE` tool uses the default 30-second timeout.
     To set a different timeout for an agent, wrap `loadWebPage` in a custom
@@ -219,39 +220,60 @@ normalizes output before returning it to the agent.
 - **Public HTTP and HTTPS URLs only**: Accepts `http` and `https` URLs that
   resolve to globally routable public IP addresses. The tool rejects non-HTTP
   schemes such as `file://`, loopback and private networks, cloud metadata
-  endpoints such as `169.254.169.254`, and internal hostnames such as
-  `localhost` before connecting. ADK Python also blocks `*.local`, `*.internal`,
-  and `*.metadata.goog` hostnames.
+  endpoints such as 169.254.169.254, and internal hostnames such as `localhost`
+  before connecting.
 - **Text extraction**: Strips HTML markup and removes lines with three words or
   fewer to filter out navigation links, short headings, and boilerplate labels.
-  In ADK Python v2.15.0 and later, the word counter counts characters
-  individually in unspaced scripts such as Chinese, Japanese, and Thai so it
-  preserves pages in those languages.
 - **Uniform failure response**: Returns `"Failed to fetch url: <url>"` instead
   of raising an exception for blocked targets, unsupported schemes, non-200 HTTP
-  statuses, timeouts, oversized responses, or network errors. Missing
-  `beautifulsoup4` or `lxml` dependencies in Python still raise `ImportError`.
+  statuses, timeouts, oversized responses, or network errors.
 
 ## Limitations
+
+The Load Web Page tool has these general constraints across runtimes:
 
 - **Static HTML only**: Fetches the raw HTTP response without executing
   JavaScript, so client-side rendered pages may return incomplete or empty text.
 - **No redirects or authentication**: Does not follow HTTP `3xx` redirects, such
   as `http://` to `https://` redirects or shortened URLs, and does not send
   custom headers or cookies. Any non-200 response returns the failure string.
-- **TypeScript runtime considerations**: Runs only in Node.js, not in browser
-  builds. Global `fetch` performs its own DNS lookup at connect time, leaving a
-  residual DNS-rebinding window, and does not enforce a response body byte cap.
-- **Python proxy considerations**: For direct connections, ADK Python pins the
-  connection to the vetted IP address. When you configure an outbound proxy,
-  such as through `HTTP_PROXY` or `HTTPS_PROXY`, the proxy resolves hostnames
-  remotely and connection IP pinning does not apply. Enforce egress rules in
-  your proxy policy for proxy-only hostnames.
+
+### Runtime-specific behavior and limitations
+
+Review these runtime-specific validation, extraction, and networking details:
+
+=== "Python"
+
+    - **Additional blocked hostnames**: Rejects `metadata`, `metadata.goog`,
+      `*.local`, `*.internal`, and `*.metadata.goog` hostnames before
+      connecting.
+    - **Unspaced scripts**: Counts characters individually in unspaced scripts
+      such as Chinese, Japanese, and Thai so text extraction preserves pages in
+      those languages.
+    - **Missing parser dependencies**: Raises `ImportError` if `beautifulsoup4`
+      or `lxml` is not installed.
+    - **Outbound proxy behavior**: Pins direct connections to the vetted IP
+      address. When you configure an outbound proxy, such as through
+      `HTTP_PROXY` or `HTTPS_PROXY`, the proxy resolves hostnames remotely and
+      connection IP pinning does not apply. Enforce egress rules in your proxy
+      policy for proxy-only hostnames.
+
+=== "TypeScript"
+
+    - **Node.js only**: Runs only in Node.js, not in browser builds.
+    - **DNS rebinding and response size**: Global `fetch` performs its own DNS
+      lookup at connect time, leaving a residual DNS-rebinding window, and does
+      not enforce a response body byte cap.
 
 ## Additional resources
 
 - [Google Search tool for ADK](/integrations/google-search/)
 - [Enterprise Web Search tool for ADK](/integrations/enterprise-web-search/)
-- [Configure ADK agents as MCP servers](/tools-custom/mcp-tools/agent-as-server/): Includes an example that exposes `load_web_page` through Model Context Protocol (MCP).
-- [Python API reference: `google.adk.tools.load_web_page`](/api-reference/python/google-adk.html#google-adk-tools-load-web-page-module)
-- [TypeScript API reference: `LOAD_WEB_PAGE`](/api-reference/typescript/variables/LOAD_WEB_PAGE.html)
+- [Configure ADK agents as MCP servers][mcp-server]: Includes an example that
+  exposes `load_web_page` through Model Context Protocol (MCP).
+- [Python API reference: `google.adk.tools.load_web_page`][python-api]
+- [TypeScript API reference: `LOAD_WEB_PAGE`][typescript-api]
+
+[mcp-server]: /tools-custom/mcp-tools/agent-as-server/
+[python-api]: /api-reference/python/google-adk.html#google-adk-tools-load-web-page-module
+[typescript-api]: /api-reference/typescript/variables/LOAD_WEB_PAGE.html
