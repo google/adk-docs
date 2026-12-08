@@ -117,7 +117,7 @@ unchanged and continue to work in ADK TypeScript 2.0.
 
 **Migration action:** No immediate action is required. To stop the warning and
 gain more control over routing, express the same sequence, fan-out, or loop as
-a [graph workflow](/graphs/).
+a [graph workflow](/graphs/#typescript).
 
 If you encounter additional ADK TypeScript 1.x to ADK 2.0 incompatibilities,
 report them through the
