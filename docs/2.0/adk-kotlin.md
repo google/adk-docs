@@ -111,7 +111,8 @@ AdkServerConfig.inMemory(App(appName = "support_bot", rootAgent = agent))
 
 ### Session state: `State.getREMOVED()` removed
 
-`State.getREMOVED()`, deprecated since ADK Kotlin 1.6.0, is removed.
+The `State.getREMOVED()` method is now removed, after being deprecated
+since ADK Kotlin 1.6.0.
 
 **Migration action:** In Java, read the `State.REMOVED` field instead of
 calling `State.getREMOVED()`.
