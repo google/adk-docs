@@ -74,11 +74,17 @@ non-null `appLoader` as its first constructor parameter, and
 
 ```kotlin
 // Before (ADK Kotlin 1.x)
-val config = AdkServerConfig(agentLoader = SingleAgentLoader(agent))
+val config = AdkServerConfig(
+  agentLoader = SingleAgentLoader(agent),
+  sessionService = sessionService,
+  artifactService = artifactService,
+)
 
 // After (ADK Kotlin 2.0)
 val config = AdkServerConfig(
-  appLoader = InMemoryAppLoader(App(appName = "my_app", rootAgent = agent)),
+  appLoader = InMemoryAppLoader(App(appName = agent.name, rootAgent = agent)),
+  sessionService = sessionService,
+  artifactService = artifactService,
 )
 ```
 
