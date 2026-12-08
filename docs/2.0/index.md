@@ -23,19 +23,6 @@ and Go, and includes the following key features:
 Check out the linked topics above for more information, and try out the new way
 to build agents with ADK 2.0!
 
-!!! tip "ADK Python v2.0.0 GA release"
-
-    ADK Python 2.0 is released for general availability as of May 19, 2026.
-
-!!! tip "ADK Go v2.0.0 GA release"
-
-    ADK Go 2.0 is released for general availability as of June 30, 2026.
-
-!!! tip "ADK TypeScript v2.0.0 GA release"
-
-    ADK TypeScript 2.0 is released for general availability as of
-    August 21, 2026.
-
 ## Language guides
 
 ADK 2.0 introduces breaking changes for projects upgrading from ADK 1.x. Each
