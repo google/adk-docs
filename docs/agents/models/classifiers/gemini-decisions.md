@@ -13,8 +13,8 @@ model to produce text for these checks, you can use a dedicated decision model.
 In ADK Python, the Gemini Decisions API classifier lets your agents evaluate one
 or more typed questions about an input in a single request and return calibrated
 probabilities without generating output tokens. Because it implements the
-`BaseClassifier` interface, you can call it directly, use it in a workflow
-routing node (`ClassifierNode`), or run it inside a tool callback and swap
+`BaseClassifier` interface, you can call it directly, use it with
+`ClassifierNode` in a workflow, or run it inside a tool callback and swap
 classifiers without changing the surrounding code.
 
 !!! example "Experimental:"
@@ -118,8 +118,8 @@ Follow these guidelines when authoring questions:
     `GeminiDecisionsClassifier` requires `instructions` on every question and
     raises a `ValueError` if any question omits them.
 *   **Describe each criterion concisely:** For `Choice`, map each label to a
-    short description of when it applies (or `None` if the label is
-    self-explanatory). For `Binary`, use the optional `criteria` field to define
+    short description of when it applies, or `None` if the label is
+    self-explanatory. For `Binary`, use the optional `criteria` field to define
     what counts as true. For `Score`, pass an ordered list of descriptions, one
     per level starting at `0`.
 *   **Pass structured data when helpful:** Both `input` and question
@@ -128,10 +128,10 @@ Follow these guidelines when authoring questions:
 
 ### Handle refusals and errors
 
-When input safety filters block a request—either through an HTTP 400 response
-with a block error code (such as `safety`, `prohibited_content`, or `jailbreak`)
-or through a `prompt_feedback` block reason—the classifier returns a
-`RefusalAnswer` for every question instead of raising an exception.
+When input safety filters block a request through an HTTP 400 block error code,
+such as `safety`, `prohibited_content`, or `jailbreak`, or through a
+`prompt_feedback` block reason, the classifier returns a `RefusalAnswer` for
+every question instead of raising an exception.
 
 Check for `RefusalAnswer` before reading type-specific fields so your agent can
 fail closed or route the request to a fallback path:
@@ -160,17 +160,17 @@ fail closed or route the request to a fallback path:
 For invalid inputs, API failures, or mismatched responses, `classify()` raises
 an exception rather than returning an untrusted answer:
 
-*   **Invalid input or configuration (`ValueError`):** Raised before sending a
-    request if no API key is configured, `questions` is empty, a question omits
-    `instructions`, or a multimodal input includes an unsupported part or a
-    media part without a MIME type.
-*   **API errors (`RuntimeError`):** Raised when the Decisions API returns an
-    HTTP error other than a blocked-input code. The error message includes the
-    HTTP status code and the start of the response body, which indicates when a
-    request exceeds an API limit.
-*   **Response mismatches (`ValueError`):** Raised if the API omits an answer,
-    returns the wrong answer type, returns an unknown label, or returns
-    out-of-range scores or probabilities.
+*   **Invalid input or configuration:** The classifier raises `ValueError`
+    before sending a request if no API key is configured, `questions` is empty,
+    a question omits `instructions`, or a multimodal input includes an
+    unsupported part or a media part without a MIME type.
+*   **API errors:** The classifier raises `RuntimeError` when the Decisions API
+    returns an HTTP error other than a blocked-input code. The error message
+    includes the HTTP status code and the start of the response body, which
+    indicates when a request exceeds an API limit.
+*   **Response mismatches:** The classifier raises `ValueError` if the API
+    omits an answer, returns the wrong answer type, returns an unknown label,
+    or returns out-of-range scores or probabilities.
 
 ### Place classifiers in workflows or callbacks
 
@@ -183,8 +183,8 @@ standalone decision, or pass it to ADK Python components that accept
 *   **Tool safety gates:** Call the classifier from a `before_tool_callback` to
     block or request user confirmation before risky tool calls execute.
 
-Because both patterns depend on `BaseClassifier`, you can prototype or fall
-back to another classifier (such as `LlmClassifier`) without rewriting your
+Because both patterns depend on `BaseClassifier`, you can prototype with or fall
+back to another classifier such as `LlmClassifier` without rewriting your
 routing or callback code.
 
 ## Advanced applications
@@ -239,9 +239,10 @@ question:
 
 Pass a `types.Content` object as `input` to classify multimodal content
 alongside text. The classifier converts text parts to text blocks and converts
-inline data (`types.Part.from_bytes`) or file URIs (`types.Part.from_uri`) into
-`image`, `audio`, `video`, or `document` blocks based on the MIME type prefix.
-Thought parts (`thought=True`) are skipped automatically.
+inline data parts created with `types.Part.from_bytes` or file URI parts
+created with `types.Part.from_uri` into `image`, `audio`, `video`, or
+`document` blocks based on the MIME type prefix. The classifier skips thought
+parts automatically.
 
 === "Python"
 
@@ -281,8 +282,9 @@ Thought parts (`thought=True`) are skipped automatically.
       )
     ```
 
-Always set `mime_type` to the actual media format. Inline bytes are encoded as
-base64; file URIs can be Gemini Files API URIs or public or signed HTTPS URLs.
+Always set `mime_type` to the actual media format. The classifier encodes inline
+bytes as base64, and accepts Gemini Files API URIs or public or signed HTTPS
+URLs for file URIs.
 
 ### Route a graph workflow with `ClassifierNode`
 
@@ -409,8 +411,8 @@ see the
 
 Classifiers are stateless and see only the `input` passed to each `classify()`
 call. To classify a user message in the context of an ongoing conversation,
-include the relevant earlier turns inside `input` as structured JSON (for
-example, a list of `{"role": ..., "text": ...}` objects). Do not pass a list of
+include the relevant earlier turns inside `input` as structured JSON, such as a
+list of `{"role": ..., "text": ...}` objects. Do not pass a list of
 `types.Content` objects or parts containing tool calls, which the Decisions API
 does not accept.
 
@@ -431,16 +433,16 @@ Keep the following configuration behaviors in mind:
 *   **Deferred API key lookup and redaction:** When you leave `api_key` unset,
     the classifier checks `GOOGLE_API_KEY` and then `GEMINI_API_KEY` on every
     `classify()` call rather than at construction time, so you can instantiate
-    agents before secrets are loaded. The `api_key` field is excluded from
+    agents before loading secrets. The classifier excludes `api_key` from
     `model_dump()` and `repr()` output.
 *   **Connection reuse and custom `http_client`:** By default, the classifier
     reuses one `httpx.AsyncClient` per event loop with a 30-second timeout, and
-    presents client certificates automatically when
-    `GOOGLE_API_USE_CLIENT_CERTIFICATE` is configured. Pass your own
-    `httpx.AsyncClient` to configure proxies, custom transports, or TLS
-    settings. The classifier does not close a client you pass in, so close it
-    when your application shuts down. The `http_client` field is excluded from
-    `model_dump()` and `repr()` output.
+    presents client certificates automatically when you set
+    `GOOGLE_API_USE_CLIENT_CERTIFICATE`. Pass your own `httpx.AsyncClient` to
+    configure proxies, custom transports, or TLS settings. The classifier does
+    not close a client you pass in, so close it when your application shuts
+    down. The classifier excludes `http_client` from `model_dump()` and
+    `repr()` output.
 
 === "Python"
 
@@ -456,20 +458,20 @@ Keep the following configuration behaviors in mind:
 
 The following limitations apply to `GeminiDecisionsClassifier`:
 
-*   **Gemini Developer API only:** The Decisions API is served only by the
-    Gemini Developer API, not by Google Cloud Agent Platform. You must supply a
-    Gemini API key.
+*   **Gemini Developer API only:** Only the Gemini Developer API serves the
+    Decisions API, not Google Cloud Agent Platform. You must supply a Gemini
+    API key.
 *   **Instructions are required:** Every question must specify `instructions`.
     Other classifiers in `google.adk.labs.classifiers` treat instructions as
     optional.
-*   **Text-only instructions and criteria:** Multimodal content is supported
-    only in `input`, not in question `instructions` or `criteria`.
+*   **Text-only instructions and criteria:** The classifier accepts multimodal
+    content only in `input`, not in question `instructions` or `criteria`.
 *   **Supported media URIs only:** Pass media as inline data, a Gemini Files
-    API URI, or a public or signed HTTPS URL. Cloud Storage (`gs://`) and
-    YouTube URIs are not supported.
-*   **API request limits:** The Decisions API enforces request limits (such as
+    API URI, or a public or signed HTTPS URL. The Decisions API does not
+    support Cloud Storage `gs://` or YouTube URIs.
+*   **API request limits:** The Decisions API enforces request limits, such as
     1 to 1,000 questions per request, 2 to 255 options per `Choice` or levels
-    per `Score`, and question names of 1 to 64 letters, digits, `_`, or `-`).
+    per `Score`, and question names of 1 to 64 letters, digits, `_`, or `-`.
     Because the API enforces and can update these limits, the classifier
     validates only that at least one question is present and surfaces API limit
     errors as `RuntimeError`.
