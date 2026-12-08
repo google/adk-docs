@@ -11,13 +11,14 @@ catalog_tags: ["google", "connectors", "data"]
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v1.5.0</span>
 </div>
 
-Load Web Page is a built-in Agent Development Kit (ADK) tool that fetches a single public HTTP or HTTPS web page and
-returns its readable plain text. It strips HTML markup and short noise lines,
-letting your agent read articles, documentation pages, or reference URLs
-provided by a user or discovered during a workflow. Since the tool runs as a
-standard function tool in your application, it works with any model supported by
-ADK that supports tool calling and applies built-in URL
-validation checks to help mitigate server-side request forgery (SSRF).
+Load Web Page is a built-in Agent Development Kit (ADK) tool that fetches a
+single public HTTP or HTTPS web page and returns its readable plain text. It
+strips HTML markup and short noise lines, letting your agent read articles,
+documentation pages, or reference URLs provided by a user or discovered during a
+workflow. Since the tool runs as a standard function tool in your application,
+it works with any model supported by ADK that supports tool calling and applies
+built-in URL validation checks to help mitigate server-side request forgery
+(SSRF).
 
 ## Use cases
 
