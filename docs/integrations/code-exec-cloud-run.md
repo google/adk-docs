@@ -88,7 +88,7 @@ root_agent = Agent(
 )
 ```
 
-### Deploy to Cloud Run with sandboxes enabled
+### Deploy to Cloud Run
 
 Deploy your agent using the ADK CLI with `--with_cloud_run_sandbox`. When you
 set this flag, ADK Python runs `gcloud beta run deploy` with
