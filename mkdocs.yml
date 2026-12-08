@@ -488,6 +488,6 @@ nav:
 
   - ADK 2.0:
     - 2.0/index.md
-    - ADK Python 2.0: 2.0/adk-python.md
-    - ADK TypeScript 2.0: 2.0/adk-typescript.md
-    - ADK Go 2.0: 2.0/adk-go.md
+    - Python: 2.0/adk-python.md
+    - TypeScript: 2.0/adk-typescript.md
+    - Go: 2.0/adk-go.md
