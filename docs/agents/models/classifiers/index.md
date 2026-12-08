@@ -64,7 +64,7 @@ Before you run these examples, configure your Gemini credentials as described in
 
     answer = response.answers["team"]
     print(answer.choice)         # "billing"
-    print(answer.probabilities)  # e.g. {"billing": 0.97, "technical": 0.03}
+    print(answer.probabilities)  # for example, {"billing": 0.97, "technical": 0.03}
     ```
 
 === "Go"
@@ -117,7 +117,7 @@ Before you run these examples, configure your Gemini credentials as described in
 
     	answer := resp.Answers["team"].(classifier.ChoiceAnswer)
     	fmt.Println(answer.Choice)        // billing
-    	fmt.Println(answer.Probabilities) // e.g. map[billing:0.97 technical:0.03]
+    	fmt.Println(answer.Probabilities) // for example, map[billing:0.97 technical:0.03]
     }
     ```
 
@@ -153,7 +153,7 @@ Before you run these examples, configure your Gemini credentials as described in
     ClassifierResponse response = classifier.classify(request).blockingGet();
     Answer.ChoiceAnswer answer = (Answer.ChoiceAnswer) response.answers().get("team");
     System.out.println(answer.choice());        // billing
-    System.out.println(answer.probabilities()); // e.g. {billing=0.97, technical=0.03}
+    System.out.println(answer.probabilities()); // for example, {billing=0.97, technical=0.03}
     ```
 
 === "Kotlin"
@@ -196,7 +196,7 @@ Before you run these examples, configure your Gemini credentials as described in
 
       val answer = response.answers["team"] as ChoiceAnswer
       println(answer.choice)        // billing
-      println(answer.probabilities) // e.g. {billing=0.97, technical=0.03}
+      println(answer.probabilities) // for example, {billing=0.97, technical=0.03}
     }
     ```
 
@@ -205,15 +205,15 @@ Before you run these examples, configure your Gemini credentials as described in
 Each call to `classify` sends your input and all questions in a single
 non-streaming request, using a generated JSON response schema to constrain the
 model to the labels or levels you define. You can pass plain text, JSON objects
-or arrays, or model content objects (including images when the underlying model
-supports them).
+or arrays, or model content objects, including images when the underlying model
+supports them.
 
 The following table summarizes the three question types and how `LlmClassifier`
 computes each answer:
 
 | Question type | Answer type | How `LlmClassifier` computes the answer |
 | :--- | :--- | :--- |
-| `Choice` | `ChoiceAnswer` | Clamps negative values to `0`, normalizes probabilities to sum to `1`, and sets the chosen label to the highest probability. Requires at least two labels. |
+| `Choice` | `ChoiceAnswer` | Clamps negative values to `0`, normalizes probabilities to sum to `1`, and sets the chosen label to the one with the largest probability. Requires at least two labels. |
 | `Binary` | `BinaryAnswer` | Returns the model's probability of `true` directly and validates that it lies in `[0, 1]`. |
 | `Score` | `ScoreAnswer` | Clamps negative values to `0`, normalizes level probabilities to sum to `1`, and computes the expected score as the probability-weighted sum of levels starting at `0`. Requires at least two levels. |
 
@@ -270,8 +270,8 @@ call:
     )
 
     team = response.answers["team"].choice           # "technical"
-    urgency = response.answers["urgency"].score      # e.g. 1.9
-    angry = response.answers["angry"].probability    # e.g. 0.85
+    urgency = response.answers["urgency"].score      # for example, 1.9
+    angry = response.answers["angry"].probability    # for example, 0.85
     ```
 
 === "Go"
@@ -390,8 +390,8 @@ call:
 
 ## Route workflows with classifier nodes
 
-A classifier node (`ClassifierNode` in Python, Java, and Kotlin;
-`classifier.Node` in Go) lets you branch a [graph workflow](/graphs/routes/)
+A classifier node, named `ClassifierNode` in Python, Java, and Kotlin and
+`classifier.Node` in Go, lets you branch a [graph workflow](/graphs/routes/)
 directly on a classifier's answer. Instead of building an LLM agent that emits a
 label and a second function node that converts the label into a route, you place
 one classifier node in your graph.
@@ -403,15 +403,15 @@ Key behaviors to plan around when adding classifier nodes to a workflow:
     receive the original input data rather than the classification label.
 -   **Build-time graph validation:** When you build a workflow that includes
     routed edges from a classifier node, ADK checks that every outgoing route
-    matches a label in the `Choice` question or a boolean (`true`/`false`) for a
-    `Binary` question. ADK also rejects workflows where a possible answer has no
-    matching edge unless you provide a default fallback route or an
-    unconditional edge.
+    matches a label in the `Choice` question or a boolean `true` or `false`
+    route for a `Binary` question. ADK also rejects workflows where a possible
+    answer has no matching edge unless you provide a default fallback route or
+    an unconditional edge.
 -   **Binary thresholds and saved answers:** For a `Binary` question, the node
     routes to `true` when the probability is at or above the configured
-    threshold (default `0.5`). Raise the threshold when false positives are
-    costly (such as paging an on-call engineer), and lower it when missing a
-    positive case is costly (such as flagging content for review). Set an answer
+    threshold, which defaults to `0.5`. Raise the threshold when false positives
+    are costly, such as paging an on-call engineer, and lower it when missing a
+    positive case is costly, such as flagging content for review. Set an answer
     key to store the full answer map in session state so downstream nodes can
     read the exact probabilities.
 
@@ -700,8 +700,8 @@ saves its answer in session state:
 === "Kotlin"
 
     In ADK Kotlin, connect classifier nodes inside the `workflow` DSL. Use
-    string keys for `Choice` labels, boolean keys (`on(true)` and `on(false)`)
-    for `Binary` answers, and `otherwise(...)` for a fallback branch:
+    string keys for `Choice` labels, boolean keys `on(true)` and `on(false)` for
+    `Binary` answers, and `otherwise(...)` for a fallback branch:
 
     ```kotlin
     @file:OptIn(ExperimentalClassifierApi::class)
@@ -790,8 +790,8 @@ saves its answer in session state:
 
 ### Swap classifier implementations
 
-Because `LlmClassifier` implements the shared classifier interface
-(`BaseClassifier` in Python; `Classifier` in Go, Java, and Kotlin), you can
+Because `LlmClassifier` implements the shared classifier interface, named
+`BaseClassifier` in Python and `Classifier` in Go, Java, and Kotlin, you can
 start with any LLM you already have configured and later swap to a dedicated
 decision model or your own custom classifier implementation without changing
 downstream code or workflow nodes. Dedicated decision models return
@@ -801,7 +801,7 @@ classification answers without generating free-form text.
 
 Use structured JSON inputs to classify tool calls, records, or multi-turn
 histories. Because classifiers are stateless, include earlier conversation turns
-in the input (for example, as a list of `{"role": ..., "text": ...}` objects)
+in the input, for example as a list of `{"role": ..., "text": ...}` objects,
 when a judgment depends on prior messages.
 
 When classifying many questions at once, pass a generation configuration to
@@ -943,14 +943,14 @@ them.
 Option names follow each language's naming convention: `snake_case` in Python,
 `PascalCase` in Go, and `camelCase` in Java and Kotlin.
 
-### `LlmClassifier` options
+### LLM classifier options
 
 Configure `LlmClassifier` with the following options:
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `model` | Model name or model instance | Required | Model that answers classification questions. Must support JSON structured output schemas. Go and Kotlin require a constructed model instance; Python and Java also accept a registered model name. |
-| `generate_content_config` | `GenerateContentConfig` or null | `None` / `null` | Additional generation parameters such as temperature, output token limits, or thinking settings. Must not set system instructions or response schemas (in Go, also must not set tools, tool config, or a non-JSON response MIME type). |
+| `generate_content_config` | `GenerateContentConfig` or null | `None` / `null` | Additional generation parameters such as temperature, output token limits, or thinking settings. Must not set system instructions or response schemas. In Go, also do not set tools, tool config, or a non-JSON response MIME type. |
 
 ### Classifier node options
 
@@ -962,16 +962,16 @@ schemas:
 | :--- | :--- | :--- | :--- |
 | `name` | String | Required | Unique identifier for the node within the workflow graph. |
 | `classifier` | Classifier instance | Required | Any classifier implementation that answers the node's question. |
-| `question` | `Choice` or `Binary` | Required | Single question whose answer selects the outgoing route. `Score` questions are rejected at construction time. |
+| `question` | `Choice` or `Binary` | Required | Single question whose answer selects the outgoing route. The classifier node rejects `Score` questions at construction time. |
 | `threshold` | Number in `[0, 1]` | `0.5` | Probability cutoff at or above which a `Binary` question routes to `true`. Setting this option on a `Choice` question fails validation. |
 | `answer_key` | String or null | `None` / `null` | Session state key under which the node stores the full serialized answer map. When omitted, the node does not modify session state. |
 
 ## Limitations
 
--   **Stated probabilities:** Probabilities returned by `LlmClassifier` are
-    values generated by the language model rather than calibrated frequencies or
-    token log-probabilities, and they can be overconfident. Validate your
-    thresholds against an evaluation dataset before relying on them.
+-   **Stated probabilities:** The `LlmClassifier` class reports probabilities
+    generated by the language model rather than calibrated frequencies or token
+    log-probabilities, which can be overconfident. Validate your thresholds
+    against an evaluation dataset before relying on them.
 -   **Full model turn per call:** Each `LlmClassifier` call makes a full model
     request, so its latency and token usage match other non-streaming calls to
     the same model. Dedicated decision models can answer classification
