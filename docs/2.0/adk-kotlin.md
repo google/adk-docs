@@ -110,9 +110,9 @@ preserve the app's URLs and saved sessions, unless it is not a valid app name
 
 ### App name validation in `AdkServerConfig.inMemory(agent)`
 
-The `AdkServerConfig.inMemory(agent)` method now throws `IllegalArgumentException` if the
-agent's name is not a valid app name, such as a name that contains a dot or a
-space, or starts with an underscore or a digit.
+The `AdkServerConfig.inMemory(agent)` method now throws `IllegalArgumentException` if
+the agent's name is not a valid format. App names must start with a letter and can contain
+only letters, digits, underscores, or hyphens.
 
 **Migration action:** Pass an `App` with a valid name instead:
 
