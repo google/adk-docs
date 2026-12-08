@@ -8,7 +8,7 @@ catalog_tags: ["google"]
 # Load Web Page tool for ADK
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.15.0</span><span class="lst-typescript">TypeScript v1.5.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v1.5.0</span>
 </div>
 
 The Load Web Page tool fetches a single public HTTP or HTTPS web page and
