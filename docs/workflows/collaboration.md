@@ -1,7 +1,7 @@
 # Build collaborative agent teams
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-go">Go v2.0.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 Some complex tasks may require multiple agents with specific responsibilities
@@ -74,6 +74,19 @@ a small team of subagents and assign them to a coordinator agent:
 
     ```go
     --8<-- "examples/go/snippets/workflows/collaboration/main.go:get-started"
+    ```
+
+=== "Kotlin"
+
+    In ADK Kotlin v2.0.0, the `mode` parameter on `LlmAgent` accepts an
+    `AgentMode` enum value: `AgentMode.CHAT`, `AgentMode.TASK`, or
+    `AgentMode.SINGLE_TURN`. Listing `TASK` or `SINGLE_TURN` subagents in
+    `subAgents` causes ADK to automatically generate a delegation tool for each
+    subagent, named after the subagent itself. Pass the coordinator to
+    `App(appName = ..., rootNode = ...)` when running it with a runner.
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/workflows/collaboration/CollaborationExample.kt:get-started"
     ```
 
 When you run this workflow, the `travel_planner` coordinator agent automatically
