@@ -177,7 +177,7 @@ Before you run these examples, configure your Gemini credentials as described in
       val response =
         classifier.classify(
           ClassifierRequest(
-            input = "I was charged twice for my subscription this month.",
+            text = "I was charged twice for my subscription this month.",
             questions =
               mapOf(
                 "team" to
@@ -360,11 +360,12 @@ call:
     val response =
       classifier.classify(
         ClassifierRequest(
-          input = "Production checkout has been returning 500 errors for 20 minutes!",
+          text = "Production checkout has been returning 500 errors for 20 minutes!",
           questions =
             mapOf(
               "team" to
                 Choice(
+                  instructions = null,
                   criteria =
                     mapOf(
                       "billing" to "Charges and refunds",
@@ -566,7 +567,10 @@ saves its answer in session state:
 
     pageOncall := workflow.NewFunctionNode("page_oncall",
     	func(ctx agent.Context, ticket string) (string, error) {
-    		val, _ := ctx.Session().State().Get("urgency_answer")
+    		val, err := ctx.State().Get("urgency_answer")
+    		if err != nil {
+    			return "", err
+    		}
     		prob := val.(map[string]any)["probability"].(float64)
     		return fmt.Sprintf("Paged on-call (urgency %.0f%%): %s", prob*100, ticket), nil
     	},
