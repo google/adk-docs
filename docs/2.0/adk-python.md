@@ -18,7 +18,7 @@ features:
 
 !!! tip "ADK Python v2.0.0 GA release"
 
-    ADK Python 2.0 is released for general availability as of May 19, 2026.
+    ADK Python 2.0 was released for general availability as of May 19, 2026.
 
 For an overview of ADK 2.0 across all supported languages, see the
 [ADK 2.0 release page](/2.0/).

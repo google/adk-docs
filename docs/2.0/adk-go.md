@@ -18,7 +18,7 @@ features:
 
 !!! tip "ADK Go v2.0.0 GA release"
 
-    ADK Go 2.0 is released for general availability as of June 30, 2026.
+    ADK Go 2.0 was released for general availability as of June 30, 2026.
 
 For an overview of ADK 2.0 across all supported languages, see the
 [ADK 2.0 release page](/2.0/).

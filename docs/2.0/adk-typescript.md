@@ -18,7 +18,7 @@ features:
 
 !!! tip "ADK TypeScript v2.0.0 GA release"
 
-    ADK TypeScript 2.0 is released for general availability as of
+    ADK TypeScript 2.0 was released for general availability as of
     August 21, 2026.
 
 For an overview of ADK 2.0 across all supported languages, see the
