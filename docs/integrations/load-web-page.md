@@ -2,7 +2,7 @@
 catalog_title: Load Web Page
 catalog_description: Fetch a public URL and extract its readable text content
 catalog_icon: /integrations/assets/adk.png
-catalog_tags: ["google"]
+catalog_tags: ["google","connectors","data"]
 ---
 
 # Load Web Page tool for ADK
