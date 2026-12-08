@@ -154,7 +154,8 @@ dependencies {
 }
 ```
 
-We expect 1.x users to upgrade to 2.x. Bug fixes are merged into the 1.x branch
+We expect 1.x users to upgrade to 2.x. Bug fixes are considered for backporting
+to the 1.x branch
 only on request. To request a fix,
 [open an issue](https://github.com/google/adk-kotlin/issues) describing the bug
 and explicitly ask for it to be ported to 1.x.
