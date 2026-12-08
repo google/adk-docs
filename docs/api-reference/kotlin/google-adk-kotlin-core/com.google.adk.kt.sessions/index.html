@@ -47,7 +47,7 @@
             </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
         </button>
         <div class="navigation-controls--break ui-kit_mobile-only"></div>
-        <div class="library-version" id="library-version">1.7.0
+        <div class="library-version" id="library-version">2.0.0
         </div>
         <div class="navigation-controls">
         <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
@@ -294,6 +294,23 @@
               </div>
             </div>
           </div>
+<a data-name="1321766926%2FClasslikes%2F-1855338903" anchor-label="SessionJson" id="1321766926%2FClasslikes%2F-1855338903" data-filterable-set=":google-adk-kotlin-core/commonMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":google-adk-kotlin-core/commonMain" data-filterable-set=":google-adk-kotlin-core/commonMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-session-json/index.html"><span>Session</span><wbr><span><span>Json</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1321766926%2FClasslikes%2F-1855338903"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted  with-platform-tabs" data-platform-hinted="data-platform-hinted">
+                    <div class="platform-bookmarks-row" data-toggle-list="data-toggle-list"><button class="platform-bookmark" data-filterable-current=":google-adk-kotlin-core/commonMain" data-filterable-set=":google-adk-kotlin-core/commonMain" data-active="" data-toggle=":google-adk-kotlin-core/commonMain">common</button></div>
+<div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-core/commonMain"><div class="symbol monospace"><span class="token keyword">object </span><a href="-session-json/index.html">SessionJson</a></div><div class="brief "><p class="paragraph">Converts events and session state to and from JSON with the credential secrets ADK reads back, for a custom <a href="-session-service/index.html">SessionService</a> that stores JSON text. ADK's built-in session services keep the same secrets, while a store that writes ADK's other JSON loses them and can't finish a pending sign-in after a reload. Use it only for storage, and never send its output to a client, log or trace.</p></div></div>                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
 <a data-name="1606234701%2FClasslikes%2F-1855338903" anchor-label="SessionKey" id="1606234701%2FClasslikes%2F-1855338903" data-filterable-set=":google-adk-kotlin-core/commonMain"></a>
           <div class="table-row table-row_content" data-filterable-current=":google-adk-kotlin-core/commonMain" data-filterable-set=":google-adk-kotlin-core/commonMain">
             <div class="main-subrow keyValue ">
@@ -340,7 +357,7 @@
                 <div class="title">
                   <div class="platform-hinted  with-platform-tabs" data-platform-hinted="data-platform-hinted">
                     <div class="platform-bookmarks-row" data-toggle-list="data-toggle-list"><button class="platform-bookmark" data-filterable-current=":google-adk-kotlin-core/commonMain" data-filterable-set=":google-adk-kotlin-core/commonMain" data-active="" data-toggle=":google-adk-kotlin-core/commonMain">common</button></div>
-<div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-core/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-session-service/index.html">SessionService</a></div><div class="brief "><p class="paragraph">Defines the contract for managing <a href="-session/index.html">Session</a>s and their associated <a href="../com.google.adk.kt.events/-event/index.html">Event</a>s. Provides methods for creating, retrieving, listing, and deleting sessions, as well as listing and appending events to a session. Implementations of this interface handle the underlying storage and retrieval logic.</p></div></div>                  </div>
+<div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-core/commonMain"><div class="symbol monospace"><span class="token keyword">interface </span><a href="-session-service/index.html">SessionService</a></div><div class="brief "><p class="paragraph">Defines the contract for managing <a href="-session/index.html">Session</a>s and their associated <a href="../com.google.adk.kt.events/-event/index.html">Event</a>s: creating, retrieving, listing, and deleting sessions, as well as listing and appending events to a session. Implementations handle the underlying storage, and one that stores events or state as JSON writes it with <a href="-session-json/index.html">SessionJson</a>, which keeps the credential secrets ADK's other JSON leaves out.</p></div></div>                  </div>
                 </div>
               </div>
             </div>
