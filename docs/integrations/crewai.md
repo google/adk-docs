@@ -45,7 +45,6 @@ Install this integration using the ADK packages and supporting libraries, as sho
 
 === "TypeScript"
 
-
     ```bash
     npm install @google/adk @google/adk-integrations zod
     ```
