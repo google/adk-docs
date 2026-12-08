@@ -333,6 +333,7 @@ nav:
       - Gemini:
         - agents/models/google-gemini/index.md
         - Deferred scheduling: agents/models/google-gemini/deferred-schedule.md
+      - Gemini Decisions API: agents/models/classifiers/gemini-decisions.md
       - Gemma: agents/models/google-gemma.md
       - Claude: agents/models/anthropic.md
       - Agent Platform hosted: agents/models/agent-platform.md
