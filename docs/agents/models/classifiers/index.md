@@ -201,21 +201,11 @@ Before you run these examples, configure your Gemini credentials as described in
 
 ## Ask typed questions
 
-When you call `classify`, `LlmClassifier` executes four steps in a single
-non-streaming model request:
-
-1.  **Builds the system instruction:** Describes every question, its
-    instructions, and its labels or levels, and instructs the model to treat the
-    input only as data rather than instructions to follow.
-2.  **Constrains the response schema:** Generates a JSON schema requiring a
-    number between `0` and `1` for every option in a `Choice` or `Score`
-    question and a single `probability` field for each `Binary` question.
-3.  **Sends one model request:** Passes your input as the user message. Plain
-    text goes as text, JSON objects and arrays serialize to JSON, and model
-    content objects keep their parts so multimodal models can classify images or
-    other supported media.
-4.  **Parses and normalizes answers:** Validates the JSON response and builds
-    one typed answer per question.
+Each call to `classify` sends your input and all questions in a single
+non-streaming request, using a generated JSON response schema to constrain the
+model to the labels or levels you define. You can pass plain text, JSON objects
+or arrays, or model content objects (including images when the underlying model
+supports them).
 
 The following table summarizes the three question types and how `LlmClassifier`
 computes each answer:
@@ -226,11 +216,10 @@ computes each answer:
 | `Binary` | `BinaryAnswer` | Returns the model's probability of `true` directly and validates that it lies in `[0, 1]`. |
 | `Score` | `ScoreAnswer` | Clamps negative values to `0`, normalizes level probabilities to sum to `1`, and computes the expected score as the probability-weighted sum of levels starting at `0`. Requires at least two levels. |
 
-When a model refuses to answer or returns malformed JSON, missing fields, or
-probabilities outside valid bounds, `LlmClassifier` raises or returns an error
-instead of guessing an answer. Some dedicated decision models can also return a
-refusal answer for an individual declined question while still answering the
-remaining questions in the same call.
+If the model returns malformed output, omits a question or option, or runs out
+of output tokens, `LlmClassifier` fails rather than guessing a label. Some
+dedicated decision models can return a refusal answer for an individual declined
+question while still answering the remaining questions in the same call.
 
 ### Choose question types and batch calls
 
@@ -946,29 +935,31 @@ them.
 
 ## Configuration options
 
+Option names follow each language's naming convention: `snake_case` in Python,
+`PascalCase` in Go, and `camelCase` in Java and Kotlin.
+
 ### `LlmClassifier` options
 
-Configure `LlmClassifier` (`classifier.LLMConfig` in Go) with the following
-options:
+Configure `LlmClassifier` with the following options:
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `model` (`Model` in Go) | Model name or model instance (model instance required in Go and Kotlin) | Required | The model that answers classification questions. Must support JSON structured output schemas. |
-| `generate_content_config` (`GenerateContentConfig` in Go; `generateContentConfig` in Java and Kotlin) | `GenerateContentConfig` or `None`/`null` | `None`/`null` | Additional generation parameters such as temperature, output token limits, or thinking settings. Must not set system instructions or response schemas (in Go, also must not set tools, tool config, or a non-JSON response MIME type). |
+| `model` | Model name or model instance | Required | Model that answers classification questions. Must support JSON structured output schemas. Go and Kotlin require a constructed model instance; Python and Java also accept a registered model name. |
+| `generate_content_config` | `GenerateContentConfig` or null | `None` / `null` | Additional generation parameters such as temperature, output token limits, or thinking settings. Must not set system instructions or response schemas (in Go, also must not set tools, tool config, or a non-JSON response MIME type). |
 
 ### Classifier node options
 
-Configure `ClassifierNode` (`classifier.NodeConfig` in Go) with the following
-options, in addition to standard base workflow node options such as description,
-retry policy, timeout, and schemas:
+Configure a classifier node with the following options, in addition to standard
+base workflow node options such as description, retry policy, timeout, and
+schemas:
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `name` (`Name` in Go) | `string` | Required | Unique identifier for the node within the workflow graph. |
-| `classifier` (`Classifier` in Go) | Classifier instance | Required | Any classifier implementation (`BaseClassifier` in Python; `Classifier` in Go, Java, and Kotlin) that answers the node's question. |
-| `question` (`Question` in Go) | `Choice` or `Binary` | Required | The single question whose answer selects the outgoing route. `Score` questions are rejected at construction time. |
-| `threshold` (`Threshold` in Go) | Number in `[0, 1]` | `0.5` | Probability cutoff at or above which a `Binary` question routes to `true`. Setting this option on a `Choice` question fails validation. |
-| `answer_key` (`AnswerKey` in Go; `answerKey` in Java and Kotlin) | `string` or `None`/`null` | `None`/`null` | Session state key under which the node stores the full serialized answer map. When omitted, the node does not modify session state. |
+| `name` | String | Required | Unique identifier for the node within the workflow graph. |
+| `classifier` | Classifier instance | Required | Any classifier implementation that answers the node's question. |
+| `question` | `Choice` or `Binary` | Required | Single question whose answer selects the outgoing route. `Score` questions are rejected at construction time. |
+| `threshold` | Number in `[0, 1]` | `0.5` | Probability cutoff at or above which a `Binary` question routes to `true`. Setting this option on a `Choice` question fails validation. |
+| `answer_key` | String or null | `None` / `null` | Session state key under which the node stores the full serialized answer map. When omitted, the node does not modify session state. |
 
 ## Limitations
 
@@ -991,10 +982,9 @@ retry policy, timeout, and schemas:
     a `Choice` question with labeled ranges, or call `classify` directly inside
     a custom function node.
 -   **Experimental API stability:** Classifier APIs are experimental and may
-    change between releases. In ADK Python, instantiating a classifier emits a
-    `UserWarning` unless suppressed; in ADK Kotlin, usage requires opting in to
-    `@ExperimentalClassifierApi`; in ADK Go, types live under `exp/classifier`;
-    and in ADK Java, public types carry `@Experimental`.
+    change between releases. Check the language tabs in
+    [Get started](#get-started) for experimental package paths or opt-in
+    annotations.
 
 ## Next steps
 
