@@ -9,17 +9,20 @@ features:
     agents, tools, and your own Kotlin functions, with routing, parallel
     branches, loops, retries, and human input.
 
--   **Dynamic workflows**: Use code-based logic for building more complex
+-   [**Dynamic workflows**](/graphs/dynamic/#kotlin): 
+    Use code-based logic for building more complex
     workflows including iterative loops and complex decision-based branching,
     by calling `Context.runNode` from a node. See the
     [dynamic workflow sample](https://github.com/google/adk-kotlin/blob/main/examples/src/main/kotlin/com/google/adk/kt/examples/workflow/DynamicNodesWorkflow.kt).
 
--   **Collaborative workflows**: Build complex agent architectures with
+-   [**Collaborative workflows**](/workflows/collaboration/#kotlin):
+    Build complex agent architectures with
     coordinator agents and multiple subagents working together, by setting a
     subagent's `mode` to `AgentMode.TASK` or `AgentMode.SINGLE_TURN`. See the
     [collaboration samples](https://github.com/google/adk-kotlin/tree/main/examples/src/main/kotlin/com/google/adk/kt/examples/collaboration).
 
--   **Live workflows**: Run an entire workflow within one real-time
+-   [**Live workflows**](/live/get-started/streaming-kotlin/): 
+    Run an entire workflow within one real-time
     conversation, stepping through agents and code nodes over a single
     connection and event stream.
 
