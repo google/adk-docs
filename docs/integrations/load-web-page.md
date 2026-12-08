@@ -14,7 +14,7 @@ catalog_tags: ["google"]
 The Load Web Page tool fetches a single public HTTP or HTTPS web page and
 returns its readable plain text. It strips HTML markup and short noise lines,
 letting your agent read articles, documentation pages, or reference URLs
-provided by a user or discovered during a workflow. Because the tool runs as a
+provided by a user or discovered during a workflow. Since the tool runs as a
 standard function tool in your application, it works with any model supported by
 Agent Development Kit (ADK) that supports tool calling and applies built-in URL
 validation checks to help mitigate server-side request forgery (SSRF).
@@ -206,7 +206,7 @@ Request limits and timeout options depend on the runtime:
 
 ## Request validation and extraction behavior
 
-Because a model can supply untrusted URLs, the Load Web Page tool applies URL
+Since a model can supply untrusted URLs, the Load Web Page tool applies URL
 validation checks to help mitigate server-side request forgery (SSRF) and
 normalizes output before returning it to the agent.
 
