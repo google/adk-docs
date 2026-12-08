@@ -1,6 +1,6 @@
 ---
 catalog_title: CrewAI
-catalog_description: Wrap and reuse framework tools inside ADK agents
+catalog_description: Wrap and reuse CrewAI framework tools inside ADK agents
 catalog_icon: /integrations/assets/toolbox.svg
 catalog_tags: ["connectors"]
 ---
