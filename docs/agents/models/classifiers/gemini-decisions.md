@@ -32,11 +32,9 @@ Set your Gemini API key in the environment before running a classifier:
 export GOOGLE_API_KEY="your-api-key"
 ```
 
-The Gemini Decisions API classifier calls the Gemini Developer API over
-`httpx`, which ADK already includes, so you do not need to install extra
-packages. Create an instance of `GeminiDecisionsClassifier` and pass your input
-and a dictionary of typed questions to `classify()`, as shown in the following
-example:
+You do not need to install additional packages beyond ADK. Create an instance of
+`GeminiDecisionsClassifier` and pass your input and a dictionary of typed
+questions to `classify()`, as shown in the following example:
 
 === "Python"
 
@@ -85,11 +83,11 @@ names.
 
 ## Design questions and evaluate answers
 
-When you call `classify()`, the classifier converts your input and questions
-into a single `POST /v1beta/decisions` request to `gemini-decision-1` and
-validates every returned answer against its question schema. The Decisions API
-evaluates all questions in one forward pass and returns calibrated probability
-distributions instead of generated text.
+When you call `classify()`, the classifier sends your input and all questions to
+the `gemini-decision-1` model in a single request and validates every returned
+answer against its question schema. The Decisions API evaluates all questions in
+one forward pass and returns calibrated probability distributions instead of
+generated text.
 
 Three design decisions determine how reliably the classifier behaves in your
 agent application: choosing the right question type, handling safety refusals
@@ -155,21 +153,20 @@ fail closed or route the request to a fallback path:
       route_to_human()
     ```
 
-For invalid inputs, transport failures, or unexpected responses, `classify()`
-raises an exception rather than returning an untrusted answer:
+For invalid inputs, API failures, or mismatched responses, `classify()` raises
+an exception rather than returning an untrusted answer:
 
-*   **`ValueError` before sending a request:** Raised if `questions` is empty,
-    no API key is configured, a question omits `instructions`, a multimodal
-    `types.Content` input contains an unsupported part (such as a function
-    call), or a media part omits its MIME type.
-*   **`RuntimeError` on API errors:** Raised when the Decisions API returns an
+*   **Invalid input or configuration (`ValueError`):** Raised before sending a
+    request if no API key is configured, `questions` is empty, a question omits
+    `instructions`, or a multimodal input includes an unsupported part or a
+    media part without a MIME type.
+*   **API errors (`RuntimeError`):** Raised when the Decisions API returns an
     HTTP error other than a blocked-input code. The error message includes the
-    HTTP status code and the start of the response body, which indicates if
-    your request exceeded an API limit.
-*   **`ValueError` on response mismatches:** Raised if the API omits an answer,
-    returns the wrong answer type, chooses a label outside your question's
-    options, or returns out-of-range scores or probabilities. Values within
-    floating-point rounding error (`1e-6`) are clamped to the valid range.
+    HTTP status code and the start of the response body, which indicates when a
+    request exceeds an API limit.
+*   **Response mismatches (`ValueError`):** Raised if the API omits an answer,
+    returns the wrong answer type, returns an unknown label, or returns
+    out-of-range scores or probabilities.
 
 ### Place classifiers in workflows or callbacks
 
@@ -320,6 +317,20 @@ and optionally saves the full answer dictionary to session state under
         threshold=0.7,
         answer_key='urgency_answer',
     )
+
+    billing_agent = Agent(
+        name='billing_agent',
+        instruction='Reply to this billing ticket.',
+    )
+
+    root_agent = Workflow(
+        name='support_triage',
+        edges=[
+            ('START', triage),
+            (triage, {'billing': billing_agent, 'technical': is_urgent}),
+            (is_urgent, {True: page_oncall, False: eng_queue}),
+        ],
+    )
     ```
 
 For a complete runnable workflow with two chained classifier nodes, see the
@@ -403,18 +414,14 @@ Keep the following configuration behaviors in mind:
     `classify()` call rather than at construction time, so you can instantiate
     agents before secrets are loaded. The `api_key` field is excluded from
     `model_dump()` and `repr()` output.
-*   **Connection reuse and mTLS:** When `http_client` is not provided, the
-    classifier reuses one `httpx.AsyncClient` per event loop with a 30-second
-    default timeout. If `GOOGLE_API_USE_CLIENT_CERTIFICATE` is configured, the
-    default client presents the client certificate, routes to the
-    `.mtls.googleapis.com` host, and rebuilds the client when the certificate
-    rotates.
-*   **Custom `http_client` ownership:** Pass your own `httpx.AsyncClient` to
-    customize proxies, retries, timeouts, or TLS settings. The classifier uses
-    a custom client as provided (including its mTLS configuration) and does not
-    close it, so you must close the client when your application shuts down.
-    The `http_client` field is excluded from `model_dump()` and `repr()`
-    output.
+*   **Connection reuse and custom `http_client`:** By default, the classifier
+    reuses one `httpx.AsyncClient` per event loop with a 30-second timeout, and
+    presents client certificates automatically when
+    `GOOGLE_API_USE_CLIENT_CERTIFICATE` is configured. Pass your own
+    `httpx.AsyncClient` to configure proxies, custom transports, or TLS
+    settings. The classifier does not close a client you pass in, so close it
+    when your application shuts down. The `http_client` field is excluded from
+    `model_dump()` and `repr()` output.
 
 === "Python"
 
