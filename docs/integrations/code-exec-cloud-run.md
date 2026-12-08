@@ -146,7 +146,9 @@ see the [`CloudRunSandboxCodeExecutor` API reference](/api-reference/python/goog
     Enabling `allow_egress=True` allows generated code to reach external hosts
     and any internal VPC endpoints accessible from your Cloud Run service. Also,
     because the sandbox mounts the host container's root filesystem as read-only,
-    do not store secrets or credentials in files on the container filesystem.
+    do not store secrets or credentials in files on the container filesystem. For
+    more details, see Cloud Run's
+    [Security boundaries for untrusted code](https://docs.cloud.google.com/run/docs/code-execution#security-boundaries-for-untrusted-code).
 
 ## Limitations
 
