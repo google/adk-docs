@@ -55,7 +55,8 @@ ADK Kotlin 2.0 is designed to be compatible with agents developed with ADK
 Kotlin 1.x releases. Agent-rooted apps, such as those built with
 `App(appName = ..., rootAgent = agent)` or `InMemoryRunner(agent)`, run
 unchanged on 2.0. The breaking changes are limited to previously deprecated or
-experimental APIs.
+experimental APIs, along with stricter app name validation in
+`AdkServerConfig.inMemory(agent)`.
 
 !!! warning "Breaking changes: ADK Kotlin 1.x to 2.0 incompatibilities"
 
