@@ -1,7 +1,7 @@
 ---
 catalog_title: Cloud Run Sandbox
 catalog_description: Execute generated Python code in isolated container sandboxes
-catalog_icon: /integrations/assets/developer-tools-color.svg
+catalog_icon: /integrations/assets/gemini-spark.svg
 catalog_tags: ["code", "google"]
 ---
 
