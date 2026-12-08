@@ -150,6 +150,8 @@ Symbol | Language | Description
 
 ## Configuration
 
+This section describes configuration options for the CrewAI integration, including how to configure parameter schemas and context.
+ 
 ### Constructor and config options
 
 You can override the wrapped tool's name and description when creating a `CrewaiTool`.
