@@ -215,7 +215,9 @@ normalizes output before returning it to the agent.
     The built-in URL and IP checks are application-level controls, not a full
     network sandbox. In production or restricted environments, combine this tool
     with network-level egress policies, and treat fetched web page text as
-    untrusted input to your agent.
+    untrusted input to your agent. ADK Python `v1.31.0` and lower, and
+    releases prior to `v2.11.0`, do not enforce these SSRF checks, timeouts, or
+    response size limits.
 
 - **Public HTTP and HTTPS URLs only**: Accepts `http` and `https` URLs that
   resolve to globally routable public IP addresses. The tool rejects non-HTTP
