@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalWorkflowApi::class)
-
 package com.google.adk.kt.examples.graphs.routes
 
 // The simplest node type: a plain function wrapped as a FunctionNode. It takes
@@ -23,7 +21,6 @@ package com.google.adk.kt.examples.graphs.routes
 // node as its input. No session-state writes needed.
 
 // --8<-- [start:function-node]
-import com.google.adk.kt.annotations.ExperimentalWorkflowApi
 import com.google.adk.kt.workflow.Start
 import com.google.adk.kt.workflow.node
 import com.google.adk.kt.workflow.workflow
