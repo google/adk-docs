@@ -4,11 +4,11 @@
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.16.0</span><span class="lst-preview">Experimental</span>
 </div>
 
-Agent applications often need to make fast, structured decisions from a fixed
-set of outcomes, such as routing a support ticket to the right team, gating a
-risky tool call before it modifies data, or scoring how urgent a customer
-request is. Using a generative model for these checks adds latency and output
-token cost.
+Agent applications often need to make structured decisions from a fixed set of
+outcomes, such as routing a support ticket to the right team, checking a tool
+call before it modifies data, or scoring how urgent a customer request is.
+Instead of prompting a generative model to produce text for these checks, you
+can use a dedicated decision model.
 
 The Gemini Decisions API classifier lets your ADK agents evaluate one or more
 typed questions about an input in a single request and return calibrated
@@ -131,10 +131,9 @@ Follow these guidelines when authoring questions:
 ### Handle refusals and errors
 
 When input safety filters block a request—either through an HTTP 400 response
-with a block error code (such as `safety`, `prohibited_content`, `blocklist`,
-`image_safety`, `jailbreak`, `model_armor`, or `content_blocked`) or through a
-`prompt_feedback` block reason—the classifier returns a `RefusalAnswer` for
-every question instead of raising an exception.
+with a block error code (such as `safety`, `prohibited_content`, or `jailbreak`)
+or through a `prompt_feedback` block reason—the classifier returns a
+`RefusalAnswer` for every question instead of raising an exception.
 
 Check for `RefusalAnswer` before reading type-specific fields so your agent can
 fail closed or route the request to a fallback path:
@@ -195,9 +194,9 @@ conversation context.
 ### Ask multiple questions in one request
 
 You can combine `Choice`, `Score`, and `Binary` questions in a single
-`classify()` call. The Decisions API counts the input tokens once regardless of
-how many questions you include, so batching questions about the same input
-reduces latency and cost compared to making separate requests:
+`classify()` call. The classifier sends all questions together in one HTTP
+request with the input included once, avoiding separate round trips for each
+question:
 
 === "Python"
 
@@ -372,9 +371,9 @@ a risk probability at or above your threshold:
     ```
 
 Because a blocked input returns a `RefusalAnswer` instead of a `BinaryAnswer`,
-checking `not isinstance(answer, BinaryAnswer)` ensures the callback blocks the
-call on a refusal as well. For a complete callback that also supports
-human-in-the-loop confirmation, see the
+checking `not isinstance(answer, BinaryAnswer)` blocks the call on a refusal as
+well. For a complete callback that also supports human-in-the-loop confirmation,
+see the
 [`classifier_tool_gate` sample](https://github.com/google/adk-python/tree/main/contributing/samples/hitl/classifier_tool_gate).
 
 ### Include earlier conversation turns
@@ -440,11 +439,12 @@ The following limitations apply to `GeminiDecisionsClassifier`:
 *   **Supported media URIs only:** Pass media as inline data, a Gemini Files
     API URI, or a public or signed HTTPS URL. Cloud Storage (`gs://`) and
     YouTube URIs are not supported.
-*   **API request limits:** At the time of writing, the Decisions API accepts
+*   **API request limits:** The Decisions API enforces request limits (such as
     1 to 1,000 questions per request, 2 to 255 options per `Choice` or levels
-    per `Score`, and question names of 1 to 64 letters, digits, `_`, or `-`.
-    Because limits can change, the classifier validates only that at least one
-    question is present and surfaces API limit errors as `RuntimeError`.
+    per `Score`, and question names of 1 to 64 letters, digits, `_`, or `-`).
+    Because the API enforces and can update these limits, the classifier
+    validates only that at least one question is present and surfaces API limit
+    errors as `RuntimeError`.
 *   **Thresholds require evaluation:** Probabilities returned by the Decisions
     API are calibrated, but the optimal cutoff depends on your questions and
     the cost of false positives or false negatives. Validate thresholds against
