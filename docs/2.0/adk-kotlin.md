@@ -90,9 +90,12 @@ val config = AdkServerConfig(
 
 **Migration action:** Serve apps through an `AppLoader`. Replace
 `SingleAgentLoader(agent)` or `MultiAgentLoader(...)` with
-`InMemoryAppLoader(App(appName = "my_app", rootAgent = agent), ...)`. Migrate
-custom `AgentLoader` implementations to `AppLoader`, implementing `listApps()`
-and `loadApp(appName)`, which returns an `App`.
+`InMemoryAppLoader(App(appName = agent.name, rootAgent = agent), ...)`. ADK
+Kotlin 1.x served each agent under its name, so use that name as `appName` to
+preserve the app's URLs and saved sessions, unless it is not a valid app name
+(see the next section). Migrate custom `AgentLoader` implementations to
+`AppLoader`, implementing `listApps()` and `loadApp(appName)`, which returns an
+`App`.
 
 ### App name validation in `AdkServerConfig.inMemory(agent)`
 
