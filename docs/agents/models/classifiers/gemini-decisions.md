@@ -33,8 +33,8 @@ export GOOGLE_API_KEY="your-api-key"
 ```
 
 You do not need to install additional packages beyond ADK. Create an instance of
-`GeminiDecisionsClassifier` and pass your input and a dictionary of typed
-questions to `classify()`, as shown in the following example:
+`GeminiDecisionsClassifier` and pass your input and typed questions to
+`classify()`, as shown in the following example:
 
 === "Python"
 
@@ -69,7 +69,7 @@ questions to `classify()`, as shown in the following example:
       elif isinstance(answer, ChoiceAnswer):
         print(f'Choice: {answer.choice}')
         print(f'Probabilities: {answer.probabilities}')
-        print(f'Confidence: {answer.confidence:.2f}')
+        print(f'Confidence: {answer.confidence}')
 
 
     asyncio.run(main())
@@ -101,7 +101,7 @@ Pick the type that matches the decision your application needs to make:
 | Question type | Answer type | When to use it | Key answer fields |
 | :--- | :--- | :--- | :--- |
 | `Choice` | `ChoiceAnswer` | Pick one label from 2 or more mutually exclusive categories. | `choice` (most likely label), `probabilities` (map of every label to its probability), `confidence` |
-| `Binary` | `BinaryAnswer` | Estimate the probability that a yes/no statement is true. Sent to the Decisions API as type `noul`. | `probability` (probability the statement is true, between `0.01` and `0.99`), `confidence` |
+| `Binary` | `BinaryAnswer` | Estimate the probability that a yes/no statement is true. Sent to the Decisions API as type `noul`. | `probability` (probability the statement is true, from `0` to `1`), `confidence` |
 | `Score` | `ScoreAnswer` | Place the input on an ordered rubric of 2 or more levels starting at `0`. | `score` (probability-weighted expected level), `probabilities` (map of integer level index to probability), `confidence` |
 
 Every answer also includes a `confidence` value between `0` and `1` that
@@ -122,9 +122,8 @@ Follow these guidelines when authoring questions:
     what counts as true. For `Score`, pass an ordered list of descriptions, one
     per level starting at `0`.
 *   **Pass structured data when helpful:** Both `input` and question
-    `instructions` or `criteria` accept plain text or JSON-serializable
-    mappings and sequences, which the classifier serializes as JSON text before
-    sending the request.
+    `instructions` or `criteria` accept plain text or JSON objects and arrays,
+    which the classifier serializes as JSON text before sending the request.
 
 ### Handle refusals and errors
 
@@ -146,7 +145,11 @@ fail closed or route the request to a fallback path:
     if isinstance(answer, RefusalAnswer):
       # Input was blocked by safety filters; escalate instead of proceeding.
       route_to_human()
-    elif isinstance(answer, ChoiceAnswer) and answer.confidence >= 0.8:
+    elif (
+        isinstance(answer, ChoiceAnswer)
+        and answer.confidence is not None
+        and answer.confidence >= 0.8
+    ):
       route_to_team(answer.choice)
     else:
       # Low confidence; request manual triage.
@@ -205,27 +208,29 @@ question:
 
     classifier = GeminiDecisionsClassifier()
 
-    response = await classifier.classify(
-        input=ticket_text,
-        questions={
-            'team': Choice(
-                instructions='Which team should handle this ticket?',
-                criteria={
-                    'billing': 'Charges and refunds',
-                    'technical': 'Bugs and outages',
-                },
-            ),
-            'urgency': Score(
-                instructions='How urgent is this ticket?',
-                criteria=[
-                    'Can wait',
-                    'Needs an answer today',
-                    'Production is down',
-                ],
-            ),
-            'angry': Binary(instructions='Is the customer angry?'),
-        },
-    )
+
+    async def triage_ticket(ticket_text: str):
+      return await classifier.classify(
+          input=ticket_text,
+          questions={
+              'team': Choice(
+                  instructions='Which team should handle this ticket?',
+                  criteria={
+                      'billing': 'Charges and refunds',
+                      'technical': 'Bugs and outages',
+                  },
+              ),
+              'urgency': Score(
+                  instructions='How urgent is this ticket?',
+                  criteria=[
+                      'Can wait',
+                      'Needs an answer today',
+                      'Production is down',
+                  ],
+              ),
+              'angry': Binary(instructions='Is the customer angry?'),
+          },
+      )
     ```
 
 ### Classify images, audio, video, and documents
@@ -245,31 +250,33 @@ Thought parts (`thought=True`) are skipped automatically.
 
     classifier = GeminiDecisionsClassifier()
 
-    with open('earcup.jpg', 'rb') as f:
-      image_bytes = f.read()
 
-    response = await classifier.classify(
-        input=types.Content(
-            role='user',
-            parts=[
-                types.Part.from_text(
-                    text='Customer photo for return request #8821.'
-                ),
-                types.Part.from_bytes(
-                    data=image_bytes,
-                    mime_type='image/jpeg',
-                ),
-            ],
-        ),
-        questions={
-            'damaged': Binary(
-                instructions=(
-                    'Does the photo show physical damage to the device? '
-                    'Ignore the packaging.'
-                ),
-            ),
-        },
-    )
+    async def check_return_photo(image_path: str):
+      with open(image_path, 'rb') as f:
+        image_bytes = f.read()
+
+      return await classifier.classify(
+          input=types.Content(
+              role='user',
+              parts=[
+                  types.Part.from_text(
+                      text='Customer photo for return request #8821.'
+                  ),
+                  types.Part.from_bytes(
+                      data=image_bytes,
+                      mime_type='image/jpeg',
+                  ),
+              ],
+          ),
+          questions={
+              'damaged': Binary(
+                  instructions=(
+                      'Does the photo show physical damage to the device? '
+                      'Ignore the packaging.'
+                  ),
+              ),
+          },
+      )
     ```
 
 Always set `mime_type` to the actual media format. Inline bytes are encoded as
@@ -280,13 +287,13 @@ base64; file URIs can be Gemini Files API URIs or public or signed HTTPS URLs.
 Pass a `GeminiDecisionsClassifier` to `ClassifierNode` to route a graph
 workflow based on a `Choice` or `Binary` question. The node passes its input
 through unchanged as its output so downstream nodes receive the original data,
-and optionally saves the full answer dictionary to session state under
-`answer_key`:
+and optionally saves the full answer to session state under `answer_key`:
 
 === "Python"
 
     ```python
     from google.adk import Agent
+    from google.adk import Event
     from google.adk import Workflow
     from google.adk.labs.classifiers import Binary
     from google.adk.labs.classifiers import Choice
@@ -323,6 +330,15 @@ and optionally saves the full answer dictionary to session state under
         instruction='Reply to this billing ticket.',
     )
 
+
+    def page_oncall(node_input: str):
+      yield Event(message=f'Paged the on-call engineer: {node_input}')
+
+
+    def eng_queue(node_input: str):
+      yield Event(message=f'Filed in the engineering queue: {node_input}')
+
+
     root_agent = Workflow(
         name='support_triage',
         edges=[
@@ -340,7 +356,7 @@ For a complete runnable workflow with two chained classifier nodes, see the
 
 You can call `GeminiDecisionsClassifier` inside a `before_tool_callback` to
 evaluate each tool invocation before it runs. Pass the tool name and arguments
-as a dictionary, and fail closed if the classifier returns a `RefusalAnswer` or
+as a JSON object, and fail closed if the classifier returns a `RefusalAnswer` or
 a risk probability at or above your threshold:
 
 === "Python"
@@ -391,9 +407,10 @@ see the
 
 Classifiers are stateless and see only the `input` passed to each `classify()`
 call. To classify a user message in the context of an ongoing conversation,
-include the relevant earlier turns inside `input`—for example, as a list of
-`{"role": ..., "text": ...}` dictionaries. Do not pass raw conversation history
-containing thought or tool-call parts directly.
+include the relevant earlier turns inside `input` as structured JSON (for
+example, a list of `{"role": ..., "text": ...}` objects). Do not pass a list of
+`types.Content` objects or parts containing tool calls, which the Decisions API
+does not accept.
 
 ## Configuration options
 
