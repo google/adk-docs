@@ -4,25 +4,25 @@
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.16.0</span><span class="lst-preview">Experimental</span>
 </div>
 
-Agent applications often need to make structured decisions from a fixed set of
-outcomes, such as routing a support ticket to the right team, checking a tool
-call before it modifies data, or scoring how urgent a customer request is.
-Instead of prompting a generative model to produce text for these checks, you
-can use a dedicated decision model.
+Agent applications built with Agent Development Kit (ADK) often need to make
+structured decisions from a fixed set of outcomes, such as routing a support
+ticket to the right team, checking a tool call before it modifies data, or
+scoring how urgent a customer request is. Instead of prompting a generative
+model to produce text for these checks, you can use a dedicated decision model.
 
-The Gemini Decisions API classifier lets your ADK agents evaluate one or more
-typed questions about an input in a single request and return calibrated
+In ADK Python, the Gemini Decisions API classifier lets your agents evaluate one
+or more typed questions about an input in a single request and return calibrated
 probabilities without generating output tokens. Because it implements the
-ADK classifier interface (`BaseClassifier`), you can call it directly, use it
-in a workflow routing node (`ClassifierNode`), or run it inside a tool callback
-and swap classifiers without changing the surrounding code.
+`BaseClassifier` interface, you can call it directly, use it in a workflow
+routing node (`ClassifierNode`), or run it inside a tool callback and swap
+classifiers without changing the surrounding code.
 
 !!! example "Experimental:"
 
-    The Gemini Decisions API classifier feature is an experimental release. It
-    may have limitations, its interface may change between releases, and it is
-    not recommended for production use. ADK logs a warning that the
-    `CLASSIFIER` experimental feature is enabled when you use it.
+    The Gemini Decisions API classifier feature in ADK Python is an experimental
+    release. It may have limitations, its interface may change between releases,
+    and it is not recommended for production use. ADK Python logs a warning that
+    the `CLASSIFIER` experimental feature is enabled when you use it.
 
 ## Get started
 
@@ -32,9 +32,9 @@ Set your Gemini API key in the environment before running a classifier:
 export GOOGLE_API_KEY="your-api-key"
 ```
 
-You do not need to install additional packages beyond ADK. Create an instance of
-`GeminiDecisionsClassifier` and pass your input and typed questions to
-`classify()`, as shown in the following example:
+You do not need to install additional packages beyond `google-adk`. Create an
+instance of `GeminiDecisionsClassifier` and pass your input and typed questions
+to `classify()`, as shown in the following example:
 
 === "Python"
 
@@ -95,8 +95,9 @@ and errors, and choosing where to place the classifier in your architecture.
 
 ### Choose the right question type
 
-ADK provides three typed question classes in `google.adk.labs.classifiers`.
-Pick the type that matches the decision your application needs to make:
+ADK Python provides three typed question classes in
+`google.adk.labs.classifiers`. Pick the type that matches the decision your
+application needs to make:
 
 | Question type | Answer type | When to use it | Key answer fields |
 | :--- | :--- | :--- | :--- |
@@ -112,10 +113,10 @@ automatically and when to fall back or escalate to a human reviewer.
 
 Follow these guidelines when authoring questions:
 
-*   **Provide clear `instructions` on every question:** Unlike other ADK
-    classifiers where instructions can be optional, `GeminiDecisionsClassifier`
-    requires `instructions` on every question and raises a `ValueError` if any
-    question omits them.
+*   **Provide clear `instructions` on every question:** Unlike other classifiers
+    in `google.adk.labs.classifiers` where instructions can be optional,
+    `GeminiDecisionsClassifier` requires `instructions` on every question and
+    raises a `ValueError` if any question omits them.
 *   **Describe each criterion concisely:** For `Choice`, map each label to a
     short description of when it applies (or `None` if the label is
     self-explanatory). For `Binary`, use the optional `criteria` field to define
@@ -174,7 +175,8 @@ an exception rather than returning an untrusted answer:
 ### Place classifiers in workflows or callbacks
 
 Use `GeminiDecisionsClassifier` directly when your application code needs a
-standalone decision, or pass it to ADK components that accept `BaseClassifier`:
+standalone decision, or pass it to ADK Python components that accept
+`BaseClassifier`:
 
 *   **Workflow routing:** Use `ClassifierNode` to branch a graph workflow on a
     `Choice` label or a `Binary` threshold without calling an LLM.
@@ -455,9 +457,11 @@ Keep the following configuration behaviors in mind:
 The following limitations apply to `GeminiDecisionsClassifier`:
 
 *   **Gemini Developer API only:** The Decisions API is served only by the
-    Gemini Developer API, not by Vertex AI. You must supply a Gemini API key.
+    Gemini Developer API, not by Google Cloud Agent Platform. You must supply a
+    Gemini API key.
 *   **Instructions are required:** Every question must specify `instructions`.
-    Other ADK classifiers treat instructions as optional.
+    Other classifiers in `google.adk.labs.classifiers` treat instructions as
+    optional.
 *   **Text-only instructions and criteria:** Multimodal content is supported
     only in `input`, not in question `instructions` or `criteria`.
 *   **Supported media URIs only:** Pass media as inline data, a Gemini Files
