@@ -266,6 +266,9 @@ Review these runtime-specific validation, extraction, and networking details:
     - **DNS rebinding and response size**: Global `fetch` performs its own DNS
       lookup at connect time, leaving a residual DNS-rebinding window, and does
       not enforce a response body byte cap.
+    - **Whitespace-delimited word counting**: Counts words by whitespace, so
+      lines in unspaced scripts such as Chinese, Japanese, and Thai may be
+      filtered out.
 
 ## Additional resources
 
