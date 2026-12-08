@@ -28,15 +28,12 @@ const rollAgent = new LlmAgent({
   tools: [rollDieTool],
 });
 
-// --8<-- [start:remote_agent]
 const primeAgent = new RemoteA2AAgent({
   name: 'prime_agent',
   description: 'Agent that handles checking if numbers are prime.',
   agentCard: 'http://localhost:8001/a2a/check_prime_agent/',
 });
-// --8<-- [end:remote_agent]
 
-// --8<-- [start:root_agent]
 export const rootAgent = new LlmAgent({
   name: 'root_agent',
   model: 'gemini-flash-latest',
@@ -51,4 +48,3 @@ Follow these steps:
 Always clarify the results before proceeding.`,
   subAgents: [rollAgent, primeAgent],
 });
-// --8<-- [end:root_agent]
