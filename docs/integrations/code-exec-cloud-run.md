@@ -22,7 +22,8 @@ need to provision a separate virtual machine or cluster for each execution.
 
     The Cloud Run sandbox integration is a preview release, and Cloud Run
     sandboxes are in Preview. This feature may have limitations and is not
-    recommended for production use.
+    recommended for production use. For more information, see the Google Cloud
+    [launch stages](https://cloud.google.com/products#product-launch-stages).
 
 ## Use cases
 
