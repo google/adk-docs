@@ -222,7 +222,7 @@ normalizes output before returning it to the agent.
 - **Public HTTP and HTTPS URLs only**: Accepts `http` and `https` URLs that
   resolve to globally routable public IP addresses. The tool rejects non-HTTP
   schemes such as `file://`, loopback and private networks, cloud metadata
-  endpoints such as 169.254.169.254, and internal hostnames such as `localhost`
+  endpoints, and internal hostnames such as `localhost`
   before connecting.
 - **Text extraction**: Strips HTML markup and removes lines with three words or
   fewer to filter out navigation links, short headings, and boilerplate labels.
