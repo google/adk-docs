@@ -31,7 +31,6 @@ Install this integration using the ADK packages and supporting libraries, as sho
 
 === "Python"
 
-
     ```bash
     pip install "google-adk[extensions]"
     ```
