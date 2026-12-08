@@ -24,7 +24,7 @@ features:
 For an overview of ADK 2.0 across all supported languages, see the
 [ADK 2.0 release page](/2.0/).
 
-## ADK TypeScript 1.x compatibility with 2.0
+## ADK TypeScript 1.x compatibility with 2.x
 
 ADK TypeScript 2.0 is designed to be compatible with agents developed with ADK
 TypeScript 1.x releases. However, there are a few breaking changes you should be
