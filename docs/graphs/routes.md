@@ -1,7 +1,7 @@
 # Build graph routes for agent workflows
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v1.5.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 Graph-based workflows in ADK define agent logic as a graph of execution nodes
@@ -153,9 +153,7 @@ objects.
     In ADK Kotlin, the `node()` factory creates a `FunctionNode` from a
     suspending block that takes `(context, input)` and returns the node's
     output. The type arguments set the input and output port types, and the
-    successor node receives the returned value as its typed input. The
-    workflow APIs are experimental, so the file opts in with
-    `@file:OptIn(ExperimentalWorkflowApi::class)`:
+    successor node receives the returned value as its typed input:
 
     ```kotlin
     --8<-- "examples/kotlin/snippets/graphs/routes/FunctionNode.kt:function-node"

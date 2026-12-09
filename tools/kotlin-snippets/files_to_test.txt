@@ -58,3 +58,5 @@ snippets/graphs/routes/FunctionNode.kt
 snippets/graphs/routes/LoopEscalation.kt
 snippets/graphs/routes/NestedWorkflow.kt
 snippets/graphs/routes/Sequence.kt
+snippets/tools/built-in-tools/GoogleSearchAgentApp.kt
+snippets/tools/built-in-tools/CodeExecutionAgentApp.kt

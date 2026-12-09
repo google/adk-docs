@@ -14,15 +14,12 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalWorkflowApi::class)
-
 package com.google.adk.kt.examples.graphs.routes
 
 // A sequential route runs each node once, in the listed order. Each node's
 // return value is delivered to the next node as its input.
 
 // --8<-- [start:sequence]
-import com.google.adk.kt.annotations.ExperimentalWorkflowApi
 import com.google.adk.kt.workflow.Start
 import com.google.adk.kt.workflow.node
 import com.google.adk.kt.workflow.workflow
