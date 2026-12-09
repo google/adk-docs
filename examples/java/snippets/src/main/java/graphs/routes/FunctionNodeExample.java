@@ -16,54 +16,37 @@
 
 package graphs.routes;
 
-// The simplest node type: a class implementing Node. It takes text in, returns
-// text out, and the framework hands that value to the next node as its input.
-// No session-state writes needed.
+// The simplest node type: a FunctionNode built with FunctionNodes.of(...). It
+// takes text in, returns text out, and the framework hands that value to the
+// next node as its input. No session-state writes needed.
 
 // --8<-- [start:function-node]
-import com.google.adk.agents.Context;
+import com.google.adk.workflow.FunctionNodes;
 import com.google.adk.workflow.Node;
 import com.google.adk.workflow.Workflow;
-import com.google.genai.types.Content;
-import io.reactivex.rxjava3.core.Flowable;
 
 public final class FunctionNodeExample {
 
-  /** Any non-Event value emitted by Flowable becomes the node's output. */
-  static final class MyFunctionNode implements Node {
-    @Override
-    public String name() {
-      return "my_function_node";
-    }
-
-    @Override
-    public Flowable<?> runNode(Context context, Object nodeInput) {
-      String text =
-          nodeInput instanceof Content content && content.text() != null
-              ? content.text()
-              : String.valueOf(nodeInput);
-      String inputTextModified = text.toUpperCase();
-      return Flowable.just(inputTextModified);
-    }
-  }
-
-  /** The successor receives my_function_node's output as its nodeInput. */
-  static final class AddSuffixNode implements Node {
-    @Override
-    public String name() {
-      return "add_suffix";
-    }
-
-    @Override
-    public Flowable<?> runNode(Context context, Object nodeInput) {
-      return Flowable.just(nodeInput + " IS AWESOME!");
-    }
-  }
-
   public static Workflow create() {
+    // The returned value becomes the node's output.
+    Node myFunctionNode =
+        FunctionNodes.of(
+            "my_function_node",
+            String.class,
+            String.class,
+            (ctx, text) -> {
+              String inputTextModified = text.toUpperCase();
+              return inputTextModified;
+            });
+
+    // The successor receives my_function_node's output as its typed input.
+    Node addSuffix =
+        FunctionNodes.of(
+            "add_suffix", String.class, String.class, (ctx, text) -> text + " IS AWESOME!");
+
     return Workflow.builder()
         .name("function_node_pipeline")
-        .edges(g -> g.fromStart().chain(new MyFunctionNode(), new AddSuffixNode()))
+        .edges(g -> g.fromStart().chain(myFunctionNode, addSuffix))
         .build();
   }
 }
