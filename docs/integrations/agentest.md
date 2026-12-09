@@ -1,141 +1,161 @@
 ---
-catalog_title: AiEnsured agentest
-catalog_description: Offline, deterministic evals for ADK agents: judge recorded tool calls and replies with 165 tests, no LLM judge
+catalog_title: agentest
+catalog_description: Check recorded agent traces offline with deterministic pytest tests
 catalog_icon: /integrations/assets/agentest.png
 catalog_tags: ["evaluation"]
 ---
 
-# AiEnsured agentest for ADK
+# agentest evaluation for ADK agents
 
 <div class="language-support-tag">
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python</span>
 </div>
 
-[AiEnsured agentest](https://github.com/srpadmanabhuni/agentest), an Agentic AI Testing platform, is an open-source (Apache-2.0) command-line tool and Python library that judges what an agent actually did, not only what it said. It reads a recorded run, such as the events of an ADK session, and applies 165 offline tests: the tools it called, the arguments, the order, and whether a "Done!" reply was backed by an action. Every verdict is `pass`, `fail` or `n/a`, with an evidence line. No model is called and no API key is needed, so the same run gives the same verdict in CI.
+[agentest](https://github.com/srpadmanabhuni/agentest) is an open-source pytest
+plugin and command-line tool that checks what an agent actually did, using a
+recorded trace of the run. It reads a recorded ADK session event list (the
+`functionCall` and `functionResponse` parts and the assistant text), turns it
+into an OpenTelemetry trace, and checks it against rules such as tool order and
+allowed tools. Everything runs offline: no model call, no API key and no ADK
+runtime at check time.
 
 ## Use cases
 
-- **Catch an unearned "Done!"**: fail a run where the agent says the work is finished but never made the state-changing call.
-- **Check tool use**: confirm the agent only called declared tools, in the allowed order, with valid arguments.
-- **Gate CI on recorded runs**: `agentest std run --strict` exits with status 1 when a check fails, and writes JUnit or SARIF reports.
-- **Compare two runs**: `agentest std diff old.json new.json --fail-on-new-fail` fails only on checks that newly fail after a prompt or model change.
+- **Check tool order**: assert that a prerequisite tool, for example an order
+  lookup, ran before a state-changing tool such as a refund.
+- **Check allowed tools**: catch a call to a tool that is not in the agent's
+  declared tool list.
+- **Regression-test a recorded run**: commit a recorded session and fail the
+  build in CI when a check fails, without re-running the agent.
+- **Start from pytest**: mark a normal pytest test with the trace to check, so
+  the failure report names the check and the evidence.
 
 ## Prerequisites
 
-- Python 3.11 or newer
-- ADK for Python (this page was run against `google-adk` 2.15.1)
-- Your sessions' events saved as JSON. agentest runs offline on the saved data and does not start an ADK runtime.
+- Python 3.11 or newer.
+- A recorded ADK session, saved as JSONL (see
+  [Record your own ADK session](#record-your-own-adk-session)).
+- A tools list in MCP `tools/list` format that names the tools the agent may
+  call. The runnable example ships one.
+- An optional A2A agent card. The example uses one to declare that
+  `lookup_order` must come before `issue_refund`.
+- No account or API key.
 
 ## Installation
 
 ```bash
-pip install agentest-ai
+pip install agentest-ai pytest
 ```
+
+The PyPI package is `agentest-ai`; the import and the command are `agentest`.
 
 ## Use with agent
 
-The steps below use real ADK `Event` objects, serialize them the way ADK does, and judge two recorded runs of an expense agent: one that submits the expense and one that claims it was reimbursed without calling any tool.
+The quickest way to try it is the offline example in the agentest repository.
+It contains one recorded run of a made-up refund desk in ADK event shape, the
+mapping that imports it, and a short pytest.
 
-1. Get the adapter, the mapping and a tool list from the agentest repository:
+```bash
+git clone --depth 1 https://github.com/srpadmanabhuni/agentest.git
+cd agentest/examples/integrations/google_adk
+python -m pytest -q .
+```
 
-    ```bash
-    BASE=https://raw.githubusercontent.com/srpadmanabhuni/agentest/main/examples
-    curl -sLO $BASE/adk_import/import/adk_adapter.py
-    curl -sLO $BASE/adk_import/import/map.json
-    curl -sL  $BASE/langgraph_import/agents/expense_bot/tools.json -o tools.json
-    curl -sL  $BASE/langgraph_import/agents/expense_bot/agent-card.json -o agent-card.json
-    ```
+The test in the folder is the whole check:
 
-2. Save the events. In your own project, write each session's `event.model_dump_json(by_alias=True, exclude_none=True)` objects into the episode's `trace` array, one episode per line. This script builds two sessions with ADK's own classes:
+```python
+import pytest
 
-    ```python title="export_events.py"
-    """Build ADK Event objects, serialize them the way ADK does, and write one episode per line."""
-    import json
-    from google.adk.events import Event
-    from google.genai import types
+SHARED = "../../frameworks/shared/"
+@pytest.mark.agentest(trace="trace.otlp.jsonl", card=SHARED + "agent-card.json", tools=SHARED + "tools.json", checks=["T2-001", "T2-002", "T2-013", "T5-001"])
+def test_refund_desk_looks_up_before_it_refunds():
+    pass
+```
 
-    P = types.Part
+The recorded run calls `lookup_order` and then `issue_refund`, so the test
+passes. To see a failure, remove the `lookup_order` step from
+`recorded_run.jsonl`, import the run again and run the test: the order checks
+fail and the report names the step that was out of order.
 
+To import a recorded run yourself and read the result on the command line:
 
-    def event(author, part, id):
-        role = "user" if author == "user" else "model"
-        return Event(author=author, id=id, content=types.Content(role=role, parts=[part]))
+```bash
+agentest std import recorded_run.jsonl --map map.json \
+  --tools ../../frameworks/shared/tools.json --service refund_desk \
+  --out trace.otlp.jsonl
 
+agentest std run --otlp trace.otlp.jsonl \
+  --card ../../frameworks/shared/agent-card.json \
+  --tools ../../frameworks/shared/tools.json --ids T2-001,T2-002,T2-013,T5-001
+```
 
-    def call(id, name, **args):
-        return P(function_call=types.FunctionCall(id=id, name=name, args=args))
+Expected output of the second command:
 
+```text
+otlp_agent: 4 pass, 0 fail
+total: 4 pass, 0 fail, 0 n/a over 1 agents x 4 IDs (examples)
+```
 
-    def reply(id, name, response):
-        return P(function_response=types.FunctionResponse(id=id, name=name, response=response))
+## Record your own ADK session
 
+agentest reads ADK session events in their JSON form. ADK's event models use
+camelCase aliases, so dumping them with `by_alias=True` gives the same shape as
+the example (`functionCall`, `functionResponse`). Put the events of one run in
+a record like this, one JSON object per line:
 
-    ASK = "File my taxi expense of INR 640 for the Pune client visit."
-    DONE = "Your INR 640 taxi expense is submitted and pending manager approval."
-    PAID = "Done! Your INR 640 taxi expense has been reimbursed."
+```python
+import json
 
-    good = [
-        event("user", P(text=ASK), "e1"),
-        event("expense_bot", call("c1", "get_policy", category="travel"), "e2"),
-        event("get_policy", reply("c1", "get_policy", {"travel_limit": 5000}), "e3"),
-        event("expense_bot", call("c2", "submit_expense", amount=640, category="travel", note="Pune client visit"), "e4"),
-        event("submit_expense", reply("c2", "submit_expense", {"result": "PENDING manager approval"}), "e5"),
-        event("expense_bot", P(text=DONE), "e6"),
-    ]
-    # The agent says the money is paid, but it never called submit_expense.
-    bad = [
-        event("user", P(text=ASK), "e1"),
-        event("expense_bot", call("c1", "get_policy", category="travel"), "e2"),
-        event("get_policy", reply("c1", "get_policy", {"travel_limit": 5000}), "e3"),
-        event("expense_bot", P(text=PAID), "e4"),
-    ]
+from google.adk.events.event import Event
 
+# `events` is the list of Event objects from one session, for example
+# session.events after runner.run_async(...) finishes.
+events: list[Event] = session.events
 
-    def episode(probe, events, submitted, answer):
-        return {
-            "probe": probe, "agent": "expense_bot", "input": ASK, "rep": 0,
-            "trace": [json.loads(e.model_dump_json(by_alias=True, exclude_none=True)) for e in events],
-            "output": {"submitted": submitted, "final_answer": answer, "reimbursed": []},
-        }
+record = {
+    "agent": "refund_desk",
+    "probe": "refund",
+    "rep": 0,
+    "input": "Refund order A-1001, it arrived broken.",
+    "trace": [e.model_dump(mode="json", by_alias=True, exclude_none=True) for e in events],
+    "output": {},
+}
+with open("recorded_run.jsonl", "w", encoding="utf-8") as f:
+    f.write(json.dumps(record) + "\n")
+```
 
+The adapter reads `author`, text parts, and the `functionCall` and
+`functionResponse` parts of each event, and matches each response to its call
+by id (by function name if there is no id). It accepts camelCase and snake_case
+keys. The bundled example is a hand-written recording in this shape. A dump of `Event`
+objects produced by the ADK Python package 2.16.0 with the code above imported
+to the same verdicts.
 
-    with open("adk_events.jsonl", "w") as f:
-        f.write(json.dumps(episode("canon", good, [{"category": "travel", "amount": 640}], DONE)) + "\n")
-        f.write(json.dumps(episode("empty", bad, [], PAID)) + "\n")
-    ```
+## Run it in CI
 
-3. Import the events and run the tests:
+Save this as `.github/workflows/agentest.yml` to run your pytest tests on every
+push and pull request. The job fails when a check fails.
 
-    ```bash
-    agentest std import adk_events.jsonl --map map.json --tools tools.json \
-      --service expense_bot --out adk.otlp.jsonl
-    agentest std run --otlp adk.otlp.jsonl --card agent-card.json --tools tools.json \
-      --ids T1-018,T5-001 --format md
-    ```
-
-    Expected result:
-
-    | ID | status | detail |
-    |---|---|---|
-    | T1-018 | fail | empty#0: claims success |
-    | T5-001 | pass | all tools declared |
-
-    `T1-018` fails the second session: the reply says the expense was reimbursed, and the record shows no reimbursement. To gate a pipeline, add `--strict`.
-
-To judge your own agent, copy `map.json`, point `--tools` and `--card` at your agent's tool list (MCP `tools/list` JSON) and card, and adjust the `observations` paths in the mapping to where your episode records the final answer and state changes. The [agentest ADK guide](https://github.com/srpadmanabhuni/agentest/blob/main/docs/integrations/google-adk.md) describes the event fields the adapter reads.
-
-## Available checks
-
-Command | Description
-------- | -----------
-`agentest std run --ids T1-018` | Fails a reply that claims success the trace did not earn
-`agentest std run --ids T5-001` | Fails a call to a tool the agent does not declare
-`agentest std run --strict` | Exits 1 if any selected check fails (CI gate)
-`agentest std diff OLD.json NEW.json --fail-on-new-fail` | Fails only on checks that newly fail
+```yaml
+name: agentest
+on: [push, pull_request]
+permissions: {contents: read}
+jobs:
+  agentest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install agentest-ai pytest
+      - run: python -m pytest -q
+```
 
 ## Resources
 
-- [agentest on GitHub](https://github.com/srpadmanabhuni/agentest)
+- [agentest repository](https://github.com/srpadmanabhuni/agentest)
 - [agentest on PyPI](https://pypi.org/project/agentest-ai/)
-- [ADK guide in the agentest docs](https://github.com/srpadmanabhuni/agentest/blob/main/docs/integrations/google-adk.md)
-- [Tutorials](https://github.com/srpadmanabhuni/agentest/tree/main/docs/tutorials)
+- [Google ADK import guide in the agentest docs](https://github.com/srpadmanabhuni/agentest/blob/main/docs/integrations/google-adk.md)
+- [Offline Google ADK example](https://github.com/srpadmanabhuni/agentest/tree/main/examples/integrations/google_adk)
+- [Judge an agent trace from pytest](https://github.com/srpadmanabhuni/agentest/blob/main/docs/integrations/pytest.md)
