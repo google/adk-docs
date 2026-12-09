@@ -27,7 +27,7 @@ tasks:
 !!! example "Experimental"
 
     The classifier models feature is an experimental release. It may have
-    limitations and is not recommended for production use.
+    [limitations](#limitations) and is not recommended for production use.
 
 ## Get started
 
@@ -36,13 +36,10 @@ ask a single `Choice` question about a support ticket. The keys in the questions
 map are names that you choose, and the response uses the same keys to return
 each answer.
 
-Before you run these examples, configure your Gemini credentials as described in
+Before you run this example code, configure your Gemini credentials as described in
 [Google Gemini models for ADK agents](/agents/models/google-gemini/#gemini-model-authentication).
 
 === "Python"
-
-    In ADK Python, import classifier classes from `google.adk.labs.classifiers`.
-    Pass a registered model name or a `BaseLlm` instance to `LlmClassifier`:
 
     ```python
     from google.adk.labs.classifiers import Choice, LlmClassifier
@@ -68,9 +65,6 @@ Before you run these examples, configure your Gemini credentials as described in
     ```
 
 === "Go"
-
-    In ADK Go, import `google.golang.org/adk/v2/exp/classifier` and pass a
-    constructed `model.LLM` to `classifier.NewLLM`:
 
     ```go
     package main
@@ -123,10 +117,6 @@ Before you run these examples, configure your Gemini credentials as described in
 
 === "Java"
 
-    In ADK Java, import classifier types from `com.google.adk.classifiers`.
-    Use `LlmClassifier.builder()` with a registered model name or a `BaseLlm`
-    instance, and call `classify` with a `ClassifierRequest`:
-
     ```java
     import com.google.adk.classifiers.Answer;
     import com.google.adk.classifiers.ClassifierRequest;
@@ -157,10 +147,6 @@ Before you run these examples, configure your Gemini credentials as described in
     ```
 
 === "Kotlin"
-
-    In ADK Kotlin, opt in to `@ExperimentalClassifierApi` and import classifier
-    types from `com.google.adk.kt.classifiers`. Pass a `Model` instance to
-    `LlmClassifier`:
 
     ```kotlin
     @file:OptIn(ExperimentalClassifierApi::class)
@@ -786,11 +772,42 @@ saves its answer in session state:
       }
     ```
 
+## Configuration options
+
+Option names follow each language's naming convention: `snake_case` in Python,
+`PascalCase` in Go, and `camelCase` in Java and Kotlin.
+
+### LLM classifier options
+
+Configure `LlmClassifier` with the following options:
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `model` | Model name or model instance | Required | Model that answers classification questions. Must support JSON structured output schemas. Go and Kotlin require a constructed model instance; Python and Java also accept a registered model name. |
+| `generate_content_config` | `GenerateContentConfig` or null | `None` / `null` | Additional generation parameters such as temperature, output token limits, or thinking settings. Must not set system instructions or response schemas. In Go, also do not set tools, tool config, or a non-JSON response MIME type. |
+
+### Classifier node options
+
+Configure a classifier node with the following options, in addition to standard
+base workflow node options such as description, retry policy, timeout, and
+schemas:
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `name` | String | Required | Unique identifier for the node within the workflow graph. |
+| `classifier` | Classifier instance | Required | Any classifier implementation that answers the node's question. |
+| `question` | `Choice` or `Binary` | Required | Single question whose answer selects the outgoing route. The classifier node rejects `Score` questions at construction time. |
+| `threshold` | Number in `[0, 1]` | `0.5` | Probability cutoff at or above which a `Binary` question routes to `true`. Setting this option on a `Choice` question fails validation. |
+| `answer_key` | String or null | `None` / `null` | Session state key under which the node stores the full serialized answer map. When omitted, the node does not modify session state. |
+
 ## Advanced applications
+
+This section provides details for advanced uses of classifier models, including
+swapping classifiers, structuring inputs, and tuning generation output.
 
 ### Swap classifier implementations
 
-Because `LlmClassifier` implements the shared classifier interface, named
+Since `LlmClassifier` implements the shared classifier interface, named
 `BaseClassifier` in Python and `Classifier` in Go, Java, and Kotlin, you can
 start with any LLM you already have configured and later swap to a dedicated
 decision model or your own custom classifier implementation without changing
@@ -802,7 +819,7 @@ shared classifier interface directly.
 ### Classify structured inputs and tune generation settings
 
 Use structured JSON inputs to classify tool calls, records, or multi-turn
-histories. Because classifiers are stateless, include earlier conversation turns
+histories. Since classifiers are stateless, include earlier conversation turns
 in the input, for example as a list of `{"role": ..., "text": ...}` objects,
 when a judgment depends on prior messages.
 
@@ -939,34 +956,6 @@ them.
         )
       )
     ```
-
-## Configuration options
-
-Option names follow each language's naming convention: `snake_case` in Python,
-`PascalCase` in Go, and `camelCase` in Java and Kotlin.
-
-### LLM classifier options
-
-Configure `LlmClassifier` with the following options:
-
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `model` | Model name or model instance | Required | Model that answers classification questions. Must support JSON structured output schemas. Go and Kotlin require a constructed model instance; Python and Java also accept a registered model name. |
-| `generate_content_config` | `GenerateContentConfig` or null | `None` / `null` | Additional generation parameters such as temperature, output token limits, or thinking settings. Must not set system instructions or response schemas. In Go, also do not set tools, tool config, or a non-JSON response MIME type. |
-
-### Classifier node options
-
-Configure a classifier node with the following options, in addition to standard
-base workflow node options such as description, retry policy, timeout, and
-schemas:
-
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `name` | String | Required | Unique identifier for the node within the workflow graph. |
-| `classifier` | Classifier instance | Required | Any classifier implementation that answers the node's question. |
-| `question` | `Choice` or `Binary` | Required | Single question whose answer selects the outgoing route. The classifier node rejects `Score` questions at construction time. |
-| `threshold` | Number in `[0, 1]` | `0.5` | Probability cutoff at or above which a `Binary` question routes to `true`. Setting this option on a `Choice` question fails validation. |
-| `answer_key` | String or null | `None` / `null` | Session state key under which the node stores the full serialized answer map. When omitted, the node does not modify session state. |
 
 ## Limitations
 
