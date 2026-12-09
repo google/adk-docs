@@ -141,8 +141,6 @@ plugins:
         'tools/third-party/openapi-tools.md': 'tools-custom/openapi-tools.md'
         'tools/openapi-tools.md': 'tools-custom/openapi-tools.md'
         'tutorials/ag-ui.md': 'integrations/ag-ui.md'
-        'tools/third-party/langchain.md': 'integrations/index.md'
-        'tools/third-party/crewai.md': 'integrations/index.md'
         'get-started/testing.md': 'runtime/api-server.md'
         'tools/authentication.md': 'tools-custom/authentication.md'
         'tools/function-tools.md': 'tools-custom/function-tools.md'
@@ -276,10 +274,11 @@ plugins:
         - mcp/*.md
         - a2a/*.md
         - live/*.md
+        - live/architectures/*.md
         - grounding/*.md
         Reference:
         - release-notes.md
-        - 2.0/index.md
+        - 2.0/*.md
         - api-reference/index.md
         Community:
         - community/*.md
@@ -310,11 +309,13 @@ nav:
       - agents/index.md
       - Simple agents: agents/llm-agents.md
       - Managed agents: agents/managed-agents.md
+      - Service registration: agents/service-registration.md
     - Graph Workflows:
       - graphs/index.md
       - Graph routes: graphs/routes.md
       - Data handling: graphs/data-handling.md
       - Human input: graphs/human-input.md
+      - Retries and timeouts: graphs/retry.md
       - Dynamic workflows: graphs/dynamic.md
     - Multi-Agent Workflows:
       - workflows/index.md
@@ -382,12 +383,18 @@ nav:
 
   - Components:
     - Technical Overview: get-started/about.md
+    - Skills for Agents:
+      - skills/index.md
+    - Artifacts:
+      - artifacts/index.md
+    - Human input:
+      - User choice: human-input/user-choice.md
+      - Action confirmations: tools-custom/confirmation.md
     - Custom Tools:
       - tools-custom/index.md
       - Function tools:
         - Overview: tools-custom/function-tools.md
         - Tool performance: tools-custom/performance.md
-        - Action confirmations: tools-custom/confirmation.md
       - MCP tools: 
         - tools-custom/mcp-tools/index.md
         - Advanced configuration: tools-custom/mcp-tools/advanced.md
@@ -397,10 +404,6 @@ nav:
       - OpenAPI tools: tools-custom/openapi-tools.md
       - Authentication: tools-custom/authentication.md
       - Tool limitations: tools/limitations.md
-    - Artifacts:
-      - artifacts/index.md
-    - Skills for Agents:
-      - skills/index.md
     - App management:
       - apps/index.md
       - Callbacks:
@@ -439,9 +442,11 @@ nav:
         - live/get-started/index.md
         - Python: live/get-started/streaming-python.md
         - Java: live/get-started/streaming-java.md
-      # Revamp IA also plans Building/Prompting and Production/Observability,
-      # plus an Architectures section once cascade lands. Left unfilled here
-      # rather than shipping stub pages.
+        - Kotlin: live/get-started/streaming-kotlin.md
+      - Architectures:
+        - Choose an architecture: live/architectures/index.md
+        - Speech-to-speech: live/architectures/speech-to-speech.md
+        - Cascade: live/architectures/cascade.md
       - Building:
         - Workflows: live/workflows.md
         - Tools: live/tools.md
@@ -483,3 +488,7 @@ nav:
 
   - ADK 2.0:
     - 2.0/index.md
+    - Python: 2.0/adk-python.md
+    - TypeScript: 2.0/adk-typescript.md
+    - Go: 2.0/adk-go.md
+    - Kotlin: 2.0/adk-kotlin.md
