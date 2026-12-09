@@ -169,10 +169,10 @@ objects.
 
 === "Java"
 
-    In ADK Java, you write a custom node by implementing `Node` and
-    overriding `name()` and `runNode(Context, Object)`. Any non-`Event`
-    value emitted by the returned `Flowable` becomes the node's output and
-    is delivered to the successor node as `nodeInput`:
+    In ADK Java, `FunctionNodes.of(...)` creates a `FunctionNode` from a
+    lambda that takes `(ctx, input)` and returns the node's output. The
+    input and output classes set the port types, and the successor node
+    receives the returned value as its typed input:
 
     ```java
     --8<-- "examples/java/snippets/src/main/java/graphs/routes/FunctionNodeExample.java:function-node"
