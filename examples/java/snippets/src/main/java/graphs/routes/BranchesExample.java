@@ -26,7 +26,6 @@ import com.google.adk.workflow.FunctionNodes;
 import com.google.adk.workflow.Node;
 import com.google.adk.workflow.Route;
 import com.google.adk.workflow.Workflow;
-import com.google.genai.types.Content;
 import java.util.List;
 
 public final class BranchesExample {
