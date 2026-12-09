@@ -495,7 +495,7 @@ before passing results to the next step.
 
 === "Java"
 
-    `then(a, b, c)` fans out to nodes that run concurrently, and `joinTo`
+    The `then(a, b, c)` method fans out to nodes that run concurrently, and `joinTo`
     connects them to a `JoinNode`. The join waits for every predecessor to
     complete, and then passes its successor a `Map<String, Object>` keyed
     by predecessor node name:
