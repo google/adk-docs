@@ -21,38 +21,15 @@ package graphs.routes;
 // `taskBNode` here is an `LlmAgent`, and `taskCNode` is a custom node.
 
 // --8<-- [start:branches]
-import com.google.adk.agents.Context;
 import com.google.adk.agents.LlmAgent;
+import com.google.adk.workflow.FunctionNodes;
 import com.google.adk.workflow.Node;
 import com.google.adk.workflow.Route;
 import com.google.adk.workflow.Workflow;
 import com.google.genai.types.Content;
-import io.reactivex.rxjava3.core.Flowable;
 import java.util.List;
-import java.util.function.BiFunction;
 
 public final class BranchesExample {
-
-  private static Node node(String name, BiFunction<Context, Object, Flowable<?>> fn) {
-    return new Node() {
-      @Override
-      public String name() {
-        return name;
-      }
-
-      @Override
-      public Flowable<?> runNode(Context context, Object nodeInput) {
-        return fn.apply(context, nodeInput);
-      }
-    };
-  }
-
-  private static String asText(Object nodeInput) {
-    if (nodeInput instanceof Content content && content.text() != null) {
-      return content.text();
-    }
-    return nodeInput != null ? nodeInput.toString() : "";
-  }
 
   /** Stands in for an application-specific branch condition. */
   private static boolean condition(String nodeInput) {
@@ -60,17 +37,20 @@ public final class BranchesExample {
   }
 
   public static Workflow create() {
-    Node taskANode = node("task_A_node", (ctx, input) -> Flowable.just(asText(input).trim()));
+    Node taskANode =
+        FunctionNodes.of(
+            "task_A_node", Content.class, String.class, (ctx, message) -> message.text().trim());
 
     // Routes to task B or C based on nodeInput.
     Node router =
-        node(
+        FunctionNodes.of(
             "router",
-            (ctx, input) -> {
-              String text = (String) input;
+            String.class,
+            String.class,
+            (ctx, text) -> {
               String route = condition(text) ? "RUN_TASK_C" : "RUN_TASK_B";
               ctx.routes(List.of(new Route.Tag(route)));
-              return Flowable.just(text);
+              return text;
             });
 
     LlmAgent taskBNode =
@@ -80,7 +60,9 @@ public final class BranchesExample {
             .instruction("Answer the user in a single short sentence.")
             .build();
 
-    Node taskCNode = node("task_C_node", (ctx, input) -> Flowable.just("Task C completed"));
+    Node taskCNode =
+        FunctionNodes.of(
+            "task_C_node", String.class, String.class, (ctx, text) -> "Task C completed");
 
     return Workflow.builder()
         .name("routing_workflow")
