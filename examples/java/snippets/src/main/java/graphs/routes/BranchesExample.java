@@ -56,9 +56,10 @@ public final class BranchesExample {
     LlmAgent taskBNode =
         LlmAgent.builder()
             .name("task_B_agent")
-            .model("gemini-flash-latest")
-            .instruction("Answer the user in a single short sentence.")
-            .build();
+                .model("gemini-flash-latest")
+                .mode(AgentMode.SINGLE_TURN)
+                .instruction("Answer the user in a single short sentence.")
+                .build();
 
     Node taskCNode =
         FunctionNodes.of(
