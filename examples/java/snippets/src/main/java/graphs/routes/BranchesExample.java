@@ -21,6 +21,7 @@ package graphs.routes;
 // `taskBNode` here is an `LlmAgent`, and `taskCNode` is a custom node.
 
 // --8<-- [start:branches]
+import com.google.adk.agents.AgentMode;
 import com.google.adk.agents.LlmAgent;
 import com.google.adk.workflow.FunctionNodes;
 import com.google.adk.workflow.Node;
