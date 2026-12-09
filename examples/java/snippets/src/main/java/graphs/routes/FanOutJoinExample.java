@@ -20,64 +20,44 @@ package graphs.routes;
 // and then hands the next node a map keyed by predecessor node name.
 
 // --8<-- [start:fan-out-join]
-import com.google.adk.agents.Context;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.google.adk.workflow.FunctionNodes;
 import com.google.adk.workflow.JoinNode;
 import com.google.adk.workflow.Node;
 import com.google.adk.workflow.Workflow;
-import com.google.genai.types.Content;
-import io.reactivex.rxjava3.core.Flowable;
 import java.util.Map;
-import java.util.function.BiFunction;
 
 public final class FanOutJoinExample {
 
-  private static Node node(String name, BiFunction<Context, Object, Flowable<?>> fn) {
-    return new Node() {
-      @Override
-      public String name() {
-        return name;
-      }
-
-      @Override
-      public Flowable<?> runNode(Context context, Object nodeInput) {
-        return fn.apply(context, nodeInput);
-      }
-    };
-  }
-
-  private static String asText(Object nodeInput) {
-    if (nodeInput instanceof Content content && content.text() != null) {
-      return content.text();
-    }
-    return nodeInput != null ? nodeInput.toString() : "";
-  }
-
   public static Workflow create() {
     Node parallelTaskA =
-        node("parallel_task_A", (ctx, input) -> Flowable.just(asText(input).toUpperCase()));
+        FunctionNodes.of(
+            "parallel_task_A", String.class, String.class, (ctx, text) -> text.toUpperCase());
 
     Node parallelTaskB =
-        node("parallel_task_B", (ctx, input) -> Flowable.just(asText(input).length()));
+        FunctionNodes.of(
+            "parallel_task_B", String.class, Integer.class, (ctx, text) -> text.length());
 
     Node parallelTaskC =
-        node(
+        FunctionNodes.of(
             "parallel_task_C",
-            (ctx, input) -> Flowable.just(new StringBuilder(asText(input)).reverse().toString()));
+            String.class,
+            String.class,
+            (ctx, text) -> new StringBuilder(text).reverse().toString());
 
-    JoinNode myJoinNode = JoinNode.builder().name("my_join_node").build();
+    JoinNode myJoinNode = JoinNode.create("my_join_node");
 
     Node finalTaskD =
-        node(
+        FunctionNodes.of(
             "final_task_D",
-            (ctx, input) -> {
-              Map<?, ?> results = (Map<?, ?>) input;
-              return Flowable.just(
-                  String.join(
-                      "\n",
-                      "Uppercase: " + results.get("parallel_task_A"),
-                      "Length:    " + results.get("parallel_task_B"),
-                      "Reversed:  " + results.get("parallel_task_C")));
-            });
+            new TypeReference<Map<String, Object>>() {},
+            String.class,
+            (ctx, results) ->
+                String.join(
+                    "\n",
+                    "Uppercase: " + results.get("parallel_task_A"),
+                    "Length:    " + results.get("parallel_task_B"),
+                    "Reversed:  " + results.get("parallel_task_C")));
 
     return Workflow.builder()
         .name("fan_out_workflow")
