@@ -20,62 +20,38 @@ package graphs.routes;
 // edges to encapsulate a reusable sub-process.
 
 // --8<-- [start:nested-workflow]
-import com.google.adk.agents.Context;
+import com.google.adk.workflow.FunctionNodes;
 import com.google.adk.workflow.Node;
 import com.google.adk.workflow.Route;
 import com.google.adk.workflow.Workflow;
-import com.google.genai.types.Content;
-import io.reactivex.rxjava3.core.Flowable;
 import java.util.Arrays;
 import java.util.List;
-import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
 public final class NestedWorkflowExample {
-
-  private static Node node(String name, BiFunction<Context, Object, Flowable<?>> fn) {
-    return new Node() {
-      @Override
-      public String name() {
-        return name;
-      }
-
-      @Override
-      public Flowable<?> runNode(Context context, Object nodeInput) {
-        return fn.apply(context, nodeInput);
-      }
-    };
-  }
-
-  private static String asText(Object nodeInput) {
-    if (nodeInput instanceof Content content && content.text() != null) {
-      return content.text();
-    }
-    return nodeInput != null ? nodeInput.toString() : "";
-  }
 
   /** Upper-cases the first letter of each word. */
   private static String titleCase(String text) {
     return Arrays.stream(text.split(" ", -1))
         .map(
             word ->
-                word.isEmpty()
-                    ? word
-                    : Character.toTitleCase(word.charAt(0)) + word.substring(1))
+                word.isEmpty() ? word : Character.toTitleCase(word.charAt(0)) + word.substring(1))
         .collect(Collectors.joining(" "));
   }
 
   public static Workflow create() {
-    Node taskA1 = node("task_A1", (ctx, input) -> Flowable.just(asText(input).trim()));
+    Node taskA1 =
+        FunctionNodes.of("task_A1", String.class, String.class, (ctx, text) -> text.trim());
 
     Node router =
-        node(
+        FunctionNodes.of(
             "router",
-            (ctx, input) -> {
-              String text = (String) input;
+            String.class,
+            String.class,
+            (ctx, text) -> {
               String route = text.equals(text.toUpperCase()) ? "RUN_WORKFLOW_C" : "RUN_WORKFLOW_B";
               ctx.routes(List.of(new Route.Tag(route)));
-              return Flowable.just(text);
+              return text;
             });
 
     Workflow workflowB =
@@ -85,8 +61,16 @@ public final class NestedWorkflowExample {
                 g ->
                     g.fromStart()
                         .chain(
-                            node("b_title_case", (ctx, text) -> Flowable.just(titleCase((String) text))),
-                            node("b_frame", (ctx, text) -> Flowable.just("[B] " + text))))
+                            FunctionNodes.of(
+                                "b_title_case",
+                                String.class,
+                                String.class,
+                                (ctx, text) -> titleCase(text)),
+                            FunctionNodes.of(
+                                "b_frame",
+                                String.class,
+                                String.class,
+                                (ctx, text) -> "[B] " + text)))
             .build();
 
     Workflow workflowC =
@@ -96,8 +80,16 @@ public final class NestedWorkflowExample {
                 g ->
                     g.fromStart()
                         .chain(
-                            node("c_lower_case", (ctx, text) -> Flowable.just(((String) text).toLowerCase())),
-                            node("c_frame", (ctx, text) -> Flowable.just("[C] " + text))))
+                            FunctionNodes.of(
+                                "c_lower_case",
+                                String.class,
+                                String.class,
+                                (ctx, text) -> text.toLowerCase()),
+                            FunctionNodes.of(
+                                "c_frame",
+                                String.class,
+                                String.class,
+                                (ctx, text) -> "[C] " + text)))
             .build();
 
     return Workflow.builder()
