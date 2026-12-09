@@ -20,44 +20,24 @@ package graphs.routes;
 // emitted value is delivered to the next node as its input.
 
 // --8<-- [start:sequence]
-import com.google.adk.agents.Context;
+import com.google.adk.workflow.FunctionNodes;
 import com.google.adk.workflow.Node;
 import com.google.adk.workflow.Workflow;
-import com.google.genai.types.Content;
-import io.reactivex.rxjava3.core.Flowable;
-import java.util.function.BiFunction;
 
 public final class SequenceExample {
 
-  private static Node node(String name, BiFunction<Context, Object, Flowable<?>> fn) {
-    return new Node() {
-      @Override
-      public String name() {
-        return name;
-      }
-
-      @Override
-      public Flowable<?> runNode(Context context, Object nodeInput) {
-        return fn.apply(context, nodeInput);
-      }
-    };
-  }
-
-  private static String asText(Object nodeInput) {
-    if (nodeInput instanceof Content content && content.text() != null) {
-      return content.text();
-    }
-    return nodeInput != null ? nodeInput.toString() : "";
-  }
-
   public static Workflow create() {
     Node taskANode =
-        node("task_A_node", (ctx, input) -> Flowable.just("Summary: " + asText(input).trim()));
+        FunctionNodes.of(
+            "task_A_node", String.class, String.class, (ctx, text) -> "Summary: " + text.trim());
 
     Node taskBNode =
-        node("task_B_node", (ctx, summary) -> Flowable.just(((String) summary).toUpperCase()));
+        FunctionNodes.of(
+            "task_B_node", String.class, String.class, (ctx, summary) -> summary.toUpperCase());
 
-    Node taskCNode = node("task_C_node", (ctx, shouted) -> Flowable.just(shouted + " (done)"));
+    Node taskCNode =
+        FunctionNodes.of(
+            "task_C_node", String.class, String.class, (ctx, shouted) -> shouted + " (done)");
 
     return Workflow.builder()
         .name("sequential_workflow")
