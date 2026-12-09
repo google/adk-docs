@@ -26,15 +26,13 @@ package graphs.routes;
 //                          critic --DONE--> finalize
 
 // --8<-- [start:loop-escalation]
-import com.google.adk.agents.Context;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.google.adk.workflow.FunctionNodes;
 import com.google.adk.workflow.Node;
 import com.google.adk.workflow.Route;
 import com.google.adk.workflow.Workflow;
-import com.google.genai.types.Content;
-import io.reactivex.rxjava3.core.Flowable;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
 public final class LoopEscalationExample {
@@ -42,67 +40,53 @@ public final class LoopEscalationExample {
   /** The critic is satisfied once the draft has at least this many bullets. */
   private static final int REQUIRED_BULLETS = 3;
 
-  private static Node node(String name, BiFunction<Context, Object, Flowable<?>> fn) {
-    return new Node() {
-      @Override
-      public String name() {
-        return name;
-      }
-
-      @Override
-      public Flowable<?> runNode(Context context, Object nodeInput) {
-        return fn.apply(context, nodeInput);
-      }
-    };
-  }
-
-  private static String asText(Object nodeInput) {
-    if (nodeInput instanceof Content content && content.text() != null) {
-      return content.text();
-    }
-    return nodeInput != null ? nodeInput.toString() : "";
-  }
+  private static final TypeReference<List<String>> BULLETS = new TypeReference<>() {};
 
   public static Workflow create() {
     // The draft is its list of bullets; the topic is kept in session state.
     Node seedDraft =
-        node(
+        FunctionNodes.of(
             "seed_draft",
-            (ctx, input) -> {
-              String topic = asText(input).trim();
+            String.class,
+            BULLETS,
+            (ctx, text) -> {
+              String topic = text.trim();
               ctx.state().put("topic", topic);
-              return Flowable.just(List.of(topic + " — point 1"));
+              return List.of(topic + " — point 1");
             });
 
     Node critic =
-        node(
+        FunctionNodes.of(
             "critic",
-            (ctx, input) -> {
-              List<?> bullets = (List<?>) input;
+            BULLETS,
+            BULLETS,
+            (ctx, bullets) -> {
               String route = bullets.size() >= REQUIRED_BULLETS ? "DONE" : "REVISE";
               ctx.routes(List.of(new Route.Tag(route)));
-              return Flowable.just(bullets);
+              return bullets;
             });
 
     Node refine =
-        node(
+        FunctionNodes.of(
             "refine",
-            (ctx, input) -> {
-              List<?> bullets = (List<?>) input;
-              List<Object> updated = new ArrayList<>(bullets);
+            BULLETS,
+            BULLETS,
+            (ctx, bullets) -> {
+              List<String> updated = new ArrayList<>(bullets);
               updated.add(ctx.state().get("topic") + " — point " + (bullets.size() + 1));
-              return Flowable.just(List.copyOf(updated));
+              return updated;
             });
 
     Node finalize =
-        node(
+        FunctionNodes.of(
             "finalize",
-            (ctx, input) -> {
-              List<?> bullets = (List<?>) input;
-              String body =
-                  bullets.stream().map(b -> "  • " + b).collect(Collectors.joining("\n"));
-              return Flowable.just("Approved after " + bullets.size() + " bullets:\n" + body);
-            });
+            BULLETS,
+            String.class,
+            (ctx, bullets) ->
+                "Approved after "
+                    + bullets.size()
+                    + " bullets:\n"
+                    + bullets.stream().map(b -> "  • " + b).collect(Collectors.joining("\n")));
 
     return Workflow.builder()
         .name("loop_workflow")
