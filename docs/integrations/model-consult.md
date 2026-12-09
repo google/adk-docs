@@ -25,7 +25,7 @@ Model Consult lets an agent use the benefits of both. The agent runs on a fast e
 
 - ADK Python v2.11.0 or later.
 - Access to two models: a lower-cost executor model and a stronger advisor model, such as Gemini Flash and Gemini Pro hosted on Google Cloud.
-- Model credentials configured for ADK: either a Google Cloud project with the Vertex AI API enabled, or a Gemini API key.
+- Model credentials configured for ADK: either a Google Cloud project with the Gemini platform API enabled, or a Gemini API key.
 
 ## Installation
 

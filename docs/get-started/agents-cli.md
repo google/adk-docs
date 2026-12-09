@@ -66,7 +66,7 @@ GEMINI_API_KEY=YOUR_API_KEY
 ```
 
 Comment out the three `GOOGLE_CLOUD_*` lines in the same file so the SDK uses
-your key instead of Vertex AI.
+your key instead of Google Cloud.
 
 ??? note "Using Google Cloud Agent Platform instead"
 

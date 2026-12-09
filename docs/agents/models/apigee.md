@@ -88,7 +88,7 @@ endpoint. For a full code example using the Apigee proxy, see
 
 ## Compatibility with OpenAI
 
-The `CompletionsHTTPClient` is a generic HTTP client designed for compatibility with the OpenAI API format. It allows you to route requests through proxies (such as Apigee) that expect standard OpenAI-compatible `/chat/completions` endpoints, rather than native Gemini or Vertex AI protocols. This client handles:
+The `CompletionsHTTPClient` is a generic HTTP client designed for compatibility with the OpenAI API format. It allows you to route requests through proxies (such as Apigee) that expect standard OpenAI-compatible `/chat/completions` endpoints, rather than native Gemini or Google Cloud protocols. This client handles:
 
 - **Payload construction**: Converts LlmRequest objects into the format required by OpenAI-compatible APIs.
 - **Response handling**: Manages streaming and non-streaming responses from the proxy.

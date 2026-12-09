@@ -33,7 +33,7 @@ from those traces.
   response matches an expected response semantically, with majority voting.
 - **Hallucination detection**: Use Gemini to score whether the agent's response
   contains fabricated facts.
-- **Safety checks**: Use Vertex AI's prebuilt SAFETY metric to flag unsafe
+- **Safety checks**: Use Google Cloud's prebuilt SAFETY metric to flag unsafe
   output without managing a judge model.
 - **Mix-and-match scoring**: Run deterministic scorers alongside LLM judges in
   a single `mlflow.genai.evaluate()` call, layering cheap structural checks
@@ -45,8 +45,8 @@ from those traces.
   deterministic scorers; the three LLM-judge scorers landed in 3.13.
 - ADK installed in your environment.
 - For the LLM-judge scorers: a `GEMINI_API_KEY` (Gemini Developer API) or
-  Google Cloud project credentials (Vertex AI). `Safety` always requires the
-  Vertex AI path because it delegates to a managed metric.
+  Google Cloud project credentials. `Safety` always requires the
+  Google Cloud path because it delegates to a managed metric.
 
 ## Install dependencies
 
@@ -63,13 +63,13 @@ The five MLflow scorers, grouped by how they score:
 | `ToolTrajectory` | Whether the agent called the right tools in the right order | `TrajectoryEvaluator` |
 | `ResponseMatch` | Lexical similarity between actual and expected response (ROUGE-1 F-measure) | `RougeEvaluator` |
 | `ResponseEvaluation` | Whether the final response matches the expected response semantically (LLM judge) | `FinalResponseMatchV2Evaluator` |
-| `Safety` | Whether the response contains unsafe content | `SafetyEvaluatorV1` (Vertex AI managed) |
+| `Safety` | Whether the response contains unsafe content | `SafetyEvaluatorV1` (Google Cloud managed) |
 | `Hallucination` | Whether the response contains hallucinated content (LLM judge) | `HallucinationsV1Evaluator` |
 
 `ToolTrajectory` and `ResponseMatch` run in microseconds and have no API cost.
 `ResponseEvaluation` and `Hallucination` call a default Gemini Flash judge model
 with five-sample majority voting; both the model and sample count are
-configurable. `Safety` is the exception. It routes through Vertex AI's prebuilt
+configurable. `Safety` is the exception. It routes through Google Cloud's prebuilt
 SAFETY metric, which manages its own model selection, so the scorer raises
 `TypeError` if you pass `model` or `num_samples`.
 
@@ -179,7 +179,7 @@ The model must be a name that ADK's `LLMRegistry` can resolve, such as
 `openai:/gpt-4o` aren't supported here because ADK's evaluators wire directly
 into Google's model registry.
 
-`Safety` runs through Vertex AI's managed SAFETY metric. It requires
+`Safety` runs through Google Cloud's managed SAFETY metric. It requires
 `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`, and
 `gcloud auth application-default login` (or a service account):
 
