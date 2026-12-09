@@ -38,8 +38,7 @@ public final class BranchesExample {
 
   public static Workflow create() {
     Node taskANode =
-        FunctionNodes.of(
-            "task_A_node", Content.class, String.class, (ctx, message) -> message.text().trim());
+        FunctionNodes.of("task_A_node", String.class, String.class, (ctx, text) -> text.trim());
 
     // Routes to task B or C based on nodeInput.
     Node router =
