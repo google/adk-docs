@@ -964,7 +964,8 @@ them.
     log-probabilities, which can be overconfident. Validate your thresholds
     against an evaluation dataset before relying on them.
 -   **Full model turn per call:** Each `LlmClassifier` call makes a full model
-    request, so its latency and token usage match other non-streaming calls to
+    request, including generated prompt instructions and response schemas, so
+    its latency and token usage are comparable to other non-streaming calls to
     the same model. Dedicated decision models can answer classification
     questions without generating free-form text.
 -   **Prompt injection risk:** Although `LlmClassifier` instructs the model to
