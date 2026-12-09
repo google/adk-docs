@@ -795,7 +795,9 @@ Because `LlmClassifier` implements the shared classifier interface, named
 start with any LLM you already have configured and later swap to a dedicated
 decision model or your own custom classifier implementation without changing
 downstream code or workflow nodes. Dedicated decision models return
-classification answers without generating free-form text.
+classification answers without generating free-form text; built-in dedicated
+decision model implementations vary by language SDK, or you can implement the
+shared classifier interface directly.
 
 ### Classify structured inputs and tune generation settings
 
