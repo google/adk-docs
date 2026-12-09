@@ -398,9 +398,9 @@ A sequential route runs each node once, in the listed order.
     `route(r -> ...)` block maps each route value to the node that handles
     it. Route values can be strings (`Route.Tag`), integers (`Route.Num`),
     or booleans (`Route.Flag`). An `r.otherwise(node)` entry matches when
-no other route on the same source node matches. A branch target can be
-any `Node`: in this example, `taskBNode` is an `LlmAgent` and
-`taskCNode` is a `FunctionNode` built with `FunctionNodes.of(...)`.
+    no other route on the same source node matches. A branch target can be
+    any `Node`: in this example, `taskBNode` is an `LlmAgent` and
+    `taskCNode` is a `FunctionNode` built with `FunctionNodes.of(...)`.
 
     ```java
     --8<-- "examples/java/snippets/src/main/java/graphs/routes/BranchesExample.java:branches"
