@@ -35,7 +35,7 @@ built-in URL validation checks to help mitigate server-side request forgery
   TypeScript tool requires Node.js networking modules and runs only in Node.js
   environments.
 - Model credentials configured for ADK, such as a Gemini API key in
-  `GOOGLE_API_KEY`, or a Google Cloud project with the Agent Platform API
+  `GOOGLE_API_KEY`, or a Google Cloud project with the Gemini platform API
   enabled.
 
 ## Installation

@@ -102,12 +102,10 @@ in your agents:
 
 ## Gemini model authentication
 
-When using an AI model through a service, such as the Gemini API or Gemini
-Enterprise Agent Platform on Google Cloud, you must provide an API key or
-authenticate with the service. The most direct way to provide this information
+When using an AI model through a service, such as the Gemini API or Google
+Cloud, you must provide an API key or authenticate with the service. The most direct way to provide this information
 is to use environment variables or an `.env` file. The following examples show
-the most common way to configure an agent for use with the Gemini API or Gemini
-Enterprise Agent Platform.
+the most common way to configure an agent for use with the Gemini API or Google Cloud.
 
 === "Gemini API"
 
@@ -116,7 +114,7 @@ Enterprise Agent Platform.
     GOOGLE_API_KEY="PASTE_YOUR_GEMINI_API_KEY_HERE"
     ```
 
-=== "Google Cloud Agent Platform"
+=== "Google Cloud"
 
     ```
     # .env configuration file
@@ -126,8 +124,8 @@ Enterprise Agent Platform.
     ```
 
 For more details on connecting ADK agents to Google Cloud hosted models and services,
-including Gemini Enterprise Agent Platform, see the
-[Connect to Google Cloud and Agent Platform](/get-started/google-cloud/) guide.
+including Google Cloud, see the
+[Connect to Google Cloud](/get-started/google-cloud/) guide.
 
 ## Voice and video streaming support
 
@@ -136,7 +134,7 @@ models that support the Live API. You can find the **model ID(s)** that
 support the Gemini Live API in the documentation:
 
 - [Google AI Studio: Gemini Live API](https://ai.google.dev/gemini-api/docs/models#live-api)
-- [Agent Platform: Gemini Live API](https://cloud.google.com/vertex-ai/generative-ai/docs/live-api)
+- [Google Cloud: Gemini Live API](https://cloud.google.com/vertex-ai/generative-ai/docs/live-api)
 
 ## Gemini Interactions API {#interactions-api}
 

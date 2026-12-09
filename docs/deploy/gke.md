@@ -17,7 +17,7 @@ command line tool.
 The following example shows you how to deploy a simple agent to GKE. The Python agent is a
 FastAPI application that uses `Gemini Flash` as the LLM. The Go agent uses the
 ADK launcher and a statically-linked binary in a minimal container. You can
-use Agent Platform or AI Studio as the LLM provider with the environment
+use Google Cloud or AI Studio as the LLM provider with the environment
 variable `GOOGLE_GENAI_USE_ENTERPRISE`.
 
 ## Set environment variables
@@ -344,8 +344,8 @@ Use the `capital_agent` example defined on the [LLM agents](../agents/llm-agents
         }
         ```
 
-        To use Agent Platform instead of AI Studio, set `genai.ClientConfig` to use
-        the Agent Platform backend:
+        To use Google Cloud instead of AI Studio, set `genai.ClientConfig` to use
+        the Google Cloud backend:
 
         ```go
         model, err := gemini.NewModel(ctx, "gemini-flash-latest", &genai.ClientConfig{
@@ -449,9 +449,9 @@ gcloud artifacts docker images list \
   --project=$GOOGLE_CLOUD_PROJECT
 ```
 
-### Configure Kubernetes service account for Agent Platform
+### Configure Kubernetes service account for Google Cloud
 
-If your agent uses Agent Platform, you need to create a Kubernetes service
+If your agent uses Google Cloud, you need to create a Kubernetes service
 account with the necessary permissions. This example creates a service account
 named `adk-agent-sa` and binds it to the `Agent Platform User` role.
 
@@ -610,9 +610,9 @@ Before you begin, ensure you have the following set up:
 
    * **Logs Writer**  (`roles/logging.logWriter`): To allow Cloud Build to write build logs to Cloud Logging.
 
-### Configure Workload Identity for Agent Platform
+### Configure Workload Identity for Google Cloud
 
-If your agent uses Agent Platform, the workload running in your cluster needs permission to call the Agent Platform API. Unlike the manual path, `adk deploy gke` generates a manifest that uses the `default` Kubernetes service account in the `default` namespace. Grant the `Agent Platform User` role to that service account through Workload Identity so the agent can access models such as Gemini.
+If your agent uses Google Cloud, the workload running in your cluster needs permission to call the Gemini platform API. Unlike the manual path, `adk deploy gke` generates a manifest that uses the `default` Kubernetes service account in the `default` namespace. Grant the `Agent Platform User` role to that service account through Workload Identity so the agent can access models such as Gemini.
 
 !!! tip "Skip if using AI Studio"
 
@@ -849,13 +849,11 @@ These are some common issues you might encounter when deploying your agent to GK
 ### 403 Permission Denied for Gemini's models
 
 This usually means that the Kubernetes service account does not have the
-necessary permission to access the Agent Platform API. Ensure that you have
+necessary permission to access the Gemini platform API. Ensure that you have
 created the service account and bound it to the `Agent Platform User` role as
-described in the [Configure Kubernetes Service Account for Agent
-Platform](#configure-kubernetes-service-account-for-agent-platform) section.
+described in the [Configure Kubernetes Service Account for Google Cloud](#configure-kubernetes-service-account-for-google-cloud) section.
 If you deployed with `adk deploy gke`, bind the `default` service account
-instead, as described in the [Configure Workload Identity for Agent
-Platform](#configure-workload-identity-for-agent-platform) section. If you
+instead, as described in the [Configure Workload Identity for Google Cloud](#configure-workload-identity-for-google-cloud) section. If you
 are using AI Studio, ensure that you have set the `GOOGLE_API_KEY` environment
 variable in the deployment manifest and it is valid.
 

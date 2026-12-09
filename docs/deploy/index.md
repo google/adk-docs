@@ -12,7 +12,7 @@ from your local development machine to a scalable and reliable environment.
 Your ADK agent can be deployed to a range of different environments based
 on your needs for production readiness or custom flexibility:
 
-### Agent Runtime on Agent Platform
+### Agent Runtime on Google Cloud
 
 [Agent Runtime](agent-runtime/index.md) is a fully managed auto-scaling service on Google Cloud
 specifically designed for deploying, managing, and scaling AI agents built with

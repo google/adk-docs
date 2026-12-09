@@ -107,7 +107,7 @@ write agent behavior instead of streaming infrastructure.
 | Reconnection | Manual | [Automatic session resumption](sessions.md#session-resumption) |
 | Events | Custom structures | [Unified event model](events.md) |
 | Async coordination | Manual | [`LiveRequestQueue` + `run_live()`](sessions.md) |
-| Session persistence | Manual | [SQL, Agent Platform, in-memory](../sessions/index.md) |
+| Session persistence | Manual | [SQL, Google Cloud, in-memory](../sessions/index.md) |
 | Multi-agent | Not available | [Workflows, sub-agents, transfer](workflows.md) |
 
 ## Demos and resources

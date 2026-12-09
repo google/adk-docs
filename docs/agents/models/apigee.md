@@ -7,7 +7,7 @@
 [Apigee](https://docs.cloud.google.com/apigee/docs/api-platform/get-started/what-apigee)
 provides a powerful [AI Gateway](https://cloud.google.com/solutions/apigee-ai),
 transforming how you manage and govern your generative AI model traffic. By
-exposing your AI model endpoint (like Agent Platform or the Gemini API) through an
+exposing your AI model endpoint (like Google Cloud or the Gemini API) through an
 Apigee proxy, you immediately gain enterprise-grade capabilities:
 
 - **Model Safety:** Implement security policies like Model Armor for threat protection.
@@ -18,7 +18,7 @@ Apigee proxy, you immediately gain enterprise-grade capabilities:
 
 - **Monitoring & Visibility:** Get granular monitoring, analysis, and auditing of all your AI requests.
 
-   The `ApigeeLlm` wrapper is designed for use with Agent Platform
+   The `ApigeeLlm` wrapper is designed for use with Google Cloud
    and the Gemini API (generateContent). We are continually expanding support for
    other models and interfaces. For OpenAI compatible models, including self-hosted or 
    other providers, use the `CompletionsHTTPClient` to route traffic through your Apigee proxy.

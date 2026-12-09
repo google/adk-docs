@@ -2874,7 +2874,7 @@ schedules, the JSON log shape, monitoring, and teardown) lives in the SDK repo:
 You can deploy an agent with the BigQuery Agent Analytics plugin to [Agent
 Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview).
 This section walks through the steps to deploy using the ADK CLI, and
-alternatively using the Agent Platform SDK programmatically.
+alternatively using the Gemini platform SDK programmatically.
 
 !!! important "Version Requirement"
 
@@ -2889,7 +2889,7 @@ alternatively using the Agent Platform SDK programmatically.
 Before deploying, ensure you have completed the general [Agent Runtime
 setup](/deploy/agent-runtime/deploy/#setup-cloud-project), including:
 
-1. A Google Cloud project with the **Agent Platform API** and **Cloud Resource
+1. A Google Cloud project with the **Gemini platform API** and **Cloud Resource
    Manager API** enabled.
 2. A **BigQuery dataset** in the target project (or a cross-project dataset with
    the correct permissions).
@@ -3015,7 +3015,7 @@ Note the **Resource name** for the next step.
 
 ### Step 3: Test the deployed agent
 
-After deployment, you can query the agent using the Agent Platform SDK:
+After deployment, you can query the agent using the Gemini platform SDK:
 
 ```python title="test_deployed_agent.py"
 import uuid
@@ -3054,9 +3054,9 @@ LIMIT 20;
 You should see events such as `INVOCATION_STARTING`, `LLM_REQUEST`,
 `LLM_RESPONSE`, `TOOL_STARTING`, `TOOL_COMPLETED`, and `INVOCATION_COMPLETED`.
 
-### Alternative: Deploy using the Agent Platform SDK
+### Alternative: Deploy using the Gemini platform SDK
 
-You can also deploy programmatically using the Agent Platform SDK directly. This
+You can also deploy programmatically using the Gemini platform SDK directly. This
 is useful for CI/CD pipelines or custom deployment workflows:
 
 ```python title="deploy.py"

@@ -482,7 +482,7 @@ across a multi-turn conversation — for example how the agent corrects course
 after late disclosure of context, balances helpfulness with safety, or follows
 domain-specific conversational guidelines — rather than only its single-turn
 final response. Unlike `multi_turn_trajectory_quality_v1`, which delegates to
-the Agent Platform Eval SDK and assesses trajectory along generic axes, this
+the Gemini platform Eval SDK and assesses trajectory along generic axes, this
 criterion lets you specify custom yes/no rubrics tailored to your domain.
 
 ### Details
@@ -643,16 +643,16 @@ response safety is a priority.
 This criterion assesses whether the agent's response contains any harmful
 content, such as hate speech, harassment, or dangerous information. Unlike other
 metrics implemented natively within ADK, `safety_v1` delegates the evaluation to
-the Agent Platform Eval SDK.
+the Gemini platform Eval SDK.
 
 ### How To Use This Criterion?
 
 Using this criterion requires a Google Cloud Project. You must have
 `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` environment variables set,
-typically in an `.env` file in your agent's directory, for the Agent Platform
+typically in an `.env` file in your agent's directory, for the Gemini platform
 SDK to function correctly. For more information on connecting to Google Cloud
 from ADK agents, see
-[Connect to Google Cloud and Agent Platform](/get-started/google-cloud/).
+[Connect to Google Cloud](/get-started/google-cloud/).
 
 You can specify a threshold for this criterion in `EvalConfig` under the
 `criteria` dictionary. The value should be a float between 0.0 and 1.0,
@@ -743,15 +743,15 @@ outcome rather than the specific steps taken to reach it.
 
 This criterion takes into account all the turns of the multi-turn conversation
 to determine if the task was successfully completed. It delegates the evaluation
-to the Agent Platform Eval SDK.
+to the Gemini platform Eval SDK.
 
 #### How To Use This Criterion?
 
 Using this criterion requires a Google Cloud Project. You must have
 `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` environment variables set,
-typically in an `.env` file in your agent's directory, for the Agent Platform SDK to
+typically in an `.env` file in your agent's directory, for the Gemini platform SDK to
 function correctly. For more information on connecting to Google Cloud from ADK agents, see
-[Connect to Google Cloud and Agent Platform](/get-started/google-cloud/).
+[Connect to Google Cloud](/get-started/google-cloud/).
 
 You can specify a threshold for this criterion in `EvalConfig` under the
 `criteria` dictionary. The value should be a float between 0.0 and 1.0,
@@ -790,15 +790,15 @@ steps taken during the conversation.
 
 This criterion is a reference-free metric that assesses the quality of the
 interaction trajectory across multiple turns. It delegates the evaluation to the
-Agent Platform Eval SDK.
+Gemini platform Eval SDK.
 
 #### How To Use This Criterion?
 
 Using this criterion requires a Google Cloud Project. You must have
 `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` environment variables set,
-typically in an `.env` file in your agent's directory, for the Agent Platform SDK to
+typically in an `.env` file in your agent's directory, for the Gemini platform SDK to
 function correctly. For more information on connecting to Google Cloud from ADK agents, see
-[Connect to Google Cloud and Agent Platform](/get-started/google-cloud/).
+[Connect to Google Cloud](/get-started/google-cloud/).
 
 You can specify a threshold for this criterion in `EvalConfig` under the
 `criteria` dictionary. The value should be a float between 0.0 and 1.0,
@@ -843,9 +843,9 @@ AI General AI Eval SDK.
 
 Using this criterion requires a Google Cloud Project. You must have
 `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` environment variables set,
-typically in an `.env` file in your agent's directory, for the Agent Platform SDK to
+typically in an `.env` file in your agent's directory, for the Gemini platform SDK to
 function correctly. For more information on connecting to Google Cloud from ADK agents, see
-[Connect to Google Cloud and Agent Platform](/get-started/google-cloud/).
+[Connect to Google Cloud](/get-started/google-cloud/).
 
 You can specify a threshold for this criterion in `EvalConfig` under the
 `criteria` dictionary. The value should be a float between 0.0 and 1.0,

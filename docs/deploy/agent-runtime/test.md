@@ -11,7 +11,7 @@ runtime environment. Before using these instructions, you need to have completed
 the deployment of your agent to the Agent Runtime environment using one
 of the [available methods](/deploy/agent-runtime/). This guide shows you
 how to view, interact, and test your deployed agent through the Google Cloud
-Console, and interact with the agent using REST API calls or the Agent Platform SDK
+Console, and interact with the agent using REST API calls or the Gemini platform SDK
 for Python.
 
 ## View deployed agent in Cloud Console
@@ -33,8 +33,8 @@ You need the address and resource identification for your project (`PROJECT_ID`,
 `LOCATION_ID`, `RESOURCE_ID`) to be able to test your deployment. You can use Cloud
 Console or the `gcloud` command line tool to find this information.
 
-??? note "Agent Platform express mode API key"
-    If you are using Agent Platform express mode, you can skip this step and use your API key.
+??? note "Google Cloud express mode API key"
+    If you are using Google Cloud express mode, you can skip this step and use your API key.
 
 To find your project information with Google Cloud Console:
 
@@ -92,7 +92,7 @@ To send a REST call and get a response from deployed agent:
             "https://$(LOCATION_ID)-aiplatform.googleapis.com/v1/projects/$(PROJECT_ID)/locations/$(LOCATION_ID)/reasoningEngines"
         ```
 
-    === "Agent Platform express mode"
+    === "Google Cloud express mode"
 
         ```shell
         curl -X GET \
@@ -133,7 +133,7 @@ To test interaction with the deployed agent via REST:
             -d '{"class_method": "async_create_session", "input": {"user_id": "u_123"},}'
         ```
 
-    === "Agent Platform express mode"
+    === "Google Cloud express mode"
 
         ```shell
         curl \
@@ -179,7 +179,7 @@ To test interaction with the deployed agent via REST:
         }'
         ```
 
-    === "Agent Platform express mode"
+    === "Google Cloud express mode"
 
         ```shell
         curl \

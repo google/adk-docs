@@ -260,10 +260,10 @@ Example of a custom persona definition:
 
 ## Generate evaluation cases via user simulation
 
-Writing evaluation cases manually can be time-consuming and may not cover all potential failure modes. ADK provides a command to automatically generate diverse and realistic conversation scenarios based on your agent's definition using the Agent Platform Eval SDK.
+Writing evaluation cases manually can be time-consuming and may not cover all potential failure modes. ADK provides a command to automatically generate diverse and realistic conversation scenarios based on your agent's definition using the Gemini platform Eval SDK.
 
-!!! warning "Prerequisites: Agent Platform Credentials"
-    Generating evaluation cases uses the [Vertex Gen AI Evaluation Service API](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-overview). You must have a Google Cloud project with the Agent Platform API enabled and valid Application Default Credentials (ADC) configured in your environment.
+!!! warning "Prerequisites: Google Cloud Credentials"
+    Generating evaluation cases uses the [Vertex Gen AI Evaluation Service API](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-overview). You must have a Google Cloud project with the Gemini platform API enabled and valid Application Default Credentials (ADC) configured in your environment.
 
 
 ### Command Syntax

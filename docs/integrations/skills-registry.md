@@ -39,7 +39,7 @@ Rather than statically injecting every available skill into your agent's context
     Since the GCP Skill Registry interacts with Google Cloud services using the Gemini platform SDK, agents running in sandboxed environments without outbound network access to Google Cloud endpoints will fail to reach the registry. Ensure proper network access is configured, or else the system falls back to local, filesystem-loaded skills.
 
 For more information on connecting to Google Cloud from ADK agents, see
-[Connect to Google Cloud and Agent Platform](/get-started/google-cloud/).
+[Connect to Google Cloud](/get-started/google-cloud/).
 
 ## Installation
 

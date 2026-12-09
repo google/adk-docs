@@ -1,18 +1,18 @@
-# Agent Platform hosted models for ADK agents
+# Google Cloud hosted models for ADK agents
 
 For enterprise-grade scalability, reliability, and integration with Google
-Cloud's MLOps ecosystem, you can use models deployed to Agent Platform Endpoints.
+Cloud's MLOps ecosystem, you can use models deployed to Google Cloud endpoints.
 This includes models from Model Garden or your own fine-tuned models.
 
-**Integration Method:** Pass the full Agent Platform Endpoint resource string
+**Integration Method:** Pass the full Google Cloud endpoint resource string
 (`projects/PROJECT_ID/locations/LOCATION/endpoints/ENDPOINT_ID`) directly to the
 `model` parameter of `LlmAgent`.
 
-## Agent Platform Setup
+## Google Cloud Setup
 
 For more details on connecting ADK agents to Google Cloud hosted models and services,
-including Gemini Enterprise Agent Platform, see the
-[Connect to Google Cloud and Agent Platform](/get-started/google-cloud/) guide.
+including Google Cloud, see the
+[Connect to Google Cloud](/get-started/google-cloud/) guide.
 
 ## Model Garden Deployments
 
@@ -78,7 +78,7 @@ to an endpoint.
 </div>
 
 Deploying your fine-tuned models (whether based on Gemini or other architectures
-supported by Agent Platform) results in an endpoint that can be used directly.
+supported by Google Cloud) results in an endpoint that can be used directly.
 
 **Example:**
 
@@ -121,36 +121,36 @@ supported by Agent Platform) results in an endpoint that can be used directly.
         .build();
     ```
 
-## Anthropic Claude on Agent Platform {#anthropic-claude}
+## Anthropic Claude on Google Cloud {#anthropic-claude}
 
 <div class="language-support-tag">
     <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.2.0</span><span class="lst-typescript">TypeScript v2.4.0</span><span class="lst-go">Go v2.7.0</span><span class="lst-java">Java v0.1.0</span><span class="lst-kotlin">Kotlin v1.4.0</span>
 </div>
 
 Some providers, like Anthropic, make their models available directly through
-Agent Platform. To set up and use Claude models on Agent Platform, including
+Google Cloud. To set up and use Claude models on Google Cloud, including
 extended thinking and prompt caching, see
-[Connect through Agent Platform](/agents/models/anthropic/#connect-through-agent-platform)
+[Connect through Google Cloud](/agents/models/anthropic/#connect-through-agent-platform)
 in the Claude models guide.
 
-## Open Models on Agent Platform {#open-models}
+## Open Models on Google Cloud {#open-models}
 
 <div class="language-support-tag">
     <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-java">Java v0.1.0</span>
 </div>
 
-Agent Platform offers a curated selection of open-source models, such as Meta Llama, through Model-as-a-Service (MaaS). These models are accessible via managed APIs, allowing you to deploy and scale without managing the underlying infrastructure. For a full list of available options, see the [Agent Platform open models for MaaS](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/maas/use-open-models#open-models) documentation.
+Google Cloud offers a curated selection of open-source models, such as Meta Llama, through Model-as-a-Service (MaaS). These models are accessible via managed APIs, allowing you to deploy and scale without managing the underlying infrastructure. For a full list of available options, see the [Google Cloud open models for MaaS](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/maas/use-open-models#open-models) documentation.
 
 === "Python"
 
-    You can use the [LiteLLM](https://docs.litellm.ai/) library to access open models like Meta's Llama on Agent Platform MaaS
+    You can use the [LiteLLM](https://docs.litellm.ai/) library to access open models like Meta's Llama on Google Cloud MaaS
 
     **Integration Method:** Use the `LiteLlm` wrapper class and set it
     as the `model` parameter of `LlmAgent`. Make sure you go through the [LiteLLM model connector for ADK agents](/agents/models/litellm/#litellm-model-connector-for-adk-agents) documentation on how to use LiteLLM in ADK
 
     **Setup:**
 
-    1. **Agent Platform Environment:** Ensure the consolidated Agent Platform setup (ADC, Env
+    1. **Google Cloud Environment:** Ensure the consolidated Google Cloud setup (ADC, Env
        Vars, `GOOGLE_GENAI_USE_ENTERPRISE=TRUE`) is complete.
 
     2. **Install LiteLLM:** ADK requires `litellm>=1.84`.
