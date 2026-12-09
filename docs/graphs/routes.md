@@ -1,7 +1,7 @@
 # Build graph routes for agent workflows
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v1.5.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 Graph-based workflows in ADK define agent logic as a graph of execution nodes
@@ -153,9 +153,7 @@ objects.
     In ADK Kotlin, the `node()` factory creates a `FunctionNode` from a
     suspending block that takes `(context, input)` and returns the node's
     output. The type arguments set the input and output port types, and the
-    successor node receives the returned value as its typed input. The
-    workflow APIs are experimental, so the file opts in with
-    `@file:OptIn(ExperimentalWorkflowApi::class)`:
+    successor node receives the returned value as its typed input:
 
     ```kotlin
     --8<-- "examples/kotlin/snippets/graphs/routes/FunctionNode.kt:function-node"
@@ -297,6 +295,10 @@ A sequential route runs each node once, in the listed order.
     -   `workflow.BoolRoute(true)` — matches a boolean value
     -   `workflow.Default` — matches when no other route on the same source
         node matches
+
+    ADK Go compares routes as strings, so a node emits integer and boolean
+    route values in their string form, such as `Routes: []string{"2"}` for
+    `workflow.IntRoute(2)` or `[]string{"true"}` for `workflow.BoolRoute(true)`.
 
     The following pattern is the Go equivalent of the Python router:
 
@@ -544,6 +546,15 @@ accomplish this goal.
 
     ```go
     --8<-- "examples/go/snippets/graphs/routes/main.go:nested-workflows"
+    ```
+
+    To nest a graph without wrapping it in an agent, create the node directly
+    with `workflow.NewWorkflowNode`. Its output is the output of the inner
+    graph's single terminal node (if multiple terminal nodes produce output,
+    the workflow fails with `workflow.ErrMultipleOutputs`):
+
+    ```go
+    --8<-- "examples/go/snippets/graphs/routes/main.go:workflow-node"
     ```
 
 === "Kotlin"
