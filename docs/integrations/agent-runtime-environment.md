@@ -39,7 +39,9 @@ shell tools or remote browser automation, use the
     The `AgentEngineEnvironment` class is an experimental release gated by the
     `AGENT_ENGINE_SANDBOX_ENVIRONMENT` feature flag, which is enabled by
     default. The `ComputerUseToolset` and Gemini Computer Use models are also in
-    Preview. These features have limitations. Do not use them in production.
+    Preview. These features have limitations. Do not use them in production. See
+    the Google Cloud [launch stage descriptions](https://cloud.google.com/products#product-launch-stages).
+    
 
 ## Use cases
 
