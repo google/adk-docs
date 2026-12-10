@@ -45,7 +45,7 @@ To discover MCP servers at runtime instead of using fixed endpoint URLs, see
 
 - For Google Cloud servers, the MCP Tool User role (`roles/mcp.toolUser`) for
   the account the agent runs as, plus the roles the tools need on the service
-  itself, such as BigQuery Data Viewer and BigQuery Job User:
+  itself, such as BigQuery Data Viewer, BigQuery Job User, and Logs Viewer:
 
     ```bash
     gcloud projects add-iam-policy-binding PROJECT_ID \
