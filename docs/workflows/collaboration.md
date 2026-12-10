@@ -28,12 +28,6 @@ available for collaboration modes:
 This guide covers how to use modes for your subagents and how these modes impact
 agent behavior.
 
-!!! warning "Disabled: Task mode in graph-based workflows"
-
-    The collaborative mode `task` behavior is disabled for use in
-    graph-based workflows in ADK Python v2.0.0. This feature
-    is expected to be re-enabled in a future release.
-
 ## Get started
 
 The following code example shows how to set operating modes for
