@@ -52,10 +52,26 @@ export OTEL_SERVICE_NAME="weather-agent"
 export OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT="SPAN_ONLY"
 ```
 
-The trace-specific variables send only traces, which is all Agnost AI stores.
+The trace-specific variables export only traces, leaving metrics and logs
+unconfigured for this endpoint.
 Setting `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` to `SPAN_ONLY`
-puts prompts, answers, and tool arguments on the spans. Without it, Agnost AI
-receives model and tool events with no content.
+enables capturing message content on GenAI semantic-convention spans. Under
+ADK's default v1 telemetry schema, recording content on inference spans with
+`SPAN_ONLY` also requires `OTEL_SEMCONV_STABILITY_OPT_IN="gen_ai_latest_experimental"`
+(see [Agent activity logging](/observability/logging/#capture-prompt-content-in-adk-web)).
+Separately, ADK-owned legacy spans are controlled by
+`ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS` (enabled by default unless set to
+`false`), and `AgnostPlugin` below always attaches `user.id` and turn messages
+to the active root span.
+
+!!! warning
+    Enabling `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT="SPAN_ONLY"`
+    and using `AgnostPlugin` (as well as ADK's default-on
+    `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS` for legacy spans) exports full user
+    prompts, agent responses, tool arguments and results, and `user.id` values
+    to Agnost AI. These payloads may contain sensitive data or PII. Review
+    Agnost AI's data handling policies and redact or filter sensitive fields
+    before using this setup in production.
 
 With these variables set, `adk web` and `adk api_server` export traces to
 Agnost AI. In your own process, call `maybe_set_otel_providers()` once at
@@ -63,10 +79,12 @@ startup.
 
 ## Observe
 
-ADK records `user.id` on log records rather than spans, and its root
-`invoke_workflow` span carries no message content. The `AgnostPlugin` below
-copies the user ID, the user's message, and the final answer onto that root
-span. It only sets span attributes and does not change how the agent runs.
+ADK does not set `user.id` or turn-level message content on the active root
+invocation span by default (for example, `invoke_workflow` when using
+telemetry schema v2 via `ADK_TELEMETRY_SCHEMA_VERSION_OPT_IN=2`). The
+`AgnostPlugin` below copies the user ID, the user's message, and the final
+answer onto the active root span. It only sets span attributes and does not
+change how the agent runs.
 
 ```python
 import asyncio
@@ -94,7 +112,7 @@ class AgnostPlugin(BasePlugin):
         super().__init__(name="agnost")
 
     async def on_user_message_callback(self, *, invocation_context, user_message):
-        span = trace.get_current_span()  # the root invoke_workflow span
+        span = trace.get_current_span()  # the active root span for this invocation
         span.set_attribute("user.id", invocation_context.session.user_id)
         span.set_attribute("gen_ai.input.messages", json.dumps(
             [{"role": "user", "parts": [{"type": "text", "content": _text(user_message)}]}]))
@@ -149,7 +167,8 @@ asyncio.run(main())
 When you serve an `App` with `adk web`, pass the plugin as
 `App(plugins=[AgnostPlugin()])` instead.
 
-Open **Conversations** in Agnost AI after a minute or two. Every `run_async`
+After the script completes and traces are ingested, open **Conversations** in
+Agnost AI. Every `run_async`
 call with the same `session_id` lands in the same conversation, attributed to
 `user-42`, with the user message, the answer, and a `get_weather` tool event.
 
