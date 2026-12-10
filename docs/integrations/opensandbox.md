@@ -131,7 +131,7 @@ The `timeout` parameter sets the lifetime of a sandbox the environment creates,
 in seconds. The default is 300 seconds, and the minimum is 60 seconds. Before
 each command the agent runs, the environment renews the sandbox lifetime, so a
 sandbox in active use does not expire. File reads and writes don't renew the
-lifetime.
+lifetime or recreate an expired sandbox; file calls fail until the next command runs.
 
 If the sandbox expires after a period without commands, the next command
 creates a new sandbox. The new sandbox does not contain the files or installed
@@ -168,7 +168,7 @@ The ***OpenSandboxEnvironment*** class supports the following parameters:
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `image` | `str` or `SandboxImageSpec` | `"python:3.11"` | Container image for a new sandbox. Can't be used with `snapshot_id`. |
+| image | str or SandboxImageSpec | "python:3.11" | Container image for a new sandbox, used when snapshot_id is None. Can't be used with snapshot_id. |
 | `snapshot_id` | `str` | `None` | Snapshot to create a new sandbox from, instead of an image. |
 | `sandbox_id` | `str` | `None` | ID of an existing sandbox to attach to, instead of creating one. |
 | `timeout` | `int` | `300` | Lifetime in seconds of a sandbox the environment creates. Must be at least 60. |
