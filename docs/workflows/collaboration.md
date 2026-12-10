@@ -60,24 +60,11 @@ a small team of subagents and assign them to a coordinator agent:
 
 === "Go"
 
-    In ADK Go v2.0.0, the `Mode` field on `llmagent.Config` accepts the same
-    mode strings as Python: `"chat"`, `"task"`, and `"single_turn"`. Declaring
-    `SubAgents` on the coordinator agent causes ADK to automatically generate
-    a delegation tool for each subagent, named after the subagent itself,
-    exactly as in Python.
-
     ```go
     --8<-- "examples/go/snippets/workflows/collaboration/main.go:get-started"
     ```
 
 === "Kotlin"
-
-    In ADK Kotlin v2.0.0, the `mode` parameter on `LlmAgent` accepts an
-    `AgentMode` enum value: `AgentMode.CHAT`, `AgentMode.TASK`, or
-    `AgentMode.SINGLE_TURN`. Listing `TASK` or `SINGLE_TURN` subagents in
-    `subAgents` causes ADK to automatically generate a delegation tool for each
-    subagent, named after the subagent itself. Pass the coordinator to
-    `App(appName = ..., rootNode = ...)` when running it with a runner.
 
     ```kotlin
     --8<-- "examples/kotlin/snippets/workflows/collaboration/CollaborationExample.kt:get-started"
@@ -96,7 +83,7 @@ Each collaboration mode has specific behaviors and limitations associated with
 it. The following table compares the attributes of a subagent configured with
 each mode:
 
-!!! warning "Caution: Mode only for subagents"
+!!! warning "Caution: Use ***Mode*** only on subagents"
 
     The ***mode*** setting is intended specifically for use with subagents invoked
     by a coordinator parent agent. Do not configure a root agent with the mode
