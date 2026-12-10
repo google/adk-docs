@@ -47,7 +47,7 @@ shell tools or remote browser automation, use the
   and file operations inside a managed Linux sandbox container in your Google
   Cloud project instead of on your local host.
 - **Persistent workspaces across pauses**: Keep files between turns and pause
-  the sandbox when idle so you stop consuming compute while preserving the
+  the sandbox when idle to stop active compute usage while preserving the
   filesystem for the next run.
 - **Hosted browser automation**: Automate multi-step web workflows inside a
   managed remote browser with per-session auto-created sandboxes and automatic
@@ -67,7 +67,8 @@ shell tools or remote browser automation, use the
   as `roles/aiplatform.user`. See
   [Connect to Google Cloud and Agent Platform](/get-started/google-cloud/).
 - For `AgentEngineSandboxComputer`: a service account with the
-  `roles/iam.serviceAccountTokenCreator` role to generate sandbox access tokens,
+  `roles/iam.serviceAccountTokenCreator` role (scoped to that service account
+  rather than the entire project) to generate sandbox access tokens,
   and a Gemini model that supports [Computer Use](/integrations/computer-use/).
 
 ## Installation
@@ -183,7 +184,7 @@ sessions helps you avoid cold-start delays and unexpected state loss.
    first tool call, so an agent that never invokes an environment tool creates
    no sandbox.
 3. **Pause and automatic resume**: Calling `close()` pauses the sandbox instead
-   of deleting it, keeping its files while stopping compute usage. When
+   of deleting it, keeping its files while stopping active compute usage. When
    `Runner.close()` shuts down the toolset, it closes the environment and pauses
    the sandbox. The next `initialize()` call resumes the paused sandbox. If a
    command arrives while another process or the service has paused the sandbox,
@@ -195,7 +196,9 @@ sessions helps you avoid cold-start delays and unexpected state loss.
    service default when you do not specify a timeout. Relative file paths
    resolve against `/workspace`, which `working_dir` returns, and in ADK Python
    `v2.16.0` or later, relative or `/workspace`-prefixed paths that escape
-   `/workspace` with `..` raise `ValueError`.
+   `/workspace` with `..` raise `ValueError` (explicit absolute paths outside
+   `/workspace` and shell commands run via `Execute` can still access other
+   paths inside the sandbox container).
 
 ### Browser sandbox lifecycle (`AgentEngineSandboxComputer`)
 
@@ -276,7 +279,7 @@ parameters:
 | :--- | :--- | :--- | :--- |
 | `project_id` | `str \| None` | `None` | Google Cloud project ID. Defaults to your Application Default Credentials project. |
 | `location` | `str` | `"us-central1"` | Google Cloud region for the Agent Runtime and sandbox. |
-| `service_account_email` | `str \| None` | `None` | Service account email with `roles/iam.serviceAccountTokenCreator` used to generate sandbox access tokens. Falls back to the Application Default Credentials service account when `None`. |
+| `service_account_email` | `str \| None` | `None` | Service account email with `roles/iam.serviceAccountTokenCreator` (scoped to that service account rather than the entire project) used to generate sandbox access tokens. Falls back to the Application Default Credentials service account when `None`. |
 | `sandbox_name` | `str \| None` | `None` | Existing Computer Use sandbox resource name for bring-your-own-sandbox (BYOS) mode. When set, attaches directly and ignores `sandbox_template_name` and `sandbox_snapshot_name`. |
 | `sandbox_template_name` | `str \| None` | `None` | Sandbox template resource name (`projects/{project}/locations/{location}/reasoningEngines/{id}/sandboxEnvironmentTemplates/{id}`) for creating new browser sandboxes. Extracts the parent Agent Runtime automatically and takes precedence over `sandbox_snapshot_name`. |
 | `sandbox_snapshot_name` | `str \| None` | `None` | Sandbox snapshot resource name (`projects/{project}/locations/{location}/reasoningEngines/{id}/sandboxEnvironmentSnapshots/{id}`) for restoring saved browser sandbox state. Extracts the parent Agent Runtime automatically. |
@@ -308,6 +311,9 @@ parameters:
   deployment, another server instance creates a separate sandbox for the same
   session. Always drive `AgentEngineSandboxComputer` through
   `ComputerUseToolset` so `prepare()` binds the session before each tool call.
+  If you set `sandbox_name` (BYOS mode), all sessions using that instance share
+  the same browser state (such as cookies and logged-in sessions), so avoid
+  sharing a fixed `sandbox_name` across untrusted or separate users.
 
 ## Additional resources
 
