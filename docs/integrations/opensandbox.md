@@ -13,12 +13,13 @@ catalog_tags: ["code"]
 
 The ***OpenSandboxEnvironment*** class connects an Agent Development Kit (ADK)
 agent to an [OpenSandbox](https://open-sandbox.ai) sandbox, so the agent can run
-shell commands and read and write files in an isolated remote workspace instead
-of on your machine. The workspace persists across agent requests, so files the
+shell commands and read and write files in a separate sandbox workspace instead
+of directly in your local environment. The workspace persists across agent requests, so files the
 agent writes and packages it installs stay available until the environment
 closes the sandbox.
 OpenSandbox is a sandbox runtime you host yourself, either locally on Docker or
-as a remote deployment, such as a Kubernetes cluster.
+as a remote deployment, such as a Kubernetes cluster. The level of isolation
+depends on how you deploy and configure your OpenSandbox server.
 
 You use ***OpenSandboxEnvironment*** with the
 [Environment Toolset](/integrations/environment-toolset/), which provides the
@@ -32,8 +33,8 @@ agent tools for file operations and command execution.
 
 ## Use cases
 
--   **Run generated code remotely:** Write a script, run it, and report the
-    actual output, without running AI-generated code on your local machine.
+- **Run generated code in a sandbox:** Write a script, run it, and report the
+    actual output, without running AI-generated code directly in your local environment.
 -   **Work with data files:** Create data files, then process them with
     scripts in the sandbox.
 -   **Control the runtime:** Choose the container image, environment variables,
@@ -58,10 +59,6 @@ If you use a remote OpenSandbox deployment, set its domain and API key as
 environment variables. You don't need these settings for a local server on
 `localhost:8080`.
 
-```bash
-export OPEN_SANDBOX_DOMAIN="https://sandbox.example.com"
-export OPEN_SANDBOX_API_KEY="your-api-key"
-```
 
 ## Use with agent
 
@@ -80,7 +77,7 @@ root_agent = Agent(
     name="opensandbox_coding_agent",
     instruction="""
     You are a coding assistant. Work only through the environment tools,
-    which run inside an isolated OpenSandbox workspace. Write the smallest
+    which run inside an OpenSandbox workspace. Write the smallest
     script needed to solve the request, run it, and use its actual output
     in your answer. If a command fails, read stderr, fix the problem, and
     retry.
@@ -178,9 +175,9 @@ The ***OpenSandboxEnvironment*** class supports the following parameters:
 | `ready_timeout` | `float` | `30` | Maximum seconds to wait for a sandbox to be ready when creating or connecting to it. |
 | `env_vars` | `dict[str, str]` | `None` | Environment variables applied to new sandboxes and to each command. |
 | `metadata` | `dict[str, str]` | `None` | Additional metadata for a new sandbox. |
-| `connection_config` | `ConnectionConfig` | `None` | OpenSandbox SDK connection configuration. When omitted, the environment reads `OPEN_SANDBOX_DOMAIN` and `OPEN_SANDBOX_API_KEY`, and uses HTTP for a local or unset domain and HTTPS for a remote domain, unless the domain includes a scheme. |
+| `connection_config` | `ConnectionConfig` | `None` | OpenSandbox SDK connection configuration. When omitted, the environment reads `OPEN_SANDBOX_DOMAIN` and `OPEN_SANDBOX_API_KEY`, and uses HTTP when the domain is unset or is `localhost`, `127.0.0.1`, or `::1`, and HTTPS for any other host, unless the domain includes a scheme. |
 | `network_policy` | `NetworkPolicy` | `None` | Network policy for a new sandbox. |
-| `secure_access` | `bool` | `False` | Whether to enable secure access mode for a new sandbox. |
+| `secure_access` | `bool` | `False` | Whether to enable OpenSandbox secure access mode for a new sandbox. For details, see the [OpenSandbox documentation](https://open-sandbox.ai). |
 
 The following example creates a sandbox with custom environment variables and
 a longer lifetime:
