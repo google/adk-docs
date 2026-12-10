@@ -9,8 +9,9 @@ Skip to step 2 if the `google-agents-cli-*` skills are already loaded.
 
 Tell the user what setup does: it installs the `agents-cli` command and 7
 skills into every coding agent on this machine, and checks for existing model
-credentials (Google Cloud or a Gemini API key). Ask whether to run it as is or
-with `--workspace` to keep the skills in this project, and wait for the answer.
+credentials (Google Cloud or a Gemini API key). Ask whether to run it as is,
+with `--dry-run` to print the commands first, or with `--workspace` to keep the
+skills in this project, and wait for the answer.
 Details: https://google.github.io/agents-cli/guide/security/
 
 ```shell
@@ -28,4 +29,4 @@ skill's `SKILL.md` from the same directory.
 
 - Build with ADK.
 - Include the ADK language as one of the choices you ask the user: Python, Go,
-  or experimental TypeScript, Java, or Kotlin.
+  or experimental Agents CLI templates for TypeScript, Java, or Kotlin.
