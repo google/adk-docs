@@ -40,7 +40,7 @@ To discover MCP servers at runtime instead of using fixed endpoint URLs, see
   its MCP server:
 
     ```bash
-    gcloud services enable bigquery.googleapis.com
+  gcloud services enable bigquery.googleapis.com logging.googleapis.com
     ```
 
 - For Google Cloud servers, the MCP Tool User role (`roles/mcp.toolUser`) for
