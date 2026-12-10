@@ -8,11 +8,11 @@ catalog_tags: ["connectors"]
 # ElevenLabs speech integration for ADK
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.12.0</span><span class="lst-preview">Experimental</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.14.0</span><span class="lst-preview">Experimental</span>
 </div>
 
 The `ElevenLabsSTT` and `ElevenLabsTTS` classes in Agent Development Kit (ADK)
-Python connect cascaded live voice agents to
+connect cascaded live voice agents to
 [ElevenLabs](https://elevenlabs.io/) speech models. In a
 [cascaded live architecture](/live/architectures/cascade/), `ElevenLabsSTT`
 streams incoming client audio to ElevenLabs Scribe v2 Realtime for speech
@@ -39,15 +39,14 @@ integration instead.
   [ElevenLabs Voice Library](https://elevenlabs.io/app/voice-library) and switch
   synthesis models to balance latency, quality, and language coverage.
 - **Live captions and barge-in**: Emit live partial transcripts while the user
-  speaks and cancel in-flight synthesis immediately when the user interrupts the
-  agent.
+  speaks and cancel in-flight synthesis when the user interrupts the agent.
 - **Pre-synthesis text guardrails**: Wrap `ElevenLabsTTS` in a custom
   `LiveEgress` transform to inspect or redact streamed model text before audio
   synthesis begins.
 
 ## Prerequisites
 
-- Python 3.11 or later with ADK Python v2.12.0 or later.
+- Python 3.11 or later with ADK v2.14.0 or later.
 - An [ElevenLabs account](https://elevenlabs.io/app/sign-up) and an
   [ElevenLabs API key](https://elevenlabs.io/app/settings/api-keys) set in the
   `ELEVENLABS_API_KEY` environment variable.
@@ -58,7 +57,7 @@ integration instead.
 
 ## Installation
 
-Install ADK Python with the `elevenlabs` extra, which installs a compatible
+Install ADK with the `elevenlabs` extra, which installs a compatible
 `elevenlabs` SDK version `>=2.22.1,<3`:
 
 ```bash
@@ -78,6 +77,8 @@ your agent's `model` parameter. Run the agent with `adk web` and click the audio
 button in ADK Web, or drive it programmatically with
 [`Runner.run_live()`](/live/sessions/#the-run_live-loop).
 
+Define a cascaded voice agent with a function tool:
+
 ```python
 from google.adk.agents import Agent
 from google.adk.integrations.eleven_labs import ElevenLabsSTT, ElevenLabsTTS
@@ -90,10 +91,14 @@ def convert_temperature(value: float, from_unit: str) -> str:
     unit = from_unit.strip().lower()
     if unit in ("c", "celsius"):
         converted = value * 9 / 5 + 32
-        return f"{value:g} degrees Celsius is {converted:.1f} degrees Fahrenheit."
+        return (
+            f"{value:g} degrees Celsius is {converted:.1f} degrees Fahrenheit."
+        )
     if unit in ("f", "fahrenheit"):
         converted = (value - 32) * 5 / 9
-        return f"{value:g} degrees Fahrenheit is {converted:.1f} degrees Celsius."
+        return (
+            f"{value:g} degrees Fahrenheit is {converted:.1f} degrees Celsius."
+        )
     return f"I can convert Celsius and Fahrenheit, but not {from_unit}."
 
 
@@ -143,7 +148,8 @@ stt = ElevenLabsSTT(
 )
 
 tts = ElevenLabsTTS(
-    voice_id="JBFqnCBsd6RMkjVDRZzb",  # Replace with any Voice ID from the ElevenLabs Voice Library
+    # Replace with any voice ID from the ElevenLabs Voice Library.
+    voice_id="JBFqnCBsd6RMkjVDRZzb",
     model_id="eleven_flash_v2_5",
     sample_rate=24000,
 )
@@ -168,34 +174,39 @@ root_agent = Agent(
 This integration exports two stream transform classes from
 `google.adk.integrations.eleven_labs`:
 
-Class | Base class | Description
------ | ---------- | -----------
-`ElevenLabsSTT` | `LiveIngress` | Streams 16-bit mono PCM audio (`audio/pcm` or `audio/l16`) to ElevenLabs Scribe v2 Realtime over WebSocket using server-side VAD. Emits `UserSpeechStarted`, `PartialTranscript`, and `UserTurnFinished` events.
-`ElevenLabsTTS` | `LiveEgress` | Segments streamed LLM text into sentences and synthesizes raw 16-bit little-endian PCM audio via ElevenLabs streaming TTS. Emits `AudioChunk` and `AgentSpokenOutput` events, passes preceding sentence text for prosody continuity, and halts synthesis when canceled on barge-in.
+| Class | Base class | Description |
+| --- | --- | --- |
+| `ElevenLabsSTT`{ style="white-space: nowrap" } | `LiveIngress`{ style="white-space: nowrap" } | Streams 16-bit mono PCM audio (`audio/pcm` or `audio/l16`) to ElevenLabs Scribe v2 Realtime over WebSocket using server-side VAD. Emits `UserSpeechStarted`, `PartialTranscript`, and `UserTurnFinished` events. |
+| `ElevenLabsTTS`{ style="white-space: nowrap" } | `LiveEgress`{ style="white-space: nowrap" } | Segments streamed LLM text into sentences and synthesizes raw 16-bit little-endian PCM audio via ElevenLabs streaming TTS. Emits `AudioChunk` and `AgentSpokenOutput` events, passes preceding sentence text for prosody continuity, and halts synthesis when canceled on barge-in. |
 
 ## Configuration
 
+Configure credentials with an environment variable and customize recognition or
+synthesis behavior with constructor keyword arguments.
+
 ### Environment variables
 
-Variable | Required | Description
--------- | -------- | -----------
-`ELEVENLABS_API_KEY` | Yes, unless you pass `api_key` | ElevenLabs API key used by `ElevenLabsSTT` and `ElevenLabsTTS`.
+Set the following environment variable unless you pass `api_key` directly:
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `ELEVENLABS_API_KEY`{ style="white-space: nowrap" } | Yes | ElevenLabs API key used by `ElevenLabsSTT` and `ElevenLabsTTS`. |
 
 ### `ElevenLabsSTT` options
 
 All parameters are keyword-only:
 
-Option | Type | Default | Description
------- | ---- | ------- | -----------
-`model_id` | `str` | `"scribe_v2_realtime"` | ElevenLabs Scribe realtime model ID used for transcription.
-`language_code` | `str \| None` | `None` | Optional ISO-639-1 or ISO-639-3 language code hint.
-`vad_silence_threshold_secs` | `float` | `0.8` | Seconds of silence before server-side VAD commits and ends a user turn. Supported range: `0.3` to `3.0`.
-`vad_threshold` | `float` | `0.4` | Voice activity detection threshold. Supported range: `0.1` to `0.9`.
-`min_speech_duration_ms` | `int` | `100` | Minimum speech duration in milliseconds for VAD detection.
-`min_silence_duration_ms` | `int` | `100` | Minimum silence duration in milliseconds for VAD detection.
-`min_chunk_ms` | `int` | `100` | Minimum audio duration in milliseconds buffered before sending a chunk to ElevenLabs.
-`flush_timeout_secs` | `float` | `3.0` | Seconds to wait for a final committed transcript after closing the input audio stream.
-`api_key` | `str \| None` | `None` | Explicit ElevenLabs API key override. Defaults to `ELEVENLABS_API_KEY`.
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `model_id`{ style="white-space: nowrap" } | `str` | `"scribe_v2_realtime"`{ style="white-space: nowrap" } | ElevenLabs Scribe realtime model ID used for transcription. |
+| `language_code`{ style="white-space: nowrap" } | `str \| None`{ style="white-space: nowrap" } | `None` | Optional ISO-639-1 or ISO-639-3 language code hint. |
+| `vad_silence_threshold_secs`{ style="white-space: nowrap" } | `float` | `0.8` | Seconds of silence before server-side VAD commits and ends a user turn. Supported range: `0.3` to `3.0`. |
+| `vad_threshold`{ style="white-space: nowrap" } | `float` | `0.4` | Voice activity detection threshold. Supported range: `0.1` to `0.9`. |
+| `min_speech_duration_ms`{ style="white-space: nowrap" } | `int` | `100` | Minimum speech duration in milliseconds for VAD detection. |
+| `min_silence_duration_ms`{ style="white-space: nowrap" } | `int` | `100` | Minimum silence duration in milliseconds for VAD detection. |
+| `min_chunk_ms`{ style="white-space: nowrap" } | `int` | `100` | Minimum audio duration in milliseconds buffered before sending a chunk to ElevenLabs. |
+| `flush_timeout_secs`{ style="white-space: nowrap" } | `float` | `3.0` | Seconds to wait for a final committed transcript after closing the input audio stream. |
+| `api_key`{ style="white-space: nowrap" } | `str \| None`{ style="white-space: nowrap" } | `None` | Explicit ElevenLabs API key override. Defaults to `ELEVENLABS_API_KEY`. |
 
 Supported input PCM sample rates for `ElevenLabsSTT` are `8000`, `16000`,
 `22050`, `24000`, `44100`, and `48000` Hz. When `mime_type` omits a `rate`
@@ -205,13 +216,13 @@ parameter, `ElevenLabsSTT` defaults to `16000` Hz.
 
 All parameters are keyword-only:
 
-Option | Type | Default | Description
------- | ---- | ------- | -----------
-`voice_id` | `str` | `"JBFqnCBsd6RMkjVDRZzb"` | ElevenLabs voice ID for synthesis, defaulting to the "George" voice. Browse voices in the [ElevenLabs Voice Library](https://elevenlabs.io/app/voice-library).
-`model_id` | `str` | `"eleven_flash_v2_5"` | ElevenLabs TTS model ID. See the [ElevenLabs models overview](https://elevenlabs.io/docs/overview/models) for other supported synthesis models.
-`sample_rate` | `int` | `24000` | Output PCM sample rate in Hz, emitted with MIME type `audio/pcm;rate=<sample_rate>`. Supported values: `8000`, `16000`, `22050`, `24000`, `32000`, `44100`, and `48000`.
-`max_sentence_chars` | `int` | `240` | Maximum characters buffered before forcing a split at the last word boundary, or at the limit when no space exists. Set to `0` or a negative value to disable length-based splitting.
-`api_key` | `str \| None` | `None` | Explicit ElevenLabs API key override. Defaults to `ELEVENLABS_API_KEY`.
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `voice_id`{ style="white-space: nowrap" } | `str` | `"JBFqnCBsd6RMkjVDRZzb"`{ style="white-space: nowrap" } | ElevenLabs voice ID for synthesis, defaulting to the "George" voice. Browse voices in the [ElevenLabs Voice Library](https://elevenlabs.io/app/voice-library). |
+| `model_id`{ style="white-space: nowrap" } | `str` | `"eleven_flash_v2_5"`{ style="white-space: nowrap" } | ElevenLabs TTS model ID. See the [ElevenLabs models overview](https://elevenlabs.io/docs/overview/models) for other supported synthesis models. |
+| `sample_rate`{ style="white-space: nowrap" } | `int` | `24000` | Output PCM sample rate in Hz, emitted with MIME type `audio/pcm;rate=<sample_rate>`. Supported values: `8000`, `16000`, `22050`, `24000`, `32000`, `44100`, and `48000`. |
+| `max_sentence_chars`{ style="white-space: nowrap" } | `int` | `240` | Maximum characters buffered before forcing a split at the last word boundary, or at the limit when no space exists. Set to `0` or a negative value to disable length-based splitting. |
+| `api_key`{ style="white-space: nowrap" } | `str \| None`{ style="white-space: nowrap" } | `None` | Explicit ElevenLabs API key override. Defaults to `ELEVENLABS_API_KEY`. |
 
 ## Limitations
 
@@ -233,7 +244,8 @@ Option | Type | Default | Description
   connection setup latency when toggling the microphone repeatedly.
 - **Cascaded live considerations**: For general cascaded live limitations such
   as acoustic echo cancellation (AEC) and avoiding speech during synchronous
-  tool calls, see [Cascaded architecture](/live/architectures/cascade/#considerations-and-limitations).
+  tool calls, see [Cascaded
+  architecture](/live/architectures/cascade/#considerations-and-limitations).
 
 ## Additional resources
 
