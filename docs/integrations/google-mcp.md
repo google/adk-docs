@@ -136,7 +136,7 @@ Cloud Run | `https://run.googleapis.com/mcp`
 Compute Engine | `https://compute.googleapis.com/mcp`
 Google Kubernetes Engine | `https://container.googleapis.com/mcp`
 
-Other Google products use the same connection and authentication pattern:
+Other Google products use the same connection and header pattern (some non-Cloud APIs require product-specific OAuth scopes instead of `cloud-platform`; see [Configuration](#configuration)):
 
 Product | Endpoint
 ------- | --------
