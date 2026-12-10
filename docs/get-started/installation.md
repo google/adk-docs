@@ -56,7 +56,8 @@ across supported languages. For a guided introduction, start with the
 
 === "Go"
 
-    **Prerequisites:** Go 1.25 or later is required for ADK Go v2.0.0.
+    **Prerequisites:** Go 1.26.10 or higher is required for ADK Go v2.7.0 and
+    higher.
 
     **Create a new Go module**
 
@@ -168,8 +169,8 @@ across supported languages. For a guided introduction, start with the
     }
 
     dependencies {
-        implementation("com.google.adk:google-adk-kotlin-core:1.5.0")
-        ksp("com.google.adk:google-adk-kotlin-processor:1.5.0")
+        implementation("com.google.adk:google-adk-kotlin-core:2.0.0")
+        ksp("com.google.adk:google-adk-kotlin-processor:2.0.0")
     }
     ```
 
