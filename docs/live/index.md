@@ -41,6 +41,8 @@ model, or chain speech-to-text, any text LLM, and text-to-speech in a [cascaded 
 
     - [Start here](get-started/index.md) — pick a language and build one
     - Jump straight to [Python](get-started/streaming-python.md),
+      [Go](get-started/streaming-go.md), or
+      [Java](get-started/streaming-java.md)
       [Java](get-started/streaming-java.md), or
       [Kotlin](get-started/streaming-kotlin.md)
     - [Choose an architecture](architectures/index.md): [speech-to-speech](architectures/speech-to-speech.md) or [cascade](architectures/cascade.md)
