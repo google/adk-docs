@@ -59,7 +59,8 @@ public class SetupExample {
         OpenTelemetrySdk.builder().setTracerProvider(tracerProvider).buildAndRegisterGlobal();
 
     // 2. Optional: Configure ADK Telemetry behavior
-    // To capture full message content in traces (defaults to false; use with caution in
+    // In ADK Java v0.6.0-v1.13.0, message capture defaults to true (set to false in production).
+    // In v1.14.0+, to capture message content in traces (defaults to false; use with caution in
     // production), set the ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=true environment variable
     // before running the application.
 
