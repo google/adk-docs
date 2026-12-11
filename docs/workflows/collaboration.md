@@ -66,7 +66,7 @@ a small team of subagents and assign them to a coordinator agent:
 
 === "Java"
 
-    In ADK Java v1.16.0, set `.mode(...)` on `LlmAgent.builder()` using the
+    In ADK Java, set `.mode(...)` on `LlmAgent.builder()` using the
     `AgentMode` enum (`AgentMode.CHAT`, `AgentMode.TASK`, or
     `AgentMode.SINGLE_TURN`). Declaring `.subAgents(...)` on the coordinator
     agent automatically generates a delegation tool for each `TASK` or
