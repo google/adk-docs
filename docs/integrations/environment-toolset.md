@@ -18,7 +18,9 @@ for ADK allows agents to interact with an environment to perform file operations
 and execute shell commands. The Environment Toolset is designed as a general
 framework for configuring and using local or remote execution environments with
 ADK agents. ADK provides a [***LocalEnvironment***](#local-environment)
-implementation for use with the Environment Toolset framework.
+implementation for local execution and
+[***E2BEnvironment***](/integrations/e2b-sandbox/) in Python for remote E2B
+sandboxes.
 
 !!! example "Experimental in Kotlin"
     The Environment Toolset feature is experimental in ADK Kotlin. This feature
