@@ -337,6 +337,7 @@ nav:
       - Claude: agents/models/anthropic.md
       - Agent Platform hosted: agents/models/agent-platform.md
       - Apigee AI Gateway: agents/models/apigee.md
+      - Model fallbacks: agents/models/fallback.md
       - Model routing: agents/models/routing.md
       - OpenAI: agents/models/openai.md
       - Ollama: agents/models/ollama.md
