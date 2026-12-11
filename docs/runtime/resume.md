@@ -17,6 +17,12 @@ If you use Custom Agents, you can update them to be resumable. For more
 information, see
 [Add resume to custom Agents](#custom-agents).
 
+!!! example "Experimental in Java"
+
+    The `ResumabilityConfig` class and the resumable `Runner.runAsync` 
+    overload are an experimental release in ADK Java. Their API and runtime 
+    behavior may change incompatibly or be removed without notice.
+
 ## Add resumable configuration
 
 Enable the Resume function for an agent workflow by applying a Resumability
