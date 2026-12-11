@@ -399,9 +399,10 @@ and write session state keys for data transfer.
 === "Java"
 
     In Java, `LlmAgent` implements `Node`, so you can pass an `LlmAgent`
-    directly to `ctx.runNode()` without wrapping it. Set
-    `.mode(AgentMode.SINGLE_TURN)` on the agent so it receives `nodeInput` as
-    its user turn and returns its final text response as the node's output:
+    directly to `ctx.runNode()` without wrapping it. In single-turn mode 
+    `.mode(AgentMode.SINGLE_TURN)`, the agent receives `nodeInput`
+    as its user turn and returns its final text response as the node's output. 
+    In ADK Java 2.0.0 and higher, this behavior is the default.
 
     ```java
     --8<-- "examples/java/snippets/src/main/java/graphs/dynamic/DataHandling.java:data-handling"
