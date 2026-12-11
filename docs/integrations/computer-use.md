@@ -8,7 +8,7 @@ catalog_tags: ["google"]
 # Gemini API Computer Use tool for ADK
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v1.17.0</span><span class="lst-java">Java v0.7.0</span><span class="lst-preview">Preview</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v1.17.0</span><span class="lst-java">Java v1.16.0</span><span class="lst-preview">Preview</span>
 </div>
 
 The Computer Use Toolset allows an agent to operate a user interface
@@ -115,8 +115,8 @@ agent sample project.
     import com.google.adk.tools.computeruse.BaseComputer;
     import com.google.adk.tools.computeruse.ComputerUseToolset;
 
-    // Provide your own BaseComputer implementation (for example, backed by Playwright).
-    BaseComputer computer = new PlaywrightComputer(new int[] {1280, 936});
+    // Provide your own BaseComputer implementation
+    BaseComputer computer = new MyBrowserComputer(new int[] {1280, 936});
 
     BaseAgent rootAgent =
         LlmAgent.builder()
