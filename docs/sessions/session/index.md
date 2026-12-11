@@ -280,7 +280,7 @@ the storage backend that best suits your needs:
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span><span class="lst-kotlin">Kotlin v0.7.0</span>
 </div>
 
-* **How it works:** Uses Google Cloud Agent Platform infrastructure via API
+* **How it works:** Uses Google Cloud infrastructure via API
   calls for session management.
 * **Persistence:** Yes. Data is managed reliably and scalably via [Agent
   Runtime](/deploy/agent-runtime/).
@@ -292,10 +292,10 @@ the storage backend that best suits your needs:
     * An Agent Runtime resource name/ID that can setup following this
       [tutorial](/deploy/agent-runtime/).
     * If you do not have a Google Cloud project and you want to try the
-      VertexAiSessionService, see [Agent Platform Express
+      VertexAiSessionService, see [Google Cloud Express
       Mode](/integrations/express-mode/).
 * **Best for:** Scalable production applications deployed on Google Cloud,
-  especially when integrating with other Agent Platform features.
+  especially when integrating with other Google Cloud features.
 
 === "Python"
 
@@ -389,7 +389,7 @@ the storage backend that best suits your needs:
     ```
 
 For more information on connecting to Google Cloud from ADK agents, see
-[Connect to Google Cloud and Agent Platform](/get-started/google-cloud/).
+[Connect to Google Cloud](/get-started/google-cloud/).
 
 ### `DatabaseSessionService`
 

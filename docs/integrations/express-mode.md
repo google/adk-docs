@@ -1,20 +1,20 @@
 ---
-catalog_title: Agent Platform Express Mode
-catalog_description: Try development with Agent Platform services at no cost
+catalog_title: Google Cloud Express Mode
+catalog_description: Try development with Google Cloud services at no cost
 catalog_icon: /integrations/assets/agent-platform.svg
 catalog_tags: ["google"]
 ---
 
-# Google Cloud Agent Platform express mode for ADK
+# Google Cloud express mode for ADK
 
 <div class="language-support-tag">
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-java">Java v0.1.0</span><span class="lst-preview">Preview</span>
 </div>
 
-Google Cloud Agent Platform express mode provides a no-cost access tier for
-prototyping and development, allowing you to use Agent Platform services without
+Google Cloud express mode provides a no-cost access tier for
+prototyping and development, allowing you to use Google Cloud services without
 creating a full Google Cloud Project. This service includes access to many
-powerful Agent Platform services, including:
+powerful Google Cloud services, including:
 
 - [Agent Runtime SessionService](#agent-runtime-session-service)
 - [Agent Runtime MemoryBankService](#memory-bank)
@@ -23,25 +23,25 @@ You can sign up for an express mode account using a Google account and receive a
 API key to use with the ADK. Obtain an API key through the
 [Google Cloud Console](https://console.cloud.google.com/expressmode).
 For more information, see
-[Agent Platform express mode](https://cloud.google.com/vertex-ai/generative-ai/docs/start/express-mode/overview).
+[Google Cloud express mode](https://cloud.google.com/vertex-ai/generative-ai/docs/start/express-mode/overview).
 
 !!! example "Preview release"
-    The Agent Platform express mode feature is a Preview release. For
+    The Google Cloud express mode feature is a Preview release. For
     more information, see the
     [launch stage descriptions](https://cloud.google.com/products#product-launch-stages).
 
-??? info "Agent Platform express mode limitations"
+??? info "Google Cloud express mode limitations"
 
-    Agent Platform express mode projects are only valid for 90 days and only select
+    Google Cloud express mode projects are only valid for 90 days and only select
     services are available to be used with limited quota. For example, the number of
     Agent Runtime instances are restricted to 10 and deployment to Agent Runtime requires paid
-    access. To remove the quota restrictions and use all of Agent Platform's services,
+    access. To remove the quota restrictions and use all of Google Cloud's services,
     add a billing account to your express mode project.
 
 ## Configure Agent Runtime container
 
-When using Agent Platform express mode, create an `AgentEngine` object to enable
-Agent Platform management of agent components such as `Session` and `Memory` objects.
+When using Google Cloud express mode, create an `AgentEngine` object to enable
+Google Cloud management of agent components such as `Session` and `Memory` objects.
 With this approach, `Session` objects are handled as children of the
 `AgentEngine` object. Before running your agent make sure your environment
 variables are set correctly, as shown below:
@@ -51,16 +51,16 @@ GOOGLE_GENAI_USE_ENTERPRISE=TRUE
 GOOGLE_API_KEY=PASTE_YOUR_ACTUAL_EXPRESS_MODE_API_KEY_HERE
 ```
 
-Next, create your Agent Runtime instance using the Agent Platform SDK.
+Next, create your Agent Runtime instance using the Gemini platform SDK.
 
-1. Import Agent Platform SDK.
+1. Import Gemini platform SDK.
 
     ```py
     import vertexai
     from vertexai import agent_engines
     ```
 
-2. Initialize the Agent Platform Client with your API key and create an agent engine instance.
+2. Initialize the Gemini platform SDK client with your API key and create an agent engine instance.
 
     ```py
     # Create Agent Runtime with Gen AI SDK
@@ -84,7 +84,7 @@ Next, create your Agent Runtime instance using the Agent Platform SDK.
 ## Manage Sessions with `VertexAiSessionService` {#agent-runtime-session-service}
 
 [`VertexAiSessionService`](/sessions/session#sessionservice-implementations)
-is compatible with Agent Platform Express Mode API Keys. You can instead initialize
+is compatible with Google Cloud Express Mode API Keys. You can instead initialize
 the session object without any project or location.
 
 ```py
@@ -113,7 +113,7 @@ session_service = VertexAiSessionService(agent_engine_id=APP_ID)
 ## Manage Memory with `VertexAiMemoryBankService` {#memory-bank}
 
 The [`VertexAiMemoryBankService`](/sessions/memory/#memory-bank) class
-is compatible with Agent Platform express mode API Keys. You can instead initialize
+is compatible with Google Cloud express mode API Keys. You can instead initialize
 the memory object without any project or location.
 
 ```py
@@ -146,4 +146,4 @@ This code sample shows a weather agent that utilizes both
 allowing your agent to recall user preferences and conversations.
 
 *   [Weather Agent with Session and Memory](https://github.com/google/adk-docs/blob/main/examples/python/notebooks/express-mode-weather-agent.ipynb)
-    using Agent Platform express mode
+    using Google Cloud express mode

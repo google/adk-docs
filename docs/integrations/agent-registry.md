@@ -43,7 +43,7 @@ dynamic composition of agent-based applications using governed components.
   [Installation](#installation).
 
 For more information on connecting to Google Cloud from ADK agents, see
-[Connect to Google Cloud and Agent Platform](/get-started/google-cloud/).
+[Connect to Google Cloud](/get-started/google-cloud/).
 
 ## Installation
 

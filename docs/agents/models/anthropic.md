@@ -56,14 +56,14 @@ export ANTHROPIC_API_KEY="YOUR_ANTHROPIC_API_KEY"
 
 === "TypeScript"
 
-    In TypeScript, Claude is available through Google Cloud Agent Platform only. 
+    In TypeScript, Claude is available through Google Cloud only. 
     Install the ADK integrations package and the Anthropic SDKs:
 
     ```shell
     npm install @google/adk @google/adk-integrations @anthropic-ai/sdk @anthropic-ai/vertex-sdk
     ```
 
-    Complete the [Agent Platform setup](#connect-through-agent-platform), then
+    Complete the [Google Cloud setup](#connect-through-agent-platform), then
     create a `Claude` instance and pass it to your agent:
 
     ```typescript
@@ -188,7 +188,7 @@ Choose a backend based on where you manage billing, access, and quotas:
 
 The following table shows how each language selects a backend:
 
-| Language   | Anthropic API                                       | Agent Platform                                                       |
+| Language   | Anthropic API                                       | Google Cloud                                                       |
 | :--------- | :-------------------------------------------------- | :------------------------------------------------------------------- |
 | Python     | `AnthropicLlm` instance                             | `Claude` instance, or a `claude-*` model string                      |
 | TypeScript | Not supported                                       | `Claude` instance, or a `claude-*` string after registering `Claude` |
@@ -196,10 +196,10 @@ The following table shows how each language selects a backend:
 | Java       | `Claude` with an `AnthropicClient` using an API key | `Claude` with an `AnthropicClient` using a `VertexBackend`           |
 | Kotlin     | `Claude(name, apiKey)`                              | `Claude(name, vertexCredentials)`                                    |
 
-!!! warning "Python model strings use Google Cloud Agent Platform"
+!!! warning "Python model strings use Google Cloud"
 
     In Python, a bare `claude-*` model string, such as
-    `model="claude-sonnet-4-6"`, routes to the Agent Platform backend and
+    `model="claude-sonnet-4-6"`, routes to the Google Cloud backend and
     requires Google Cloud project settings. To use the Anthropic API from
     Python, pass an `AnthropicLlm` instance instead of a string.
 
@@ -225,7 +225,7 @@ To use Claude through Google Cloud, set up your Google Cloud environment:
     ```
 
 For more details on connecting ADK to Google Cloud, see
-[Connect to Google Cloud and Agent Platform](/get-started/google-cloud/).
+[Connect to Google Cloud](/get-started/google-cloud/).
 
 The following examples create an agent that calls Claude through Google
 Cloud:
@@ -537,7 +537,7 @@ The Claude model classes accept the following options:
 
     | Option | Type | Default | Description |
     | :--- | :--- | :--- | :--- |
-    | `model` | `string` | `'claude-sonnet-4-6@default'` | The Claude model ID on Agent Platform. |
+    | `model` | `string` | `'claude-sonnet-4-6@default'` | The Claude model ID on Google Cloud. |
     | `maxTokens` | `number` | `8192` | Maximum output tokens when the request sets no `maxOutputTokens`. |
 
 === "Go"
@@ -572,7 +572,7 @@ The Claude model classes accept the following options:
     | :--- | :--- | :--- | :--- |
     | `name` | `String` | Required | The Claude model ID. |
     | `apiKey` | `String?` | `ANTHROPIC_API_KEY` | Anthropic API key. Selects the Anthropic API backend. |
-    | `vertexCredentials` | `VertexCredentials` | None | Project, location, and credentials. Selects the Agent Platform backend. |
+    | `vertexCredentials` | `VertexCredentials` | None | Project, location, and credentials. Selects the Google Cloud backend. |
     | `client` | `AnthropicClient` | None | A preconfigured Anthropic client, used instead of `apiKey` or `vertexCredentials`. |
     | `maxTokens` | `Int` | `8192` | Maximum output tokens when the request sets none. |
     | `effort` | `OutputConfig.Effort?` | `null` | Reasoning effort level. |
@@ -588,8 +588,8 @@ The Claude model classes accept the following options:
 
 ## Next steps
 
--   [Agent Platform hosted models](/agents/models/agent-platform/): Use other
-    models deployed on Agent Platform.
+-   [Google Cloud hosted models](/agents/models/agent-platform/): Use other
+    models deployed on Google Cloud.
 -   [LiteLLM](/agents/models/litellm/): Connect to models from other
     providers.
 -   [Context caching](/context/caching/): Learn more about cache settings.

@@ -16,7 +16,7 @@ Find the supported **model IDs** in the documentation:
 
 - [Supported models for live agents](../models.md)
 - [Google AI Studio: Gemini Live API](https://ai.google.dev/gemini-api/docs/models#audio-models)
-- [Google Cloud Agent Platform: Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api)
+- [Google Cloud: Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api)
 
 ## Set up your environment and install ADK {#setup-environment-install-adk}
 
@@ -156,7 +156,7 @@ fun main() {
 
 ## Set up the platform {#set-up-the-platform}
 
-Choose either Google AI Studio or Google Cloud Agent Platform to run the agent:
+Choose either Google AI Studio or Google Cloud to run the agent:
 
 === "Gemini - Google AI Studio"
     1. Get an API key from [Google AI Studio](https://aistudio.google.com/apikey).
@@ -182,7 +182,7 @@ Choose either Google AI Studio or Google Cloud Agent Platform to run the agent:
 
     3. Replace `PASTE_YOUR_ACTUAL_API_KEY_HERE` with your actual API key.
 
-=== "Gemini - Google Cloud Agent Platform"
+=== "Gemini - Google Cloud"
     1. Prepare a Google Cloud account and project. For details on connecting
        ADK agents with Google Cloud, see [Connect to Google Cloud](/get-started/google-cloud/).
     2. Open the **`.env`** file, or create **`.env.ps1`** on Windows
@@ -212,7 +212,7 @@ Choose either Google AI Studio or Google Cloud Agent Platform to run the agent:
         the `global` endpoint.
 
 For more information on connecting to Google Cloud from ADK agents, see
-[Connect to Google Cloud and Agent Platform](/get-started/google-cloud/).
+[Connect to Google Cloud](/get-started/google-cloud/).
 
 ## Run agent with ADK Web {#test-with-adk-web}
 

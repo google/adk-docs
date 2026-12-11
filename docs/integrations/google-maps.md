@@ -30,7 +30,7 @@ executing local tool code.
     with Google Maps documentation for the
     [Gemini API](https://ai.google.dev/gemini-api/docs/maps-grounding#service-usage-requirements)
     or
-    [Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-maps).
+    [Google Cloud](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-maps).
 
 ## Use cases
 
@@ -46,10 +46,10 @@ executing local tool code.
 - A supported Gemini model. See the supported model lists in the
   [Gemini API](https://ai.google.dev/gemini-api/docs/maps-grounding#supported-models)
   or
-  [Agent Platform](https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-with-google-maps#supported-models)
+  [Google Cloud](https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-with-google-maps#supported-models)
   documentation.
 - Credentials configured for 
-  [Google Cloud Agent Platform](/get-started/google-cloud/), by setting
+  [Google Cloud](/get-started/google-cloud/), by setting
   `GOOGLE_GENAI_USE_ENTERPRISE=TRUE`, `GOOGLE_CLOUD_PROJECT`, and
   `GOOGLE_CLOUD_LOCATION`.
 - ADK installed for your target language. See the
@@ -353,7 +353,7 @@ Google Maps source links in accordance with the display and attribution
 requirements for the
 [Gemini API](https://ai.google.dev/gemini-api/docs/maps-grounding#service-usage-requirements)
 or
-[Agent Platform](https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-with-google-maps#service-usage-requirements).
+[Google Cloud](https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-with-google-maps#service-usage-requirements).
 
 ## Available tools
 
@@ -381,7 +381,7 @@ or
 ## Additional resources
 
 - [Grounding with Google Maps (Gemini API)](https://ai.google.dev/gemini-api/docs/maps-grounding)
-- [Grounding with Google Maps (Agent Platform)](https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-with-google-maps)
+- [Grounding with Google Maps (Google Cloud)](https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-with-google-maps)
 - [Google Maps and Google Earth legal notices](https://www.google.com/help/legalnotices_maps/)
 - [Google Search tool for ADK](/integrations/google-search/)
 - [Limitations for ADK tools](/tools/limitations/)
