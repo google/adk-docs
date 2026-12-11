@@ -1,7 +1,7 @@
 # Build collaborative agent teams
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-go">Go v2.0.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 Some complex tasks may require multiple agents with specific responsibilities
@@ -27,12 +27,6 @@ available for collaboration modes:
 
 This guide covers how to use modes for your subagents and how these modes impact
 agent behavior.
-
-!!! warning "Disabled: Task mode in graph-based workflows"
-
-    The collaborative mode `task` behavior is disabled for use in
-    graph-based workflows in ADK Python v2.0.0. This feature
-    is expected to be re-enabled in a future release.
 
 ## Get started
 
@@ -66,14 +60,14 @@ a small team of subagents and assign them to a coordinator agent:
 
 === "Go"
 
-    In ADK Go v2.0.0, the `Mode` field on `llmagent.Config` accepts the same
-    mode strings as Python: `"chat"`, `"task"`, and `"single_turn"`. Declaring
-    `SubAgents` on the coordinator agent causes ADK to automatically generate
-    a delegation tool for each subagent, named after the subagent itself,
-    exactly as in Python.
-
     ```go
     --8<-- "examples/go/snippets/workflows/collaboration/main.go:get-started"
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/workflows/collaboration/CollaborationExample.kt:get-started"
     ```
 
 When you run this workflow, the `travel_planner` coordinator agent automatically
@@ -89,7 +83,7 @@ Each collaboration mode has specific behaviors and limitations associated with
 it. The following table compares the attributes of a subagent configured with
 each mode:
 
-!!! warning "Caution: Mode only for subagents"
+!!! warning "Caution: Use ***Mode*** only on subagents"
 
     The ***mode*** setting is intended specifically for use with subagents invoked
     by a coordinator parent agent. Do not configure a root agent with the mode
