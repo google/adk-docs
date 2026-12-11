@@ -119,6 +119,8 @@ Parameter | Type | Required | Default | Description
 You can customize the embedding model by passing an instance conforming to LlamaIndex's `BaseEmbedding` interface:
 
 ```python
+import os
+
 from google.adk.tools.retrieval.files_retrieval import FilesRetrieval
 from llama_index.embeddings.google_genai import GoogleGenAIEmbedding
 
