@@ -158,13 +158,11 @@ The `SkillToolset` provides a default system instruction to the agent that
 outlines how it should interact with skills. These instructions include the
 following key points:
 
-*   You must use the `load_skill` tool to read a skill's instructions before
+*   Use the ***Load Skill*** tool to read a skill's instructions before
     using it.
-*   You must follow the instructions in the skill definition exactly.
-*   You must use the `load_skill_resource` tool to view files within a skill's
-    directory.
-*   You must use the `run_skill_script` to run scripts from a skill's `scripts/`
-    directory.
+*   Follow the instructions in the skill definition exactly.
+*   Use specific tools to view files within a skill's `references/`,
+*   `assets/` and `scripts/` directories.
 
 ### Skill validation
 
