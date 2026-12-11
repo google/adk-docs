@@ -43,9 +43,6 @@ ask a single `Choice` question about a support ticket. The keys in the questions
 map are names that you choose, and the response uses the same keys to return
 each answer.
 
-Before you run this example code, configure your Gemini credentials as described in
-[Google Gemini models for ADK agents](/agents/models/google-gemini/#gemini-model-authentication).
-
 === "Python"
 
     ```python
@@ -692,7 +689,7 @@ saves its answer in session state:
 
 === "Kotlin"
 
-    In ADK Kotlin, connect classifier nodes inside the `workflow` DSL. Use
+    In ADK Kotlin, connect classifier nodes inside a ***workflow*** object. Use
     string keys for `Choice` labels, boolean keys `on(true)` and `on(false)` for
     `Binary` answers, and `otherwise(...)` for a fallback branch:
 
