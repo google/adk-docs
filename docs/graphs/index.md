@@ -131,10 +131,10 @@ function, and the final agent reports the information.
 
     In ADK Java, `Workflow.builder()` declares the graph's edges with an
     `EdgesBuilder`, and `fromStart().chain(...)` connects the nodes in order.
-    `LlmAgent` extends `BaseNode`, so it goes straight into the graph, while
-    custom code steps implement `Node`. An `LlmAgent` node shares its result
-    with surrounding steps through session state (`outputKey` and
-    `context.state()`). The workflow APIs are marked `@Experimental`.
+    Because `LlmAgent` extends `BaseNode`, an agent goes straight into the
+    graph, while custom code steps implement `Node`. In this example, each
+    `LlmAgent` node shares its result with later steps through session state
+    (`outputKey` and `context.state()`).
 
     ```java
     --8<-- "examples/java/snippets/src/main/java/graphs/index/GetStarted.java:get-started"
