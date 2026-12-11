@@ -15,7 +15,11 @@ The Computer Use Toolset allows an agent to operate a user interface
 of a computer, such as browsers, to complete tasks. This tool uses
 a specific Gemini model and the [Playwright](https://playwright.dev/)
 testing tool to control a Chromium browser and can interact with
-web pages by taking screenshots, clicking, typing, and navigating.
+The Computer Use Toolset allows an agent to operate a user interface
+of a computer, such as browsers, to complete tasks. In the Python sample,
+this tool uses a specific Gemini model and the [Playwright](https://playwright.dev/)
+testing tool to control a Chromium browser by taking screenshots, clicking,
+typing, and navigating.
 
 For more information about the computer use model, see
 Gemini API [Computer use](https://ai.google.dev/gemini-api/docs/computer-use)
