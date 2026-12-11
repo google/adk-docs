@@ -1,7 +1,7 @@
 # Build graph routes for agent workflows
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v1.5.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-java">Java v1.13.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 Graph-based workflows in ADK define agent logic as a graph of execution nodes
@@ -80,6 +80,25 @@ agents.
     })
     ```
 
+=== "Java"
+
+    ```java
+    Workflow rootAgent =
+        Workflow.builder()
+            .name("routing_workflow")
+            .edges(
+                g ->
+                    g.fromStart()
+                        .chain(processMessage, router)
+                        .route(
+                            r -> {
+                              r.on("output-1").then(response1);
+                              r.on("output-2").then(response2);
+                              r.on("output-3").then(response3);
+                            }))
+            .build();
+    ```
+
 === "Kotlin"
 
     ```kotlin
@@ -148,14 +167,23 @@ objects.
     --8<-- "examples/go/snippets/graphs/routes/main.go:function-node"
     ```
 
+=== "Java"
+
+    In ADK Java, `FunctionNodes.of(...)` creates a `FunctionNode` from a
+    lambda that takes `(ctx, input)` and returns the node's output. The
+    input and output classes set the port types, and the successor node
+    receives the returned value as its typed input:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/routes/FunctionNodeExample.java:function-node"
+    ```
+
 === "Kotlin"
 
     In ADK Kotlin, the `node()` factory creates a `FunctionNode` from a
     suspending block that takes `(context, input)` and returns the node's
     output. The type arguments set the input and output port types, and the
-    successor node receives the returned value as its typed input. The
-    workflow APIs are experimental, so the file opts in with
-    `@file:OptIn(ExperimentalWorkflowApi::class)`:
+    successor node receives the returned value as its typed input:
 
     ```kotlin
     --8<-- "examples/kotlin/snippets/graphs/routes/FunctionNode.kt:function-node"
@@ -220,6 +248,17 @@ A sequential route runs each node once, in the listed order.
 
     ```go
     --8<-- "examples/go/snippets/graphs/routes/main.go:sequential-nodes"
+    ```
+
+=== "Java"
+
+    Inside `.edges(g -> ...)`, `g.fromStart().chain(taskANode, taskBNode,
+    taskCNode)` connects the nodes in order, and
+    `g.fromStart().then(taskANode)` runs a single node. Each node's emitted
+    output is delivered to the next node as `nodeInput`:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/routes/SequenceExample.java:sequence"
     ```
 
 === "Kotlin"
@@ -298,6 +337,10 @@ A sequential route runs each node once, in the listed order.
     -   `workflow.Default` — matches when no other route on the same source
         node matches
 
+    ADK Go compares routes as strings, so a node emits integer and boolean
+    route values in their string form, such as `Routes: []string{"2"}` for
+    `workflow.IntRoute(2)` or `[]string{"true"}` for `workflow.BoolRoute(true)`.
+
     The following pattern is the Go equivalent of the Python router:
 
     ```go
@@ -348,6 +391,20 @@ A sequential route runs each node once, in the listed order.
         agents inspect it in their `Instruction` template, or use a `loopagent`
         with an `Escalate`-based exit — see the
         [loop and escalation example](#loop-and-escalation-exit) below.
+
+=== "Java"
+
+    A node selects a route by calling `context.routes(...)`, and a
+    `route(r -> ...)` block maps each route value to the node that handles
+    it. Route values can be strings (`Route.Tag`), integers (`Route.Num`),
+    or booleans (`Route.Flag`). An `r.otherwise(node)` entry matches when
+    no other route on the same source node matches. A branch target can be
+    any `Node`: in this example, `taskBNode` is an `LlmAgent` and
+    `taskCNode` is a `FunctionNode` built with `FunctionNodes.of(...)`.
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/routes/BranchesExample.java:branches"
+    ```
 
 === "Kotlin"
 
@@ -436,6 +493,17 @@ before passing results to the next step.
 
     ```go
     --8<-- "examples/go/snippets/graphs/routes/main.go:parallel-fan-out"
+    ```
+
+=== "Java"
+
+    The `then(a, b, c)` method fans out to nodes that run concurrently, and `joinTo`
+    connects them to a `JoinNode`. The join waits for every predecessor to
+    complete, and then passes its successor a `Map<String, Object>` keyed
+    by predecessor node name:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/routes/FanOutJoinExample.java:fan-out-join"
     ```
 
 === "Kotlin"
@@ -546,6 +614,17 @@ accomplish this goal.
     --8<-- "examples/go/snippets/graphs/routes/main.go:nested-workflows"
     ```
 
+=== "Java"
+
+    A `Workflow` implements `Node`, so you can use one inside another
+    workflow's edges to encapsulate a reusable sub-process. When the inner
+    workflow finishes, the output of its terminal node becomes the output
+    of the nested-workflow node:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/routes/NestedWorkflowExample.java:nested-workflow"
+    ```
+
 === "Kotlin"
 
     A `Workflow` is itself a node, so you can use one inside another
@@ -615,6 +694,17 @@ lifecycle on each iteration.
 
     ```go
     --8<-- "examples/go/snippets/graphs/routes/main.go:loop-escalate"
+    ```
+
+=== "Java"
+
+    A loop is a back-edge: `g.from(refine).then(critic)` routes a
+    downstream node back to an earlier one, and the engine re-activates
+    that node with a fresh lifecycle on each iteration. The loop exits when
+    the critic selects the `DONE` route:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/routes/LoopEscalationExample.java:loop-escalation"
     ```
 
 === "Kotlin"
