@@ -75,6 +75,8 @@ a small team of subagents and assign them to a coordinator agent:
 
     ```java
     --8<-- "examples/java/snippets/src/main/java/workflows/CollaborationExample.java:get-started"
+    ```
+
 === "Kotlin"
 
     ```kotlin
