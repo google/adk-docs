@@ -106,7 +106,7 @@ publication later.
 
 ## Available tools
 
-BrewPage MCP 3.0.0 advertises 13 tools over the hosted connection.
+The hosted BrewPage MCP server advertises 13 tools.
 
 Tools | Purpose
 ----- | -------
