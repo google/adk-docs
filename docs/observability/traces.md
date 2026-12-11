@@ -30,13 +30,11 @@ When tracing is enabled, ADK automatically instruments key operations following 
 
 ---
 
-## Traces export setup
-
-### Traces export in ADK Web
+## Traces export in ADK Web
 
 If you are running your agent using the `adk web` or `adk api_server` CLI commands, you can configure trace exports.
 
-#### OTLP export
+### OTLP export
 
 To export traces to an OTLP-compatible backend, set the standard OTel environment variables:
 
@@ -48,7 +46,7 @@ adk web path/to/your/agents_dir
 > **Note:**  You can also set the general `OTEL_EXPORTER_OTLP_ENDPOINT` environment variable if you would like to send metrics and logs to the same endpoint in addition to traces.
 
 
-#### GCP export
+### Google Cloud export setup
 
 To enable trace export to Google Cloud Trace, use the `--otel_to_cloud` flag:
 
@@ -56,11 +54,11 @@ To enable trace export to Google Cloud Trace, use the `--otel_to_cloud` flag:
 adk web --otel_to_cloud path/to/your/agents_dir
 ```
 
-### Programmatic traces export
+## Export traces in ADK Python
 
 You can also configure trace export programmatically in your application code.
 
-#### OTLP export setup
+### OTLP export setup
 
 To enable tracing and export spans to an OpenTelemetry Collector programmatically:
 
@@ -74,7 +72,7 @@ os.environ["OTEL_RESOURCE_ATTRIBUTES"] = "key1=value1,key2=value2"
 maybe_set_otel_providers()
 ```
 
-#### GCP export setup
+## Google Cloud export setup
 
 To export traces to Google Cloud Trace programmatically, use the OpenTelemetry Google Cloud exporter. Here is an example in Python:
 
@@ -91,11 +89,11 @@ os.environ["OTEL_RESOURCE_ATTRIBUTES"] = "key1=value1,key2=value2"
 maybe_set_otel_providers([gcp_exporters])
 ```
 
-### Java programmatic setup
+## Export traces in ADK Java
 
 In Java, ADK automatically uses the `GlobalOpenTelemetry` instance to export traces. You should configure and register your OpenTelemetry SDK before starting the agent.
 
-#### OTLP export setup
+### OTLP export setup
 
 To enable tracing and export spans to an OpenTelemetry Collector, configure the OpenTelemetry SDK and register it globally:
 
@@ -105,11 +103,11 @@ To enable tracing and export spans to an OpenTelemetry Collector, configure the 
 
 > **Note:** Starting in ADK Java v1.14.0, capturing full message content in traces is disabled by default; set `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=true` before starting your application to enable it (use with caution in production). In ADK Java v0.6.0–v1.13.0, message content capture is enabled by default, so explicitly set `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false` in production to avoid exporting sensitive data.
 
-### Kotlin programmatic setup
+## Export traces in ADK Kotlin
 
 In Kotlin, ADK automatically uses the `GlobalOpenTelemetry` instance to export traces. You should configure your OpenTelemetry SDK before starting the agent.
 
-#### OTLP export setup
+### OTLP export setup
 
 To enable tracing and export spans to an OpenTelemetry Collector, configure the OpenTelemetry SDK and register it globally:
 
