@@ -1,7 +1,7 @@
 # Build collaborative agent teams
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-java">Java v1.16.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 Some complex tasks may require multiple agents with specific responsibilities
@@ -62,6 +62,21 @@ a small team of subagents and assign them to a coordinator agent:
 
     ```go
     --8<-- "examples/go/snippets/workflows/collaboration/main.go:get-started"
+    ```
+
+=== "Java"
+
+    In ADK Java, set `.mode(...)` on `LlmAgent.builder()` using the
+    `AgentMode` enum (`AgentMode.CHAT`, `AgentMode.TASK`, or
+    `AgentMode.SINGLE_TURN`). Declaring `.subAgents(...)` on the coordinator
+    agent automatically generates a delegation tool for each `TASK` or
+    `SINGLE_TURN` subagent, named after the subagent itself. Pass the
+    coordinator to `App.builder().rootNode(...)` (or a `Workflow`) rather than
+    `rootAgent(...)` or `InMemoryRunner(agent)`, because `Runner` rejects
+    trees that set `AgentMode` on a classic root agent.
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/workflows/CollaborationExample.java:get-started"
     ```
 
 === "Kotlin"
