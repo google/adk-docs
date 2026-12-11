@@ -9,8 +9,8 @@ import com.google.adk.tools.skills.SkillToolset;
 
 public class InlineSkillExample {
 
-  public static void main(String[] args) {
-    SkillSource skillSource =
+  public static LlmAgent createAgent() {
+    SkillSource greetingSkillSource =
         InMemorySkillSource.builder()
             .skill("greeting-skill")
             .frontmatter(
@@ -20,22 +20,21 @@ public class InlineSkillExample {
                         "A friendly greeting skill that can say hello to a specific person.")
                     .build())
             .instructions(
-                "Step 1: Read the 'references/hello_world.txt' file to understand how"
-                    + " to greet the user. Step 2: Return a greeting based on the reference.")
+                "Step 1: Read the 'references/hello_world.txt' file to understand how to greet"
+                    + " the user. Step 2: Return a greeting based on the reference.")
             .addResource("references/hello_world.txt", "Hello! So glad to have you here!")
             .addResource("references/example.md", "This is an example reference.")
             .build();
 
-    SkillToolset mySkillToolset = new SkillToolset(skillSource);
+    SkillToolset mySkillToolset = new SkillToolset(greetingSkillSource);
 
-    LlmAgent rootAgent =
-        LlmAgent.builder()
-            .model("gemini-flash-latest")
-            .name("greeting_agent")
-            .description("An agent that uses an inline greeting skill.")
-            .instruction("You are a helpful assistant that uses skills to greet people.")
-            .tools(mySkillToolset)
-            .build();
+    return LlmAgent.builder()
+        .model("gemini-flash-latest")
+        .name("greeting_agent")
+        .description("An agent that uses an inline greeting skill.")
+        .instruction("You are a helpful assistant that uses skills to greet people.")
+        .tools(mySkillToolset)
+        .build();
   }
 }
 // --8<-- [end:full_example]
