@@ -1,7 +1,7 @@
 # Use the Visual Builder
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v1.18.0</span><span class="lst-preview">Experimental</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v1.18.0</span><span class="lst-deprecated">Deprecated</span>
 </div>
 
 The ADK Visual Builder is a feature of the ADK web interface that provides a
@@ -12,10 +12,10 @@ agents.
 
 ![Visual Agent Builder](../assets/visual-builder.png)
 
-!!! example "Experimental"
+!!! failure "Deprecated"
 
-    The Visual Builder feature is an experimental release. We welcome your
-    [feedback](https://github.com/google/adk-python/issues/new?template=feature_request.md)!
+    The Visual Builder feature is deprecated with the ADK Python v2.15.0 release.
+    Do not use this tool for building new ADK Agents.
 
 ## Create an agent
 
