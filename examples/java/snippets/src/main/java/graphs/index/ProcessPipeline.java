@@ -22,36 +22,29 @@ package graphs.index;
 // category, the router selects a list of routes and every matching branch fires.
 
 // --8<-- [start:process-pipeline]
-import com.google.adk.agents.Context;
+import com.google.adk.agents.AgentMode;
 import com.google.adk.agents.LlmAgent;
-import com.google.adk.events.Event;
+import com.google.adk.workflow.FunctionNode;
+import com.google.adk.workflow.FunctionNodes;
 import com.google.adk.workflow.Node;
 import com.google.adk.workflow.Route;
 import com.google.adk.workflow.Workflow;
 import com.google.genai.types.Content;
 import com.google.genai.types.Part;
-import io.reactivex.rxjava3.core.Flowable;
 import java.util.Arrays;
 import java.util.List;
 
 public final class ProcessPipeline {
 
   private static Node messageNode(String name, String text) {
-    return new Node() {
-      @Override
-      public String name() {
-        return name;
-      }
-
-      @Override
-      public Flowable<?> runNode(Context context, Object nodeInput) {
-        return Flowable.just(
-            Event.builder()
-                .id(context.invocationContext().newUuid())
-                .content(Content.builder().role("model").parts(Part.fromText(text)).build())
-                .build());
-      }
-    };
+    return FunctionNodes.of(
+        name,
+        Void.class,
+        Void.class,
+        (context, unused) -> {
+          context.emit(Content.builder().role("model").parts(Part.fromText(text)).build());
+          return null;
+        });
   }
 
   public static Workflow createRootAgent() {
@@ -59,35 +52,30 @@ public final class ProcessPipeline {
         LlmAgent.builder()
             .name("process_message")
             .model("gemini-flash-latest")
+            .mode(AgentMode.SINGLE_TURN)
             .instruction(
                 """
                 Classify user message into either "BUG", "CUSTOMER_SUPPORT",
                 or "LOGISTICS". If you think a message applies to more than one category,
                 reply with a comma separated list of categories.
                 """)
-            .outputKey("categories")
             .build();
 
-    Node router =
-        new Node() {
-          @Override
-          public String name() {
-            return "router";
-          }
-
-          @Override
-          public Flowable<?> runNode(Context context, Object nodeInput) {
-            String classification = String.valueOf(context.state().get("categories"));
-            List<Route> routes =
-                Arrays.stream(classification.split(","))
-                    .map(String::trim)
-                    .filter(tag -> !tag.isEmpty())
-                    .<Route>map(Route.Tag::new)
-                    .toList();
-            context.routes(routes);
-            return Flowable.empty();
-          }
-        };
+    FunctionNode<String, Void> router =
+        FunctionNodes.of(
+            "router",
+            String.class,
+            Void.class,
+            (context, classification) -> {
+              List<Route> routes =
+                  Arrays.stream(classification.split(","))
+                      .map(String::trim)
+                      .filter(tag -> !tag.isEmpty())
+                      .<Route>map(Route.Tag::new)
+                      .toList();
+              context.routes(routes);
+              return null;
+            });
 
     Node response1Bug = messageNode("response_1_bug", "Handling bug...");
     Node response2Support = messageNode("response_2_support", "Handling customer support...");
