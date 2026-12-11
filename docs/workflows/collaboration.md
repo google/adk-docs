@@ -70,8 +70,7 @@ a small team of subagents and assign them to a coordinator agent:
     `AgentMode` enum (`AgentMode.CHAT`, `AgentMode.TASK`, or
     `AgentMode.SINGLE_TURN`). Declaring `.subAgents(...)` on the coordinator
     agent automatically generates a delegation tool for each `TASK` or
-    `SINGLE_TURN` subagent, named after the subagent itself, when the
-    coordinator runs as a `Workflow` node.
+    `SINGLE_TURN` subagent, named after the subagent itself.
 
     ```java
     --8<-- "examples/java/snippets/src/main/java/workflows/CollaborationExample.java:get-started"
