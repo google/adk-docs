@@ -256,7 +256,7 @@ run within a workflow.
         resume. Set this option on any orchestrator node that calls
         `ctx.runNode()`. Already completed child nodes replay their
         checkpointed outputs instead of executing again.
-    -   **`false` (handoff, the `FunctionNode` default):** the resuming user
+    -   **`false` (handoff, the `FunctionNode` default):** The resuming user
         answer becomes the node's output directly without re-running the body.
 
 
