@@ -87,7 +87,7 @@ class which defines an interface for an agent to use a computer. In the
 following example, the `PlaywrightComputer` class is defined for this purpose.
 You can find the code for this implementation in `playwright.py` file of the
 [computer_use](https://github.com/google/adk-python/blob/main/contributing/samples/multimodal/computer_use/playwright.py)
-agent sample project.
+Use the Computer Use Toolset by adding it as a tool to your agent. When you configure the tool, provide an implementation of `BaseComputer`, which defines how an agent uses a computer. In Python, `BaseComputer` is a class, and the Python example uses `PlaywrightComputer` from `playwright.py` in the [computer_use](https://github.com/google/adk-python/blob/main/contributing/samples/multimodal/computer_use/playwright.py) sample project. In Java, `BaseComputer` is an interface (`com.google.adk.tools.computeruse.BaseComputer`) that you implement directly, including its browser actions and `screenSize()`, `initialize()`, `close()`, and `environment()` methods.
 
 === "Python"
 
