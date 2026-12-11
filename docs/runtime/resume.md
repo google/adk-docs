@@ -20,8 +20,8 @@ information, see
 !!! example "Experimental in Java"
 
     The `ResumabilityConfig` class and the resumable `Runner.runAsync` 
-    overload are an experimental release in ADK Java. Their API and runtime 
-    behavior may change incompatibly or be removed without notice.
+    overload are an experimental release in ADK Java. Their   
+    behavior may change in future releases.
 
 ## Add resumable configuration
 
