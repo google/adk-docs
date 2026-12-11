@@ -88,12 +88,12 @@ public final class GetStarted {
         LlmAgent.builder()
             .name("city_report_agent")
             .model("gemini-flash-latest")
-            .inputSchema(cityTimeSchema)
+            .mode(AgentMode.SINGLE_TURN)
             .instruction(
                 """
-                Output a single line stating that it is {time_info} in {city} right now.
+                You receive a CityTime with time_info and city fields.
+                Output a single line stating that it is that time in that city right now.
                 """)
-            .outputKey("city_report")
             .build();
 
     Node completedMessageFunction =
