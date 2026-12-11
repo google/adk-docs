@@ -59,9 +59,8 @@ public final class NodesAndWorkflows {
           .rerunOnResume(true)
           .body(
               (ctx, nodeInput) -> {
-                Object greeted = ctx.runNode(helloNode, nodeInput).blockingGet();
-                Object again = ctx.runNode(successNode, greeted).blockingGet();
-                return (String) ctx.runNode(myFormattingNode, again).blockingGet();
+                Object greeting = ctx.runNode(helloNode, nodeInput).blockingGet();
+                return (String) ctx.runNode(myFormattingNode, greeting).blockingGet();
               })
           .build();
 
