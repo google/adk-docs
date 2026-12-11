@@ -24,7 +24,7 @@ package graphs.index;
 // --8<-- [start:process-pipeline]
 import com.google.adk.agents.AgentMode;
 import com.google.adk.agents.LlmAgent;
-import com.google.adk.workflow.FunctionNode;
+import com.google.adk.events.Event;
 import com.google.adk.workflow.FunctionNodes;
 import com.google.adk.workflow.Node;
 import com.google.adk.workflow.Route;
@@ -32,26 +32,19 @@ import com.google.adk.workflow.Workflow;
 import com.google.genai.types.Content;
 import com.google.genai.types.Part;
 import java.util.Arrays;
-import java.util.List;
 
 public final class ProcessPipeline {
 
-  private static Node messageNode(String name, String text) {
-    return FunctionNodes.of(
-        name,
-        Void.class,
-        Void.class,
-        (context, unused) -> {
-          context.emit(Content.builder().role("model").parts(Part.fromText(text)).build());
-          return null;
-        });
-  }
+  public static final Workflow ROOT_AGENT = create();
 
-  public static Workflow createRootAgent() {
+  private ProcessPipeline() {}
+
+  public static Workflow create() {
     LlmAgent processMessage =
         LlmAgent.builder()
             .name("process_message")
             .model("gemini-flash-latest")
+            // Outputs its categories, which the router turns into routes.
             .mode(AgentMode.SINGLE_TURN)
             .instruction(
                 """
@@ -61,25 +54,21 @@ public final class ProcessPipeline {
                 """)
             .build();
 
-    FunctionNode<String, Void> router =
+    // Emits one route per category; several routes run several handlers.
+    Node router =
         FunctionNodes.of(
             "router",
             String.class,
             Void.class,
-            (context, classification) -> {
-              List<Route> routes =
-                  Arrays.stream(classification.split(","))
+            (ctx, categories) -> {
+              ctx.routes(
+                  Arrays.stream(categories.split(","))
                       .map(String::trim)
-                      .filter(tag -> !tag.isEmpty())
+                      .filter(category -> !category.isEmpty())
                       .<Route>map(Route.Tag::new)
-                      .toList();
-              context.routes(routes);
+                      .toList());
               return null;
             });
-
-    Node response1Bug = messageNode("response_1_bug", "Handling bug...");
-    Node response2Support = messageNode("response_2_support", "Handling customer support...");
-    Node response3Logistics = messageNode("response_3_logistics", "Handling logistics...");
 
     return Workflow.builder()
         .name("routing_workflow")
@@ -89,11 +78,28 @@ public final class ProcessPipeline {
                     .chain(processMessage, router)
                     .route(
                         r -> {
-                          r.on("BUG").then(response1Bug);
-                          r.on("CUSTOMER_SUPPORT").then(response2Support);
-                          r.on("LOGISTICS").then(response3Logistics);
+                          r.on("BUG").then(messageNode("response_1_bug", "Handling bug..."));
+                          r.on("CUSTOMER_SUPPORT")
+                              .then(
+                                  messageNode(
+                                      "response_2_support", "Handling customer support..."));
+                          r.on("LOGISTICS")
+                              .then(messageNode("response_3_logistics", "Handling logistics..."));
                         }))
         .build();
+  }
+
+  /** Returns a node that sends {@code text} to the user. */
+  private static Node messageNode(String name, String text) {
+    return FunctionNodes.of(
+        name,
+        Object.class,
+        Event.class,
+        (ctx, unused) ->
+            Event.builder()
+                .id(ctx.invocationContext().newUuid())
+                .content(Content.builder().role("model").parts(Part.fromText(text)).build())
+                .build());
   }
 }
 // --8<-- [end:process-pipeline]
