@@ -21,16 +21,23 @@ package graphs.index;
 // second agent reports it, and a final node appends a completion message.
 
 // --8<-- [start:get-started]
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.google.adk.agents.AgentMode;
+import com.google.adk.agents.Context;
 import com.google.adk.agents.LlmAgent;
-import com.google.adk.workflow.FunctionNode;
-import com.google.adk.workflow.FunctionNodes;
+import com.google.adk.events.Event;
+import com.google.adk.workflow.Node;
 import com.google.adk.workflow.Workflow;
 import com.google.genai.types.Content;
 import com.google.genai.types.Part;
+import com.google.genai.types.Schema;
+import com.google.genai.types.Type;
+import io.reactivex.rxjava3.core.Flowable;
+import java.util.Map;
+import java.util.Optional;
 
 public final class GetStarted {
+
+  // The structured payload handed from the lookup node to the report agent.
+  record CityTime(@JsonProperty("time_info") String timeInfo, String city) {}
 
   public static Workflow createRootAgent() {
     LlmAgent cityGeneratorAgent =
