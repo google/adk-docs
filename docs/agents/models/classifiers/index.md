@@ -21,8 +21,15 @@ tasks:
 -   **Gate risky tool calls:** Evaluate a structured tool payload with a true or
     false question before executing sensitive actions, using a probability
     threshold to decide when to flag the call or ask for confirmation.
--   **Prioritize work on a scale:** Rate an input across ordered urgency or
+-   **Prioritize work at scale:** Rate an input across ordered urgency or
     severity levels to compute a numeric score for downstream logic.
+
+!!! warning "Do not use classifiers as sole safeguard"
+
+    Adversarial input can influence classifier models' answers. 
+    Do not rely on a classifier models as your sole safeguard to
+    prevent execution of destructive or security-sensitive actions.
+    For more details, see [Limitations](#limitations).
 
 !!! example "Experimental"
 
@@ -31,7 +38,7 @@ tasks:
 
 ## Get started
 
-The following examples create an `LlmClassifier` backed by a Gemini model and
+The following examples create an `LlmClassifier` backed by a non-classifier model and
 ask a single `Choice` question about a support ticket. The keys in the questions
 map are names that you choose, and the response uses the same keys to return
 each answer.
