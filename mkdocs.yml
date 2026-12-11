@@ -340,6 +340,7 @@ nav:
       - Model routing: agents/models/routing.md
       - OpenAI: agents/models/openai.md
       - Ollama: agents/models/ollama.md
+      - LM Studio: agents/models/lm-studio.md
       - vLLM: agents/models/vllm.md
       - LiteLLM: agents/models/litellm.md
       - LiteRT-LM: agents/models/litert-lm.md
