@@ -130,6 +130,6 @@ agent sample project.
             .build();
     ```
 
-For a complete code example, see the
+For a complete Python code example, see the
 [computer_use](https://github.com/google/adk-python/tree/main/contributing/samples/multimodal/computer_use)
 agent sample project.
