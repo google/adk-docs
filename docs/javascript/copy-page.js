@@ -2,7 +2,8 @@
 // dataLayer it uses. Without cookie consent gtag.js never loads and these
 // pushes are discarded.
 function mdTrack(action, url) {
-  window.dataLayer = window.dataLayer || [];
+  var consent = typeof __md_get === 'function' && __md_get('__consent');
+  if (!consent || !consent.analytics || !Array.isArray(window.dataLayer)) return;
   (function () { window.dataLayer.push(arguments); })('event', 'view_markdown', {
     md_action: action,
     md_url: url,
