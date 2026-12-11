@@ -45,44 +45,13 @@ public final class GetStarted {
             .outputKey("city")
             .build();
 
-    // The structured payload schema handed from the lookup node to the report agent.
-    Schema cityTimeSchema =
-        Schema.builder()
-            .type(Type.Known.OBJECT)
-            .properties(
-                Map.of(
-                    "time_info",
-                    Schema.builder()
-                        .type(Type.Known.STRING)
-                        .description("Time information.")
-                        .build(),
-                    "city",
-                    Schema.builder().type(Type.Known.STRING).description("City name.").build()))
-            .required("time_info", "city")
-            .build();
-
     // Simulates returning the current time in the specified city.
-    Node lookupTimeFunction =
-        new Node() {
-          @Override
-          public String name() {
-            return "lookup_time_function";
-          }
-
-          @Override
-          public Optional<Schema> outputSchema() {
-            return Optional.of(cityTimeSchema);
-          }
-
-          @Override
-          public Flowable<?> runNode(Context context, Object nodeInput) {
-            String city = String.valueOf(context.state().get("city")).trim();
-            String timeInfo = "10:10 AM";
-            context.state().put("time_info", timeInfo);
-            context.state().put("city", city);
-            return Flowable.just(Map.of("time_info", timeInfo, "city", city));
-          }
-        };
+    FunctionNode<String, CityTime> lookupTimeFunction =
+        FunctionNodes.of(
+            "lookup_time_function",
+            String.class,
+            CityTime.class,
+            (context, city) -> new CityTime("10:10 AM", city.trim()));
 
     LlmAgent cityReportAgent =
         LlmAgent.builder()
@@ -96,27 +65,19 @@ public final class GetStarted {
                 """)
             .build();
 
-    Node completedMessageFunction =
-        new Node() {
-          @Override
-          public String name() {
-            return "completed_message_function";
-          }
-
-          @Override
-          public Flowable<?> runNode(Context context, Object nodeInput) {
-            String report = String.valueOf(context.state().get("city_report"));
-            return Flowable.just(
-                Event.builder()
-                    .id(context.invocationContext().newUuid())
-                    .content(
-                        Content.builder()
-                            .role("model")
-                            .parts(Part.fromText(report + "\n WORKFLOW COMPLETED."))
-                            .build())
-                    .build());
-          }
-        };
+    FunctionNode<String, Void> completedMessageFunction =
+        FunctionNodes.of(
+            "completed_message_function",
+            String.class,
+            Void.class,
+            (context, report) -> {
+              context.emit(
+                  Content.builder()
+                      .role("model")
+                      .parts(Part.fromText(report + "\n WORKFLOW COMPLETED."))
+                      .build());
+              return null;
+            });
 
     return Workflow.builder()
         .name("root_agent")
