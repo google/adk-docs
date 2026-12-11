@@ -4,8 +4,8 @@
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.13.0</span><span class="lst-go">Go v2.7.0</span><span class="lst-java">Java v1.15.0</span><span class="lst-kotlin">Kotlin v1.6.0</span><span class="lst-preview">Experimental</span>
 </div>
 
-Classifier models in Agent Development Kit (ADK) Python, ADK Go, ADK Java, and
-ADK Kotlin let you ask an AI model typed questions about an input and receive
+Classifier models in Agent Development Kit (ADK)
+let you ask an AI model typed questions about an input and receive
 structured probability distributions instead of free-form text. Use
 `LlmClassifier` to wrap any AI model that supports JSON structured output,
 constraining its responses to the labels, boolean probabilities, or score levels
