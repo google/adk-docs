@@ -252,10 +252,10 @@ run within a workflow.
     The `rerunOnResume` option controls how the node behaves when a workflow
     resumes after a human-in-the-loop pause:
 
-    -   **`true` (re-entry):** the node body runs again from the start on
-        resume. Set this on any orchestrator node that calls `ctx.runNode()`;
-        already-completed child nodes replay their checkpointed outputs instead
-        of executing again.
+    -   **`true` (re-entry):** The node body runs again from the start on
+        resume. Set this option on any orchestrator node that calls
+        `ctx.runNode()`. Already completed child nodes replay their
+        checkpointed outputs instead of executing again.
     -   **`false` (handoff, the `FunctionNode` default):** the resuming user
         answer becomes the node's output directly without re-running the body.
 
