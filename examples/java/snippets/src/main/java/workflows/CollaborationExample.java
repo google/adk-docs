@@ -21,7 +21,6 @@ import com.google.adk.agents.AgentMode;
 import com.google.adk.agents.LlmAgent;
 import com.google.adk.tools.Annotations;
 import com.google.adk.tools.FunctionTool;
-import com.google.adk.workflow.Workflow;
 import com.google.genai.types.Schema;
 import com.google.genai.types.Type;
 import java.util.Map;
@@ -98,7 +97,7 @@ public final class CollaborationExample {
     return Map.of("confirmationId", "CONF-123", "status", "booked");
   }
 
-  public static Workflow createCollaborativeTeam() {
+  public static LlmAgent createCollaborativeTeam() {
     LlmAgent weatherAgent =
         LlmAgent.builder()
             .name("weather_checker")
@@ -139,12 +138,7 @@ public final class CollaborationExample {
             .subAgents(weatherAgent, flightAgent)
             .build();
 
-    // Task and single-turn subagents run as delegation tools when the
-    // coordinator runs as a workflow node.
-    return Workflow.builder()
-        .name("travel_planner_workflow")
-        .edges(g -> g.fromStart().then(root))
-        .build();
+    return root;
   }
 
   private CollaborationExample() {}
