@@ -114,7 +114,7 @@ workflow containing a single node with a function:
     ```
 
     Any node that calls `ctx.runNode()` must set `rerunOnResume(true)`. On
-    resume, the orchestrator re-runs from the begining and already-completed
+resume, the orchestrator re-runs from the beginning and already-completed
     children replay their outputs from checkpoints.
 
 ## Building blocks: nodes and workflows
