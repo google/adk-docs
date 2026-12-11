@@ -66,10 +66,12 @@ def latest_user_text(llm_request: LlmRequest) -> Optional[str]:
         if content.role != "user":
             continue
         parts = content.parts or []
-        if not parts or any(part.text is None for part in parts):
+        if not parts or any(
+            set(part.model_dump(exclude_none=True)) != {"text"} for part in parts
+        ):
             return None
         text = "\n".join(part.text for part in parts)
-        return text if text else None
+        return text if text.strip() else None
     return None
 
 
@@ -134,7 +136,7 @@ async def main() -> None:
     )
     user_message = types.Content(
         role="user",
-        parts=[types.Part.from_text(text="Summarize the project README.")],
+        parts=[types.Part.from_text(text="Name one benefit of automated code review.")],
     )
     async for event in runner.run_async(
         user_id="demo-user",
@@ -159,7 +161,7 @@ Method | Purpose
 
 The sample uses a **fail-closed host policy**: a detected request, missing text-only user content, an exception, or incomplete screening coverage returns a fixed response from the callback, so the downstream model is not called. `None` allows the request to continue only when `safe` is true and both `canary_status` and `analysis_status` are `exercised`. This policy is explicit because Little Canary's normal runtime routing can fail open while reporting `degraded`; the callback checks coverage instead of interpreting `safe=True` alone as a pass.
 
-The callback screens only the latest `role="user"` content when every part is text. Non-text parts and requests without a user-text part are held without screening. The sample agent has no tools; a tool result or additional agent can require a separate policy, and this callback does not block tool execution. The 4,000-character default input limit is retained, so longer text is blocked by the structural filter unless the application deliberately raises that limit.
+The callback screens the latest `role="user"` message when its content consists of text alone. It holds blank input and any part that contains additional data, including a part that has both text and a file. The sample agent has no tools. Tool results and tool execution require separate controls. The structural filter blocks text beyond the sample's 4,000-character limit.
 
 The screening request is sent to the configured Ollama endpoint. This sample points it to loopback; changing it to a remote provider or endpoint sends the screened text there. After a clean, fully exercised check, ADK sends the request to its configured Gemini model. Choose endpoints based on the data you can disclose.
 
