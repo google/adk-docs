@@ -103,7 +103,7 @@ To enable tracing and export spans to an OpenTelemetry Collector, configure the 
 --8<-- "examples/java/snippets/src/main/java/observability/SetupExample.java:full_example"
 ```
 
-> **Note:** To capture full message content in traces (disabled by default; use with caution in production), set the `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=true` environment variable before starting your application.
+> **Note:** Starting in ADK Java v1.14.0, capturing full message content in traces is disabled by default; set `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=true` before starting your application to enable it (use with caution in production). In ADK Java v0.6.0–v1.13.0, message content capture is enabled by default, so explicitly set `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false` in production to avoid exporting sensitive data.
 
 ### Kotlin programmatic setup
 
