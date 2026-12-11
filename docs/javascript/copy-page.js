@@ -1,6 +1,26 @@
+// Material's analytics integration keeps gtag private, so push to the same
+// dataLayer it uses. Without cookie consent gtag.js never loads and these
+// pushes are discarded.
+function mdTrack(action, url) {
+  var consent = typeof __md_get === 'function' && __md_get('__consent');
+  if (!consent || !consent.analytics || !Array.isArray(window.dataLayer)) return;
+  (function () { window.dataLayer.push(arguments); })('event', 'view_markdown', {
+    md_action: action,
+    md_url: url,
+    page_path: document.location.pathname,
+  });
+}
+
 document.addEventListener('click', function(e) {
+  var view = e.target.closest('[data-md-action="view"]');
+  if (view) {
+    mdTrack('view', view.getAttribute('href'));
+    return;
+  }
+
   var btn = e.target.closest('#copy-page-btn');
   if (!btn) return;
+  mdTrack('copy', btn.dataset.url);
 
   var svg = btn.querySelector('svg');
   var orig = svg.innerHTML;
