@@ -22,20 +22,16 @@ package graphs.index;
 // category, the router selects a list of routes and every matching branch fires.
 
 // --8<-- [start:process-pipeline]
-import com.google.adk.agents.Context;
+import com.google.adk.agents.AgentMode;
 import com.google.adk.agents.LlmAgent;
 import com.google.adk.events.Event;
-import com.google.adk.tools.AgentTool;
+import com.google.adk.workflow.FunctionNodes;
 import com.google.adk.workflow.Node;
 import com.google.adk.workflow.Route;
-import com.google.adk.workflow.ToolNodes;
 import com.google.adk.workflow.Workflow;
 import com.google.genai.types.Content;
 import com.google.genai.types.Part;
-import io.reactivex.rxjava3.core.Flowable;
 import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
 
 public final class ProcessPipeline {
 
@@ -48,6 +44,8 @@ public final class ProcessPipeline {
         LlmAgent.builder()
             .name("process_message")
             .model("gemini-flash-latest")
+            // Outputs its categories, which the router turns into routes.
+            .mode(AgentMode.SINGLE_TURN)
             .instruction(
                 """
                 Classify user message into either "BUG", "CUSTOMER_SUPPORT",
@@ -55,69 +53,53 @@ public final class ProcessPipeline {
                 reply with a comma separated list of categories.
                 """)
             .build();
-    Node processMessageNode = ToolNodes.asNode(AgentTool.create(processMessage));
 
+    // Emits one route per category; several routes run several handlers.
     Node router =
-        new Node() {
-          @Override
-          public String name() {
-            return "router";
-          }
-
-          @Override
-          public Flowable<?> runNode(Context context, Object nodeInput) {
-            String text =
-                nodeInput instanceof Map<?, ?> map
-                    ? String.valueOf(map.get("result"))
-                    : String.valueOf(nodeInput);
-            List<Route> routes =
-                Arrays.stream(text.split(","))
-                    .map(String::trim)
-                    .filter(s -> !s.isEmpty())
-                    .<Route>map(Route.Tag::new)
-                    .toList();
-            context.routes(routes);
-            return Flowable.empty();
-          }
-        };
-
-    Node response1Bug = messageNode("response_1_bug", "Handling bug...");
-    Node response2Support = messageNode("response_2_support", "Handling customer support...");
-    Node response3Logistics = messageNode("response_3_logistics", "Handling logistics...");
+        FunctionNodes.of(
+            "router",
+            String.class,
+            Void.class,
+            (ctx, categories) -> {
+              ctx.routes(
+                  Arrays.stream(categories.split(","))
+                      .map(String::trim)
+                      .filter(category -> !category.isEmpty())
+                      .<Route>map(Route.Tag::new)
+                      .toList());
+              return null;
+            });
 
     return Workflow.builder()
         .name("routing_workflow")
         .edges(
             g ->
                 g.fromStart()
-                    .chain(processMessageNode, router)
+                    .chain(processMessage, router)
                     .route(
                         r -> {
-                          r.on("BUG").then(response1Bug);
-                          r.on("CUSTOMER_SUPPORT").then(response2Support);
-                          r.on("LOGISTICS").then(response3Logistics);
+                          r.on("BUG").then(messageNode("response_1_bug", "Handling bug..."));
+                          r.on("CUSTOMER_SUPPORT")
+                              .then(
+                                  messageNode(
+                                      "response_2_support", "Handling customer support..."));
+                          r.on("LOGISTICS")
+                              .then(messageNode("response_3_logistics", "Handling logistics..."));
                         }))
         .build();
   }
 
+  /** Returns a node that sends {@code text} to the user. */
   private static Node messageNode(String name, String text) {
-    return new Node() {
-      @Override
-      public String name() {
-        return name;
-      }
-
-      @Override
-      public Flowable<?> runNode(Context context, Object nodeInput) {
-        Event message =
+    return FunctionNodes.of(
+        name,
+        Object.class,
+        Event.class,
+        (ctx, unused) ->
             Event.builder()
-                .id(Event.generateEventId())
-                .author(name)
+                .id(ctx.invocationContext().newUuid())
                 .content(Content.builder().role("model").parts(Part.fromText(text)).build())
-                .build();
-        return Flowable.just(message);
-      }
-    };
+                .build());
   }
 }
 // --8<-- [end:process-pipeline]

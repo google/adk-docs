@@ -130,11 +130,12 @@ function, and the final agent reports the information.
 === "Java"
 
     In ADK Java, `Workflow.builder()` builds the graph using an `EdgesBuilder`
-    lambda where `fromStart().chain(...)` connects the nodes in order. Code
-    steps implement `Node`, and `ToolNodes.asNode(AgentTool.create(...))` wraps
-    an `LlmAgent` as a node so its input and output flow directly to the next
-    node without session state writes. The workflow APIs are annotated
-    `@Experimental`.
+    lambda where `fromStart().chain(...)` connects the nodes in order. An
+    `LlmAgent` with `.mode(AgentMode.SINGLE_TURN)` can be used directly the graph.
+    The previous node's output becomes its user turn and its reply becomes the
+    node output, with no session state writes needed. `FunctionNodes.of(...)`
+    wraps each code step as a typed node and converts records such as
+    `CityTime` to JSON for the next node.
 
     ```java
     --8<-- "examples/java/snippets/src/main/java/graphs/index/GetStarted.java:get-started"
@@ -258,12 +259,12 @@ translated into a graph-based agent:
 
 === "Java"
 
-    In ADK Java, a router node selects outgoing branches by calling
-    `context.routes(...)` with a list of `Route.Tag` values, and
-    `route(r -> ...)` on `EdgesBuilder` maps each route value to its handler
-    node with `r.on(...).then(...)`. Selecting more than one route dispatches
-    to every matching branch, which lets the classifier return multiple
-    categories.
+    In ADK Java, a `FunctionNodes.of(...)` router node selects outgoing
+    branches by calling `Context.routes(...)` with a list of `Route.Tag`
+    values, and `route(r -> ...)` on `EdgesBuilder` maps each route value to
+    its handler node with `r.on(...).then(...)`. Selecting more than one route
+    dispatches to every matching branch, which lets the `SINGLE_TURN`
+    classifier return multiple categories.
 
     ```java
     --8<-- "examples/java/snippets/src/main/java/graphs/index/ProcessPipeline.java:process-pipeline"
