@@ -117,6 +117,7 @@ markdown_extensions:
 # Hooks
 hooks:
   - hooks/pagefind.py
+  - hooks/markdown_urls.py
 
 # Plugins
 plugins:
@@ -264,6 +265,7 @@ plugins:
         - tools/*.md
         - tools-custom/*.md
         - skills/*.md
+        - human-input/*.md
         - context/*.md
         - sessions/*.md
         - callbacks/*.md
