@@ -63,3 +63,8 @@
  padding: 4px 6px;
  display: inline-block;  
 }
+.lst-deprecated {
+ background-color: #ff5252;
+ padding: 4px 6px;
+ display: inline-block;
+}
