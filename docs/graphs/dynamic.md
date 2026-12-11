@@ -113,10 +113,9 @@ workflow containing a single node with a function:
     --8<-- "examples/java/snippets/src/main/java/graphs/dynamic/GetStarted.java:get-started"
     ```
 
-    Any node that calls `ctx.runNode()` must set `rerunOnResume(true)` (calling
-    `ctx.runNode()` when `rerunOnResume` is `false` throws
-    `IllegalStateException`). On resume, the orchestrator re-runs from the top
-    and already-completed children replay their outputs from checkpoints.
+    Any node that calls `ctx.runNode()` must set `rerunOnResume(true)`. On
+    resume, the orchestrator re-runs from the begining and already-completed
+    children replay their outputs from checkpoints.
 
 ## Building blocks: nodes and workflows
 
