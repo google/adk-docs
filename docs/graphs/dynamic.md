@@ -742,8 +742,9 @@ Dynamic workflows in ADK can also include human input or human in the loop
         Parent nodes in dynamic workflows that call `ctx.runNode` must set
         `rerunOnResume(true)` to handle interruptions properly. When a child
         pauses for input, `ctx.runNode()` signals an internal `Error` so the
-        parent pauses as well — avoid catching `Throwable` around
-        `ctx.runNode()`.
+        parent pauses as well. Don't catch `Throwable` or add an Rx error
+        handler, such as `onErrorReturnItem`, around `ctx.runNode()`: either
+        stops the pause, and the parent continues without the answer.
 
 ## Advanced features
 
