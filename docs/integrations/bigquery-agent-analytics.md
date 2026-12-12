@@ -1283,10 +1283,12 @@ configured on `agentanalytics.Config`, so setting `Logger` is recommended.
 
     #### Generate evaluation queries without creating views
 
-    With `google-adk[bigquery-analytics]` v2.15.0 or later, use
+    With `google-adk` v2.15.0 or later, use
     `build_eval_session_query_sql` or `build_eval_turn_query_sql` to generate
     a GoogleSQL `WITH ... SELECT` query with the corresponding view's output
-    schema. The builders don't run a BigQuery job or create a view.
+    schema. The builders don't run a BigQuery job or create a view. Import
+    them from `google.adk.plugins` to generate SQL without installing the
+    `bigquery-analytics` extra.
 
     Pass the table ID and use keywords for the optional arguments:
 
@@ -1300,7 +1302,7 @@ configured on `agentanalytics.Config`, so setting `Logger` is recommended.
       here. The events table must retain `content` to reconstruct traces.
 
     ```python
-    from google.adk.plugins.bigquery_agent_analytics_plugin import (
+    from google.adk.plugins import (
         build_eval_session_query_sql,
         build_eval_turn_query_sql,
     )
@@ -1308,29 +1310,37 @@ configured on `agentanalytics.Config`, so setting `Logger` is recommended.
     table = "your-gcp-project-id.adk_agent_logs.agent_events"
     session_sql = build_eval_session_query_sql(
         table,
-        where_clause="eval_ready = TRUE",
+        where_clause=(
+            "eval_ready = TRUE AND session_end_timestamp >= @window_start "
+            "AND session_end_timestamp < @window_end"
+        ),
         raw_where_clause="timestamp >= @lookback_start",
     )
     turn_sql = build_eval_turn_query_sql(
         table,
-        where_clause="eval_ready = TRUE",
+        where_clause=(
+            "eval_ready = TRUE AND turn_end_timestamp >= @window_start "
+            "AND turn_end_timestamp < @window_end"
+        ),
         raw_where_clause="timestamp >= @lookback_start",
     )
     ```
 
     Use trusted SQL for the conditions. When running either query, bind
-    `lookback_start` as a BigQuery `TIMESTAMP` parameter rather than
-    interpolating a value into the SQL.
+    `lookback_start`, `window_start`, and `window_end` as BigQuery
+    `TIMESTAMP` parameters rather than interpolating values into the SQL.
 
     Keep every event needed to reconstruct the sessions, even for turn
     queries. Start the raw lookback at or before the earliest event of those
     sessions. Don't filter raw events by fields that can vary within a
-    session, such as `event_type` or `agent`. Use `where_clause` for the
-    output time window; its end may cut off a session if used as a raw
-    upper bound. If you do set a raw upper bound, allow for both the last
-    event and the delay before all events are readable. A partial session can
-    produce misleading traces or readiness flags. If you can't prune safely,
-    omit `raw_where_clause`.
+    session, such as `event_type` or `agent`. Use `where_clause` to filter the
+    reconstructed rows on `session_start_timestamp` or
+    `session_end_timestamp` for sessions, and `turn_start_timestamp` or
+    `turn_end_timestamp` for turns. The output window end may cut off a
+    session if used as a raw upper bound. If you do set a raw upper bound,
+    allow for both the last event and the delay before all events are
+    readable. A partial session can produce misleading traces or readiness
+    flags. If you can't prune safely, omit `raw_where_clause`.
 
 === "Go"
 
