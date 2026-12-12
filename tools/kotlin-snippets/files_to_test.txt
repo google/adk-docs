@@ -68,3 +68,4 @@ snippets/graphs/dynamic/ParallelRoute.kt
 snippets/graphs/dynamic/SequenceRoute.kt
 snippets/tools/built-in-tools/GoogleSearchAgentApp.kt
 snippets/tools/built-in-tools/CodeExecutionAgentApp.kt
+snippets/workflows/collaboration/CollaborationExample.kt

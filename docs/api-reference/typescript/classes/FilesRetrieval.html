@@ -1,4 +1,4 @@
-<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>FilesRetrieval | ADK for TypeScript: API Reference - v2.5.0</title><meta name="description" content="Documentation for ADK for TypeScript: API Reference"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script><style type="text/css">
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>FilesRetrieval | ADK for TypeScript: API Reference - v2.6.0</title><meta name="description" content="Documentation for ADK for TypeScript: API Reference"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script><style type="text/css">
 /* typedoc-theme-fresh */
 
 /* @view-transition {
@@ -374,12 +374,9 @@ code.tsd-tag {
 <h1>Class FilesRetrieval</h1></div>
 <section class="tsd-panel tsd-comment">
 <div class="tsd-comment tsd-typography"><p>A retrieval tool over the files in a local directory.</p>
-<p>Ported from adk-python <code>src/google/adk/tools/retrieval/files_retrieval.py</code>
-at ref <code>v0.1.0</code>.</p>
-<p>adk-python reads the directory and builds the index inside <code>__init__</code>.
-Both steps are asynchronous in LlamaIndexTS, so they live in the static
-<code>create</code> instead; the constructor takes the finished retriever, which also
-lets a caller supply one built some other way.</p>
+<p>Directory reading and index construction are asynchronous in LlamaIndexTS,
+so they live in <a href="#create" class="tsd-kind-method">FilesRetrieval.create</a>; the constructor takes a
+finished retriever so callers can also supply one built another way.</p>
 </div>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-example">
@@ -387,14 +384,14 @@ lets a caller supply one built some other way.</p>
 </code><button type="button">Copy</button></pre>
 
 </div></div></section>
-<section class="tsd-panel tsd-hierarchy" data-refl="1942">
+<section class="tsd-panel tsd-hierarchy" data-refl="2338">
 <h4>Hierarchy (<a href="../hierarchy.html#FilesRetrieval">View Summary</a>)</h4>
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><a href="LlamaIndexRetrieval.html" class="tsd-signature-type tsd-kind-class">LlamaIndexRetrieval</a>
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><span class="tsd-hierarchy-target">FilesRetrieval</span></li></ul></li></ul></section><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/tools/retrieval/files_retrieval.ts#L87">core/src/tools/retrieval/files_retrieval.ts:87</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/retrieval/files_retrieval.ts#L301">core/src/tools/retrieval/files_retrieval.ts:301</a></li></ul></aside>
 <div style="margin-top: 64px"></div>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Constructors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="constructors">Constructors<a href="#constructors" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
@@ -412,7 +409,7 @@ lets a caller supply one built some other way.</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">FilesRetrieval</a></h4><aside class="tsd-sources">
 <p>Overrides <a href="LlamaIndexRetrieval.html">LlamaIndexRetrieval</a>.<a href="LlamaIndexRetrieval.html#constructor">constructor</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/tools/retrieval/files_retrieval.ts#L90">core/src/tools/retrieval/files_retrieval.ts:90</a></li></ul></aside></div></li></ul></section></section></details>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/retrieval/files_retrieval.ts#L304">core/src/tools/retrieval/files_retrieval.ts:304</a></li></ul></aside></div></li></ul></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="properties">Properties<a href="#properties" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -423,7 +420,7 @@ lets a caller supply one built some other way.</p>
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="LlamaIndexRetrieval.html">LlamaIndexRetrieval</a>.<a href="LlamaIndexRetrieval.html#base_retrieval_tool_signature_symbol">[BASE_RETRIEVAL_TOOL_SIGNATURE_SYMBOL]</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/tools/retrieval/base_retrieval_tool.ts#L47">core/src/tools/retrieval/base_retrieval_tool.ts:47</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/retrieval/base_retrieval_tool.ts#L47">core/src/tools/retrieval/base_retrieval_tool.ts:47</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="base_tool_signature_symbol"><code class="tsd-tag">Readonly</code><span>[<wbr/>BASE_<wbr/>TOOL_<wbr/>SIGNATURE_<wbr/>SYMBOL]</span><a href="#base_tool_signature_symbol" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">&quot;[BASE_TOOL_SIGNATURE_SYMBOL]&quot;</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">true</span></div>
@@ -431,36 +428,44 @@ lets a caller supply one built some other way.</p>
 </div><aside class="tsd-sources">
 <p>Inherited from <a href="LlamaIndexRetrieval.html">LlamaIndexRetrieval</a>.<a href="LlamaIndexRetrieval.html#base_tool_signature_symbol">[BASE_TOOL_SIGNATURE_SYMBOL]</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/tools/base_tool.ts#L83">core/src/tools/base_tool.ts:83</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/base_tool.ts#L72">core/src/tools/base_tool.ts:72</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member tsd-is-inherited">
+<h3 class="tsd-anchor-link" id="custommetadata"><code class="tsd-tag">Optional</code><span>custom<wbr/>Metadata</span><a href="#custommetadata" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">customMetadata</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Record</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-signature-type">unknown</span><span class="tsd-signature-symbol">&gt;</span></div>
+<div class="tsd-comment tsd-typography"><p>Optional JSON-serializable key-value metadata associated with the tool.</p>
+</div><aside class="tsd-sources">
+<p>Inherited from <a href="LlamaIndexRetrieval.html">LlamaIndexRetrieval</a>.<a href="LlamaIndexRetrieval.html#custommetadata">customMetadata</a></p>
+<ul>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/base_tool.ts#L78">core/src/tools/base_tool.ts:78</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="description"><code class="tsd-tag">Readonly</code><span>description</span><a href="#description" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">description</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div><aside class="tsd-sources">
 <p>Inherited from <a href="LlamaIndexRetrieval.html">LlamaIndexRetrieval</a>.<a href="LlamaIndexRetrieval.html#description">description</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/tools/base_tool.ts#L86">core/src/tools/base_tool.ts:86</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/base_tool.ts#L75">core/src/tools/base_tool.ts:75</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="inputdir"><code class="tsd-tag">Readonly</code><span>input<wbr/>Dir</span><a href="#inputdir" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">inputDir</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/tools/retrieval/files_retrieval.ts#L88">core/src/tools/retrieval/files_retrieval.ts:88</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/retrieval/files_retrieval.ts#L302">core/src/tools/retrieval/files_retrieval.ts:302</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="islongrunning"><code class="tsd-tag">Readonly</code><span>is<wbr/>Long<wbr/>Running</span><a href="#islongrunning" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">isLongRunning</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div><aside class="tsd-sources">
 <p>Inherited from <a href="LlamaIndexRetrieval.html">LlamaIndexRetrieval</a>.<a href="LlamaIndexRetrieval.html#islongrunning">isLongRunning</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/tools/base_tool.ts#L87">core/src/tools/base_tool.ts:87</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/base_tool.ts#L76">core/src/tools/base_tool.ts:76</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="name"><code class="tsd-tag">Readonly</code><span>name</span><a href="#name" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">name</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span></div><aside class="tsd-sources">
 <p>Inherited from <a href="LlamaIndexRetrieval.html">LlamaIndexRetrieval</a>.<a href="LlamaIndexRetrieval.html#name">name</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/tools/base_tool.ts#L85">core/src/tools/base_tool.ts:85</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/base_tool.ts#L74">core/src/tools/base_tool.ts:74</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="retriever"><code class="tsd-tag">Readonly</code><span>retriever</span><a href="#retriever" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">retriever</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/LlamaIndexRetriever.html" class="tsd-signature-type tsd-kind-interface">LlamaIndexRetriever</a></div><aside class="tsd-sources">
 <p>Inherited from <a href="LlamaIndexRetrieval.html">LlamaIndexRetrieval</a>.<a href="LlamaIndexRetrieval.html#retriever">retriever</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/tools/retrieval/llama_index_retrieval.ts#L65">core/src/tools/retrieval/llama_index_retrieval.ts:65</a></li></ul></aside></section></section></details>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/retrieval/llama_index_retrieval.ts#L65">core/src/tools/retrieval/llama_index_retrieval.ts:65</a></li></ul></aside></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Accessors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="accessors">Accessors<a href="#accessors" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -475,7 +480,7 @@ lets a caller supply one built some other way.</p>
 <h4 class="tsd-returns-title">Returns <a href="../enums/GoogleLLMVariant.html" class="tsd-signature-type tsd-kind-enum">GoogleLLMVariant</a></h4><aside class="tsd-sources">
 <p>Inherited from LlamaIndexRetrieval.apiVariant</p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/tools/base_tool.ts#L198">core/src/tools/base_tool.ts:198</a></li></ul></aside></div></li></ul></section></section></details>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/base_tool.ts#L179">core/src/tools/base_tool.ts:179</a></li></ul></aside></div></li></ul></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="methods">Methods<a href="#methods" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -500,7 +505,7 @@ need to be added to LlmRequest.config.</p>
 <aside class="tsd-sources">
 <p>Inherited from <a href="LlamaIndexRetrieval.html">LlamaIndexRetrieval</a>.<a href="LlamaIndexRetrieval.html#_getdeclaration">_getDeclaration</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/tools/retrieval/base_retrieval_tool.ts#L49">core/src/tools/retrieval/base_retrieval_tool.ts:49</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/retrieval/base_retrieval_tool.ts#L49">core/src/tools/retrieval/base_retrieval_tool.ts:49</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="checkrequireconfirmation"><span>check<wbr/>Require<wbr/>Confirmation</span><a href="#checkrequireconfirmation" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited">
@@ -528,7 +533,7 @@ Python's <code>BaseTool.check_require_confirmation</code>.</p>
 <aside class="tsd-sources">
 <p>Inherited from <a href="LlamaIndexRetrieval.html">LlamaIndexRetrieval</a>.<a href="LlamaIndexRetrieval.html#checkrequireconfirmation">checkRequireConfirmation</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/tools/base_tool.ts#L144">core/src/tools/base_tool.ts:144</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/base_tool.ts#L136">core/src/tools/base_tool.ts:136</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="processllmrequest"><span>process<wbr/>Llm<wbr/>Request</span><a href="#processllmrequest" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited">
@@ -551,7 +556,7 @@ Python's <code>BaseTool.check_require_confirmation</code>.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
 <p>Inherited from <a href="LlamaIndexRetrieval.html">LlamaIndexRetrieval</a>.<a href="LlamaIndexRetrieval.html#processllmrequest">processLlmRequest</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/tools/base_tool.ts#L160">core/src/tools/base_tool.ts:160</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/base_tool.ts#L152">core/src/tools/base_tool.ts:152</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="runasync"><span>run<wbr/>Async</span><a href="#runasync" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited">
@@ -576,7 +581,7 @@ Gemini.</li>
 <aside class="tsd-sources">
 <p>Inherited from <a href="LlamaIndexRetrieval.html">LlamaIndexRetrieval</a>.<a href="LlamaIndexRetrieval.html#runasync">runAsync</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/tools/retrieval/llama_index_retrieval.ts#L72">core/src/tools/retrieval/llama_index_retrieval.ts:72</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/retrieval/llama_index_retrieval.ts#L72">core/src/tools/retrieval/llama_index_retrieval.ts:72</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="create"><code class="tsd-tag">Static</code><span>create</span><a href="#create" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -585,8 +590,10 @@ Gemini.</li>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Indexes every file under <code>inputDir</code> and returns a tool that retrieves
 from it.</p>
-<p>Requires the optional <code>llamaindex</code> and <code>@llamaindex/readers</code> packages,
-and a configured LlamaIndex embedding model.</p>
+<p>Requires the optional <code>llamaindex</code> and <code>@llamaindex/readers</code> packages.
+When <code>embeddingModel</code> is omitted and no global <code>Settings.embedModel</code> is
+configured, also requires <code>@llamaindex/google</code> for the default
+<code>gemini-embedding-2-preview</code> embedding model.</p>
 </div>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
@@ -594,20 +601,20 @@ and a configured LlamaIndex embedding model.</p>
 <li><span><span class="tsd-kind-parameter">params</span>: <a href="../interfaces/FilesRetrievalParams.html" class="tsd-signature-type tsd-kind-interface">FilesRetrievalParams</a></span></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="" class="tsd-signature-type tsd-kind-class">FilesRetrieval</a><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/tools/retrieval/files_retrieval.ts#L106">core/src/tools/retrieval/files_retrieval.ts:106</a></li></ul></aside></div></li></ul></section></section></details></div>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/retrieval/files_retrieval.ts#L322">core/src/tools/retrieval/files_retrieval.ts:322</a></li></ul></aside></div></li></ul></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-page-navigation">
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Constructors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Constructors</summary>
 <div><a href="#constructor"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Constructor"><use href="../assets/icons.svg#icon-512"></use></svg><span>constructor</span></a></div></details>
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Properties</summary>
-<div><a href="#base_retrieval_tool_signature_symbol" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>[<wbr/>BASE_<wbr/>RETRIEVAL_<wbr/>TOOL_<wbr/>SIGNATURE_<wbr/>SYMBOL]</span></a><a href="#base_tool_signature_symbol" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>[<wbr/>BASE_<wbr/>TOOL_<wbr/>SIGNATURE_<wbr/>SYMBOL]</span></a><a href="#description" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>description</span></a><a href="#inputdir"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>input<wbr/>Dir</span></a><a href="#islongrunning" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>is<wbr/>Long<wbr/>Running</span></a><a href="#name" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>name</span></a><a href="#retriever" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>retriever</span></a></div></details>
+<div><a href="#base_retrieval_tool_signature_symbol" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>[<wbr/>BASE_<wbr/>RETRIEVAL_<wbr/>TOOL_<wbr/>SIGNATURE_<wbr/>SYMBOL]</span></a><a href="#base_tool_signature_symbol" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>[<wbr/>BASE_<wbr/>TOOL_<wbr/>SIGNATURE_<wbr/>SYMBOL]</span></a><a href="#custommetadata" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>custom<wbr/>Metadata</span></a><a href="#description" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>description</span></a><a href="#inputdir"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>input<wbr/>Dir</span></a><a href="#islongrunning" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>is<wbr/>Long<wbr/>Running</span></a><a href="#name" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>name</span></a><a href="#retriever" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>retriever</span></a></div></details>
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Accessors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Accessors</summary>
 <div><a href="#apivariant" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Accessor"><use href="../assets/icons.svg#icon-262144"></use></svg><span>api<wbr/>Variant</span></a></div></details>
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Methods</summary>
 <div><a href="#_getdeclaration" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>_<wbr/>get<wbr/>Declaration</span></a><a href="#checkrequireconfirmation" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>check<wbr/>Require<wbr/>Confirmation</span></a><a href="#processllmrequest" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>process<wbr/>Llm<wbr/>Request</span></a><a href="#runasync" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>run<wbr/>Async</span></a><a href="#create"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>create</span></a></div></details></div></div>
 <div class="site-menu">
-<nav class="tsd-navigation"><a href="../index.html">ADK for TypeScript: API Reference - v2.5.0</a>
+<nav class="tsd-navigation"><a href="../index.html">ADK for TypeScript: API Reference - v2.6.0</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
 <li>Loading...</li></ul></nav></div></div></div>
 <div class="overlay"></div></body></html>
