@@ -27,7 +27,7 @@ tasks:
 !!! warning "Do not use classifiers as sole safeguard"
 
     Adversarial input can influence classifier models' answers. 
-    Do not rely on a classifier models as your sole safeguard to
+    Do not rely on classifier models as your sole safeguard to
     prevent execution of destructive or security-sensitive actions.
     For more details, see [Limitations](#limitations).
 
