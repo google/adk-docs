@@ -1,13 +1,13 @@
 # Welcome to ADK 2.0
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 ADK 2.0 introduces powerful tools for building sophisticated AI agents, and
 helps you structure agents to execute challenging tasks with more control,
 predictability, and reliability. ADK 2.0 is available for Python, TypeScript,
-and Go, and includes the following key features:
+Go, and Kotlin, and includes the following key features:
 
 -   [**Graph-based workflows**](/graphs/): Build deterministic agent
     workflows with more control over how tasks are routed and executed.
@@ -32,6 +32,7 @@ incompatibilities with 1.x, and explains how to migrate or stay on 1.x:
 -   [**ADK Python 2.0**](/2.0/adk-python/)
 -   [**ADK TypeScript 2.0**](/2.0/adk-typescript/)
 -   [**ADK Go 2.0**](/2.0/adk-go/)
+-   [**ADK Kotlin 2.0**](/2.0/adk-kotlin/)
 
 ## Next steps
 
