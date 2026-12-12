@@ -219,7 +219,7 @@ unless you specify it as deployment setting, such as the `--with_ui` option for
 
     ### gcloud CLI for Python
 
-    Alternatively, you can deploy using the standard `gcloud run deploy` command with a `Dockerfile`. This method requires more manual setup compared to the `adk` command but offers flexibility, particularly if you want to embed your agent within a custom [FastAPI](https://fastapi.tiangolo.com/) application.
+    Alternatively, you can deploy using the standard `gcloud run deploy` command, with or without a `Dockerfile`. This method requires more manual setup compared to the `adk` command but offers flexibility, particularly if you want to embed your agent within a custom [FastAPI](https://fastapi.tiangolo.com/) application.
 
     Ensure you have authenticated with Google Cloud (`gcloud auth login` and `gcloud config set project <your-project-id>`).
 
@@ -286,10 +286,11 @@ unless you specify it as deployment setting, such as the `--with_ui` option for
 
         ```txt title="requirements.txt"
         google-adk
+        uvicorn # Lets buildpacks start main.py when there is no Dockerfile or Procfile
         # Add any other dependencies your agent needs
         ```
 
-    3. Define the container image:
+    3. Define the container image (optional, see the note below):
 
         ```dockerfile title="Dockerfile"
         FROM python:3.13-slim
@@ -309,6 +310,8 @@ unless you specify it as deployment setting, such as the `--with_ui` option for
 
         CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port $PORT"]
         ```
+
+        *Note: When deploying without a Dockerfile (that is, with buildpacks), the `uvicorn` entry in `requirements.txt` makes the buildpack start `main.py`. Without either it or a `Procfile` with `web: uvicorn main:app --host 0.0.0.0 --port $PORT`, the buildpack starts `adk api_server` instead, and any custom routes are not served.*
 
     #### Define Multiple Agents
 
@@ -342,7 +345,7 @@ unless you specify it as deployment setting, such as the `--with_ui` option for
     ```
 
     * `capital-agent-service`: The name you want to give your Cloud Run service.
-    * `--source .`: Tells gcloud to build the container image from the Dockerfile in the current directory.
+    * `--source .`: Builds the container image from the current directory, using the `Dockerfile` if there is one. Otherwise it uses [Google Cloud buildpacks](https://cloud.google.com/docs/buildpacks/python), which take the start command from the `Procfile` if there is one, or else choose it from `requirements.txt`.
     * `--region`: Specifies the deployment region.
     * `--project`: Specifies the GCP project.
     * `--allow-unauthenticated`: Allows public access to the service. Remove this flag for private services.
