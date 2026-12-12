@@ -82,7 +82,11 @@ val codeWorkflow =
                         ),
                 ),
             )
-            code = context.runNode(fixerAgent) as String
+            code =
+                context.runNode(
+                    fixerAgent,
+                    nodeInput = mapOf("code" to code, "findings" to findings),
+                ) as String
             checkResp = context.runNode(compileLintCheck, nodeInput = code) as Map<*, *>
             findings = checkResp["findings"] as? String ?: ""
             round++
