@@ -246,7 +246,6 @@ unless you specify it as deployment setting, such as the `--with_ui` option for
         ```python title="main.py"
         import os
 
-        import uvicorn
         from fastapi import FastAPI
         from google.adk.cli.fast_api import get_fast_api_app
 
@@ -274,13 +273,9 @@ unless you specify it as deployment setting, such as the `--with_ui` option for
         # @app.get("/hello")
         # async def read_root():
         #     return {"Hello": "World"}
-
-        if __name__ == "__main__":
-            # Use the PORT environment variable provided by Cloud Run, defaulting to 8080
-            uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8080)))
         ```
 
-        *Note: We specify `agent_dir` to the directory `main.py` is in and use `os.environ.get("PORT", 8080)` for Cloud Run compatibility.*
+        *Note: `agents_dir` points to the directory containing `main.py`. To run the app locally, use `uvicorn main:app --reload --port 8080`. On Cloud Run, the port is passed to uvicorn by the container's start command (see the Dockerfile below).*
 
     2. List the necessary Python packages:
 
