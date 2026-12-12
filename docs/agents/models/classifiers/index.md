@@ -238,34 +238,38 @@ call:
 === "Python"
 
     ```python
+    import asyncio
     from google.adk.labs.classifiers import Binary, Choice, LlmClassifier, Score
 
-    classifier = LlmClassifier(model="gemini-flash-latest")
+    async def main():
+        classifier = LlmClassifier(model="gemini-flash-latest")
 
-    response = await classifier.classify(
-        input="Production checkout has been returning 500 errors for 20 minutes!",
-        questions={
-            "team": Choice(
-                criteria={
-                    "billing": "Charges and refunds",
-                    "technical": "Bugs and outages",
-                },
-            ),
-            "urgency": Score(
-                instructions="How urgent is this ticket?",
-                criteria=[
-                    "Can wait",
-                    "Needs an answer today",
-                    "Production is down",
-                ],
-            ),
-            "angry": Binary(instructions="Is the customer angry?"),
-        },
-    )
+        response = await classifier.classify(
+            input="Production checkout has been returning 500 errors for 20 minutes!",
+            questions={
+                "team": Choice(
+                    criteria={
+                        "billing": "Charges and refunds",
+                        "technical": "Bugs and outages",
+                    },
+                ),
+                "urgency": Score(
+                    instructions="How urgent is this ticket?",
+                    criteria=[
+                        "Can wait",
+                        "Needs an answer today",
+                        "Production is down",
+                    ],
+                ),
+                "angry": Binary(instructions="Is the customer angry?"),
+            },
+        )
 
-    team = response.answers["team"].choice           # "technical"
-    urgency = response.answers["urgency"].score      # for example, 1.9
-    angry = response.answers["angry"].probability    # for example, 0.85
+        team = response.answers["team"].choice           # "technical"
+        urgency = response.answers["urgency"].score      # for example, 1.9
+        angry = response.answers["angry"].probability    # for example, 0.85
+
+    asyncio.run(main())
     ```
 
 === "Go"
