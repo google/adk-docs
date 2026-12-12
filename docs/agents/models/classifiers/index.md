@@ -46,26 +46,30 @@ each answer.
 === "Python"
 
     ```python
+    import asyncio
     from google.adk.labs.classifiers import Choice, LlmClassifier
 
-    classifier = LlmClassifier(model="gemini-flash-latest")
+    async def main():
+        classifier = LlmClassifier(model="gemini-flash-latest")
 
-    response = await classifier.classify(
-        input="I was charged twice for my subscription this month.",
-        questions={
-            "team": Choice(
-                instructions="Which team should handle this support ticket?",
-                criteria={
-                    "billing": "Invoices, refunds, or subscription charges",
-                    "technical": "Bugs, errors, outages, or API problems",
-                },
-            ),
-        },
-    )
+        response = await classifier.classify(
+            input="I was charged twice for my subscription this month.",
+            questions={
+                "team": Choice(
+                    instructions="Which team should handle this support ticket?",
+                    criteria={
+                        "billing": "Invoices, refunds, or subscription charges",
+                        "technical": "Bugs, errors, outages, or API problems",
+                    },
+                ),
+            },
+        )
 
-    answer = response.answers["team"]
-    print(answer.choice)         # "billing"
-    print(answer.probabilities)  # for example, {"billing": 0.97, "technical": 0.03}
+        answer = response.answers["team"]
+        print(answer.choice)         # "billing"
+        print(answer.probabilities)  # for example, {"billing": 0.97, "technical": 0.03}
+
+    asyncio.run(main())
     ```
 
 === "Go"
