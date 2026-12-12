@@ -216,8 +216,9 @@ For `region`, you can find a list of the supported regions on the
     To redeploy to an existing Agent Runtime instance instead of creating a new
     one, pass its `RESOURCE_ID` with `--agent_engine_id`.
 
-    To configure environment variables in the deployed container, repeat
-    `--env=NAME=VALUE`:
+    ADK Go v2.8.0 added `--env` and `--default_env` to `adkgo`. To set
+    environment variables in the deployed container, pass `--env=NAME=VALUE`
+    once per variable.
 
     ```shell
     adkgo deploy agentengine \
@@ -256,9 +257,7 @@ For `region`, you can find a list of the supported regions on the
     both environment flags preserves its environment. Explicitly passing
     either `--env` or `--default_env` replaces the environment with the selected
     defaults and custom values. To clear all variables, pass
-    `--default_env=false` without any `--env` flags. Other deployment settings
-    are preserved.
-
+    `--default_env=false` without any `--env` flags.
 
 ### Deploy command output
 
