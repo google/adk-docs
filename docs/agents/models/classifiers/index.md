@@ -846,25 +846,29 @@ them.
 === "Python"
 
     ```python
+    import asyncio
     from google.adk.labs.classifiers import Binary, LlmClassifier
     from google.genai import types
 
-    classifier = LlmClassifier(
-        model="gemini-flash-latest",
-        generate_content_config=types.GenerateContentConfig(
-            temperature=0.0,
-            max_output_tokens=256,
-        ),
-    )
-
-    response = await classifier.classify(
-        input={"tool": "run_sql", "args": {"query": "DELETE FROM customers"}},
-        questions={
-            "risky": Binary(
-                instructions="Would this tool call delete or modify data?",
+    async def main():
+        classifier = LlmClassifier(
+            model="gemini-flash-latest",
+            generate_content_config=types.GenerateContentConfig(
+                temperature=0.0,
+                max_output_tokens=256,
             ),
-        },
-    )
+        )
+
+        response = await classifier.classify(
+            input={"tool": "run_sql", "args": {"query": "DELETE FROM customers"}},
+            questions={
+                "risky": Binary(
+                    instructions="Would this tool call delete or modify data?",
+                ),
+            },
+        )
+
+    asyncio.run(main())
     ```
 
 === "Go"
