@@ -697,7 +697,7 @@ saves its answer in session state:
 
 === "Kotlin"
 
-    In ADK Kotlin, connect classifier nodes inside a ***workflow*** object. Use
+    In ADK Kotlin, connect classifier nodes inside a `workflow` builder. Use
     string keys for `Choice` labels, boolean keys `on(true)` and `on(false)` for
     `Binary` answers, and `otherwise(...)` for a fallback branch:
 
