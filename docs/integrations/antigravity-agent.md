@@ -1,6 +1,6 @@
 ---
 catalog_title: Antigravity Agent
-catalog_description: Run a local workspace coding agent as a native ADK agent node
+catalog_description: Run a local workspace coding agent as an ADK agent node
 catalog_icon: /integrations/assets/adk.png
 catalog_tags: ["code", "google"]
 ---
@@ -8,7 +8,7 @@ catalog_tags: ["code", "google"]
 # Antigravity agent for ADK
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.3.0</span><span class="lst-preview">Experimental</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.12.0</span><span class="lst-preview">Experimental</span>
 </div>
 
 Run a Google Antigravity SDK agent inside your Agent Development Kit (ADK)
@@ -43,19 +43,17 @@ steps back as ADK events recorded in your session.
 ## Prerequisites
 
 - Python 3.11 or later.
-- ADK Python v2.3.0 or later. Use v2.7.0 or later for `mode="single_turn"` and
-  `Workflow` node support, and v2.12.0 or later for model thinking parts and
-  client-side tool `function_response` events.
+- ADK v2.12.0 or later.
 - A Gemini API key exported as `GEMINI_API_KEY`, which the Antigravity SDK uses
   to call models:
 
 ```bash
-export GEMINI_API_KEY="your-api-key"
+export GEMINI_API_KEY="YOUR_API_KEY"
 ```
 
 ## Installation
 
-Install ADK Python with the `antigravity` extra to include the
+Install ADK with the `antigravity` extra to include the
 `google-antigravity` package and its required Protobuf runtime:
 
 === "Python"
@@ -81,7 +79,7 @@ as your ADK `root_agent`:
     from google.antigravity.hooks import policy
 
     # Create local workspace and trajectory directories.
-    workspace = os.path.abspath("./sandbox")
+    workspace = os.path.abspath("./workspace")
     trajectories = os.path.abspath("./trajectories")
     os.makedirs(workspace, exist_ok=True)
     os.makedirs(trajectories, exist_ok=True)
@@ -132,15 +130,23 @@ reliably across turns and tool calls:
 
 - **Set a stable `save_dir` for multi-turn sessions**: When you use
   `LocalAgentConfig` without `save_dir`, the Antigravity SDK creates a fresh
-  temporary directory on every connection, so subsequent turns cannot find the
-  previous conversation to resume. Set `save_dir` to a persistent directory for
-  multi-turn conversations, or set `mode="single_turn"` if you want independent
-  turns.
+  temporary directory on every connection, so the next turn fails with a
+  `RuntimeError`. For details, see [Limitations](#limitations). Set `save_dir`
+  to a persistent directory for multi-turn conversations, or set
+  `mode="single_turn"` if you want independent turns.
 - **Explicitly approve tools alongside `policy.workspace_only()`**: The local
   Antigravity harness denies any tool call that no policy explicitly approves.
   Because `policy.workspace_only()` adds scoped deny rules rather than allow
   rules, pair it with `policy.allow(...)` for built-in tools, such as
   `BuiltinTools.file_tools()`, and any client-side tools your agent needs.
+
+!!! warning "Local file access"
+    The `LocalAgentConfig` class runs the Antigravity harness on your local
+    machine, and approving `BuiltinTools.file_tools()` lets the agent create
+    and modify files in your configured workspace directories. The
+    `policy.workspace_only()` helper enforces tool-approval rules in the
+    harness rather than OS- or container-level isolation; run the agent in an
+    isolated container or VM if you need stricter isolation.
 
 Because `AntigravityAgent` stores the conversation ID in session state through
 `state_delta` events keyed by the agent's `name`, run your agent through the
@@ -374,8 +380,8 @@ standard `BaseAgent` fields (`name`, `description`, and `sub_agents`):
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `config` | `AgentConfig` | Required | The `google.antigravity.AgentConfig`, typically `LocalAgentConfig`, defining the Antigravity SDK agent's instructions, workspaces, tools, policies, and storage. Excluded from serialization. |
-| `mode` | `Literal['single_turn'] \| None` | `None` | Composition mode when you use the agent under an ADK parent agent. Set to `'single_turn'` to expose the agent as an inline tool on a parent `LlmAgent`; leave as `None` for a standalone root agent. Frozen after construction. |
+| `config`{ style="white-space: nowrap" } | `AgentConfig`{ style="white-space: nowrap" } | Required | The `google.antigravity.AgentConfig`, typically `LocalAgentConfig`, defining the Antigravity SDK agent's instructions, workspaces, tools, policies, and storage. Excluded from serialization. |
+| `mode`{ style="white-space: nowrap" } | `Literal['single_turn'] \| None`{ style="white-space: nowrap" } | `None`{ style="white-space: nowrap" } | Composition mode when you use the agent under an ADK parent agent. Set to `'single_turn'` to expose the agent as an inline tool on a parent `LlmAgent`; leave as `None` for a standalone root agent. Frozen after construction. |
 
 ## Limitations
 
@@ -385,14 +391,14 @@ standard `BaseAgent` fields (`name`, `description`, and `sub_agents`):
   construction. This restriction applies only when `AntigravityAgent` has an
   ADK parent; attaching ADK `sub_agents` beneath an `AntigravityAgent` does not
   require `mode`.
-- **Sub-agent isolation and root resolution**: Bridged ADK `sub_agents` run in
-  fresh in-memory sessions and return only their final text, excluding
-  code-execution output and executable code parts. In a three-level tree where
-  an `LlmAgent` delegates to an `AntigravityAgent` with `mode="single_turn"`
-  that has its own child, ADK's `root_agent` still resolves to the outermost
-  agent, which exposes ADK transfer tools to the child's model. Keep children
-  of an `AntigravityAgent` leaf-like, or set `disallow_transfer_to_parent=True`
-  and `disallow_transfer_to_peers=True` on each child.
+- **Sub-agent isolation**: Each bridged child in `sub_agents` runs in its own
+  `Runner` with a fresh in-memory session and does not inherit parent session
+  state, artifacts, memory, credentials, or plugins. The bridge returns only
+  the child's final text, or its `error_message` when the child emits no text,
+  and omits code-execution output and executable code parts. Keep children
+  self-contained: a composite child can run its own sub-agents internally, but
+  cannot transfer control back to the parent `AntigravityAgent` or sibling
+  sub-agents.
 - **No concurrent turns in one session**: Running two turns of the same ADK
   session concurrently is undefined because both turns open the same stored
   Antigravity conversation.
@@ -410,7 +416,8 @@ standard `BaseAgent` fields (`name`, `description`, and `sub_agents`):
   agents through the Managed Agents API instead of running a local Antigravity
   SDK harness.
 - [Environment Toolset](/integrations/environment-toolset/): Give standard ADK
-  `LlmAgent` instances local or sandboxed shell and file tools.
+  `LlmAgent` instances local or custom execution environments for shell and
+  file tools.
 - [Graph-based agent workflows](/graphs/): Build deterministic multi-agent
   graphs using the ADK `Workflow` API.
 - [Standalone Antigravity agent sample](https://github.com/google/adk-python/tree/main/contributing/samples/integrations/antigravity_agent):
