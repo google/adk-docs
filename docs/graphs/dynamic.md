@@ -1,7 +1,7 @@
 # Dynamic agent workflows
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-java">Java v1.16.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 The ADK framework provides a programmatic way to define workflows as a more
@@ -100,6 +100,38 @@ workflow containing a single node with a function:
     ```go
     --8<-- "examples/go/snippets/graphs/dynamic/main.go:get-started"
     ```
+
+=== "Kotlin"
+
+    In Kotlin, the `node<I, O>()` factory creates typed workflow nodes and
+    `context.runNode()` executes a child node and returns its output directly.
+    `workflow("root_agent") { Start then myWorkflow }` builds the workflow
+    with a single edge from `Start`:
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/graphs/dynamic/GetStarted.kt:get-started"
+    ```
+
+    Any node that calls `context.runNode()` must set `rerunOnResume = true`
+    (otherwise `runNode()` throws `IllegalStateException`), so the orchestrator
+    body re-runs on resume and replays already-completed children from their
+    checkpoints.
+
+=== "Java"
+
+    In Java, `FunctionNodes.of` and `FunctionNodes.builder` wrap a Java
+    lambda or method reference as a workflow node, and `ctx.runNode()` is the
+    equivalent of `ctx.run_node()`. Calling `ctx.runNode()` returns an RxJava
+    `Maybe<Object>` that resolves to the child node's output; inside a
+    `FunctionNode` body, call `.blockingGet()` to wait for the result:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/dynamic/GetStarted.java:get-started"
+    ```
+
+    Any node that calls `ctx.runNode()` must set `rerunOnResume(true)`. On
+resume, the orchestrator re-runs from the beginning and already-completed
+    children replay their outputs from checkpoints.
 
 ## Building blocks: nodes and workflows
 
@@ -220,6 +252,51 @@ run within a workflow.
     )
     ```
 
+=== "Kotlin"
+
+    In Kotlin, you can build a node in two ways: the `node<I, O>()` factory
+    function, which creates a `FunctionNode<I, O>` from a suspending lambda,
+    or by implementing the `Node` interface directly when you want reusable
+    node classes or direct `Flow<Any?>` emission:
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/graphs/dynamic/Nodes.kt:node-forms"
+    ```
+
+    The `rerunOnResume` parameter controls what happens when a workflow
+    resumes after a human-in-the-loop pause:
+
+    -   **`true` (re-entry):** the node body re-runs from the top on resume,
+        and already-completed child activations are replayed from their
+        checkpoints. Any node that calls `context.runNode()` must set
+        `rerunOnResume = true`.
+    -   **`false` (handoff, the leaf default unless `requireConfirmation` is
+        set):** on resume after `requestInput()`, the human's reply becomes
+        the node's output directly without re-running the body.
+
+=== "Java"
+
+    In Java, `FunctionNodes` provides two ways to build a `FunctionNode` with
+    typed input and output ports: `FunctionNodes.of(...)` for standard leaf
+    nodes, and `FunctionNodes.builder(...)` when you need to configure options
+    such as `rerunOnResume`, schemas, or `NodeConfig` (retries and timeouts).
+    For full reactive control over emitted `Flowable<?>` items, you can also
+    implement the `Node` interface directly.
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/dynamic/NodesAndWorkflows.java:node-forms"
+    ```
+
+    The `rerunOnResume` option controls how the node behaves when a workflow
+    resumes after a human-in-the-loop pause:
+
+    -   **`true` (re-entry):** The node body runs again from the start on
+        resume. Set this option on any orchestrator node that calls
+        `ctx.runNode()`. Already completed child nodes replay their
+        checkpointed outputs instead of executing again.
+    -   **`false` (handoff, the `FunctionNode` default):** The resuming user
+        answer becomes the node's output directly without re-running the body.
+
 
 ### Workflows
 
@@ -263,6 +340,25 @@ execution logic (order and paths) for those nodes.
 
     ```go
     --8<-- "examples/go/snippets/graphs/dynamic/main.go:building-blocks-workflow"
+    ```
+
+=== "Kotlin"
+
+    Define a dynamic orchestrator with `node<I, O>(..., rerunOnResume = true)`
+    and call `context.runNode()` for each child step. Connect `Start` to the
+    orchestrator inside `workflow("root_agent")`:
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/graphs/dynamic/Nodes.kt:workflows"
+
+=== "Java"
+
+    Build the orchestrator with `FunctionNodes.builder(...)` and
+    `rerunOnResume(true)`, calling `ctx.runNode(...)` for each child step.
+    Connect `Start.INSTANCE` to the orchestrator with `Workflow.builder()`:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/dynamic/NodesAndWorkflows.java:workflows"
     ```
 
 ## Data handling
@@ -347,6 +443,37 @@ and write session state keys for data transfer.
     --8<-- "examples/go/snippets/graphs/dynamic/main.go:data-handling"
     ```
 
+=== "Kotlin"
+
+    In Kotlin, `context.runNode()` returns the child node's output directly, so
+    you can pass values between steps without writing to session state. Because
+    `LlmAgent` implements `Node`, you can pass an `LlmAgent` straight to
+    `context.runNode()` without wrapping it:
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/graphs/dynamic/DataHandling.kt:data-handling"
+    ```
+
+    Input and output schemas work the same way as in a graph workflow. Attach
+    them to the nodes and agents you run, as shown in the
+    [sequence route](#sequence-route) section.
+
+=== "Java"
+
+    In Java, `LlmAgent` implements `Node`, so you can pass an `LlmAgent`
+    directly to `ctx.runNode()` without wrapping it. In single-turn mode 
+    `.mode(AgentMode.SINGLE_TURN)`, the agent receives `nodeInput`
+    as its user turn and returns its final text response as the node's output. 
+    In ADK Java 2.0.0 and higher, this behavior is the default.
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/dynamic/DataHandling.java:data-handling"
+    ```
+
+    Typed Java records and `Schema` contracts work the same way as in
+    graph-based workflows, as shown in the [sequence route](#sequence-route)
+    section below.
+
 For more information on data handling between workflow nodes, see
 [Data handling for agent workflows](/graphs/data-handling/).
 
@@ -394,6 +521,24 @@ as you can with graph-based workflows.
     pattern: `cityWorkflow` calls `workflow.RunNode` for `cityTimeNode` and
     then `cityReportNode` in order, passing each node's typed output to the
     next.
+
+=== "Kotlin"
+
+    Call `context.runNode()` sequentially inside a suspending `node` body.
+    Each call suspends until the child finishes before the next step starts:
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/graphs/dynamic/SequenceRoute.kt:sequence-route"
+
+=== "Java"
+
+    Call `ctx.runNode(...).blockingGet()` sequentially inside a `FunctionNode`
+    orchestrator. Attach `Schema` contracts to nodes with `outputSchema(...)`
+    and `inputSchema(...)` to validate structured data passed between steps:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/dynamic/SequenceRoute.java:sequence-route"
+    ```
 
 ### Loop route
 
@@ -465,6 +610,27 @@ workflows offer much more flexibility to define the routing logic you need.
 
     ```go
     --8<-- "examples/go/snippets/graphs/dynamic/main.go:loop-route"
+    ```
+
+=== "Kotlin"
+
+    In Kotlin, use an ordinary `while` loop inside the dynamic node body. Hold
+    intermediate values in local variables, and emit an `Event` with a
+    `stateDelta` whenever a downstream agent's instruction template reads
+    values from session state (`{code}`, `{findings}`):
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/graphs/dynamic/LoopRoute.kt:loop-route"
+
+=== "Java"
+
+    In Java, write an ordinary `for` or `while` loop inside the dynamic
+    orchestrator body. Store values in local variables, and write to
+    `ctx.state()` when a child `LlmAgent` instruction template needs to read
+    them (`{code}`, `{findings}`):
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/dynamic/LoopRoute.java:loop-route"
     ```
 
 ### Parallel execution routes
@@ -546,6 +712,51 @@ Dynamic workflows in ADK can support parallel execution.
         only failed or interrupted worker nodes are re-executed, including
         parallel worker nodes managed by `NewParallelWorker`.
 
+=== "Kotlin"
+
+    In Kotlin, launch concurrent `context.runNode()` calls inside a
+    `coroutineScope` with `async` and collect their results with `awaitAll()`.
+    Supply an explicit `runId` (containing at least one non-digit character)
+    for each concurrent child so checkpoint IDs do not depend on coroutine
+    scheduling order, and set `useSubBranch = true` to isolate each worker's
+    events:
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/graphs/dynamic/ParallelRoute.kt:parallel-route"
+    ```
+
+    !!! tip "Tip: Prefer `parallelNode` for list fan-out"
+
+        To run one node over every element of a list input, use
+        `parallelNode(workerNode, maxParallelWorkers = 4)` (or the block form
+        `parallelNode<I, O>(name = ..., maxParallelWorkers = 4) { ... }`).
+        `parallelNode` handles fan-out, sub-branch isolation, and optional
+        concurrency limits automatically. Use manual `coroutineScope` + `async`
+        when you need custom scheduling or per-item error handling. On resume,
+        only failed or interrupted worker nodes re-execute in both cases.
+
+=== "Java"
+
+    Because `ctx.runNode()` returns an RxJava `Maybe<Object>`, you can run
+    children concurrently with `Flowable.concatMapEager` and `Schedulers.io()`
+    while preserving input order. Pass `RunNodeConfig` with
+    `useSubBranch(true)` to isolate each child's events onto its own
+    sub-branch, and provide an explicit `runId(...)` so concurrent children
+    keep deterministic IDs across resumes:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/dynamic/ParallelRoute.java:parallel-route"
+    ```
+
+    !!! tip "Tip: prefer the built-in parallel worker"
+
+        To run one node over every element of a list input, use
+        `ParallelWorkers.parallelNode(workerNode, 4)` (or
+        `ParallelWorkers.parallelNode(workerNode)` for unbounded concurrency).
+        It handles fan-out, sub-branches, and deterministic run IDs
+        automatically. On resume, only failed or interrupted workers re-execute
+        in both approaches.
+
 ## Human input
 
 Dynamic workflows in ADK can also include human input or human in the loop
@@ -617,6 +828,47 @@ Dynamic workflows in ADK can also include human input or human in the loop
     ```go
     --8<-- "examples/go/snippets/graphs/dynamic/main.go:human-input"
     ```
+
+=== "Kotlin"
+
+    Call `requestInput()` inside a leaf node to pause the workflow and wait for
+    user input. With `rerunOnResume = false` (the default), the user's answer
+    becomes the leaf node's output directly. The parent orchestrator sets
+    `rerunOnResume = true` so it re-runs on resume and receives the user's
+    reply from `context.runNode()`:
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/graphs/dynamic/HumanInput.kt:human-input"
+    ```
+
+    !!! important "Important: Do not catch `Throwable` around `context.runNode()`"
+
+        Parent nodes calling `context.runNode()` must set
+        `rerunOnResume = true`. When a child node pauses for input,
+        `context.runNode()` throws an internal `Throwable` (not an `Exception`)
+        so the workflow engine pauses the parent and replays the child's output
+        on resume. Do not wrap `context.runNode()` or `requestInput()` in
+        `runCatching` or `catch (t: Throwable)`.
+
+=== "Java"
+
+    In Java, call `FunctionNodes.requestInput(...)` from a leaf `FunctionNode`
+    to pause the workflow and wait for user input. Leave `rerunOnResume(false)`
+    (the default) on the leaf node so the user's reply becomes its output on
+    resume, and set `rerunOnResume(true)` on the orchestrator that calls it:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/dynamic/HumanInput.java:human-input"
+    ```
+
+    !!! important "Important: Parent nodes with `ctx.runNode`"
+
+        Parent nodes in dynamic workflows that call `ctx.runNode` must set
+        `rerunOnResume(true)` to handle interruptions properly. When a child
+        pauses for input, `ctx.runNode()` signals an internal `Error` so the
+        parent pauses as well. Don't catch `Throwable` or add an Rx error
+        handler, such as `onErrorReturnItem`, around `ctx.runNode()`: either
+        stops the pause, and the parent continues without the answer.
 
 ## Advanced features
 
@@ -713,4 +965,25 @@ and logically remain the same for the input.
 
     ```go
     --8<-- "examples/go/snippets/graphs/dynamic/main.go:custom-execution-ids"
+    ```
+
+=== "Kotlin"
+
+    Pass a `runId` argument to `context.runNode()`. The ID must contain at
+    least one non-digit character and must not contain `'/'`, `'@'`, or `'.'`,
+    so it cannot collide with auto-generated sequential IDs or corrupt node
+    paths:
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/graphs/dynamic/CustomRunIds.kt:custom-execution-ids"
+
+=== "Java"
+
+    In Java, pass a `RunNodeConfig` with `.runId(...)` as the third argument to
+    `ctx.runNode()`. The custom `runId` must contain at least one non-digit
+    character (to avoid colliding with auto-generated sequential IDs) and must
+    not contain `/`, `@`, or `.`:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/dynamic/CustomRunIds.java:custom-execution-ids"
     ```
