@@ -153,7 +153,7 @@ export ANTHROPIC_API_KEY="YOUR_ANTHROPIC_API_KEY"
     JVM-only.
 
     ```kotlin
-    implementation("com.google.adk:google-adk-kotlin-integrations-anthropic:1.7.0")
+    implementation("com.google.adk:google-adk-kotlin-integrations-anthropic:2.0.0")
     ```
 
     Create a `Claude` instance and pass it to your agent. When you omit

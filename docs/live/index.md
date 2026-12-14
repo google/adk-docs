@@ -1,7 +1,7 @@
 # Live and voice agents
 
 <div class="language-support-tag">
-    <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.5.0</span><span class="lst-java">Java v0.2.0</span><span class="lst-kotlin">Kotlin v1.6.0</span><span class="lst-preview">Experimental</span>
+    <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.5.0</span><span class="lst-java">Java v0.2.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 ADK is the framework for building live and voice agents. A live agent holds an open, two-way
