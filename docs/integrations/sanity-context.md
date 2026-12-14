@@ -36,8 +36,8 @@ agent connects to one endpoint and gets the tools for its sources.
 - A Sanity Context MCP endpoint. Open the Context app in the Sanity Dashboard,
   create an endpoint from Knowledge Bases or a dataset, and copy its MCP URL. It
   looks like
-  `https://api.sanity.io/v2026-11-03/context/organizations/YOUR_ORGANIZATION_ID/mcp/YOUR_ENDPOINT_NAME`.
-  See [Configure a Context MCP endpoint](https://www.sanity.io/docs/context/configure-mcp).
+  `https://api.sanity.io/v2026-12-10/context/organizations/YOUR_ORGANIZATION_ID/mcp/YOUR_ENDPOINT_NAME`.
+  See [Configure a Context MCP endpoint](https://www.sanity.io/docs/context/configure-mcp?utm_source=partner&utm_medium=referral&utm_campaign=google-sanity-context&utm_content=listing).
 - An organization API token. Create it in
   [Manage](https://www.sanity.io/manage/org/api/tokens) under **API > Tokens** at
   the organization level, and under **Organization permissions** select
@@ -169,8 +169,9 @@ serves both sets.
 Tool | Description
 ---- | -----------
 `initial_context` | Returns the outline of each Knowledge Base, plus the endpoint's instructions
-`knowledge_base_search` | Searches entry content by keyword and returns ranked entries
-`knowledge_base_read` | Reads the full content of up to 20 entries in one call
+`kb_search` | Searches entries by keyword and returns the best-matching sections, with their text
+`kb_read` | Reads whole entries by path, up to 10 in one call
+`kb_read_source` | Returns the original source text an entry was built from, for exact wording or details the entry leaves out
 
 ### Dataset tools
 
@@ -183,15 +184,16 @@ Tool | Description
 
 ## Configuration
 
-- **Initial context**: To save a tool call per conversation, fetch the
-  endpoint's initial context over HTTP and add it to the instruction. Then
+- **Initial context**: To give the agent the outline and instructions up
+  front, fetch the endpoint's initial context over HTTP and add it to the
+  instruction. Then
   remove the `initial_context` sentence from the instruction and hide the tool
   with a tool filter. Pass the instruction as a function, because ADK fills
   `{placeholders}` in string instructions from session state, and the GROQ
   projections in initial context make that fail. See
-  [Connect Sanity Context to ADK](https://www.sanity.io/docs/context/connect-google-adk)
+  [Connect Sanity Context to ADK](https://www.sanity.io/docs/context/connect-google-adk?utm_source=partner&utm_medium=referral&utm_campaign=google-sanity-context&utm_content=listing)
   for a complete example, and
-  [Inline initial context into your system prompt](https://www.sanity.io/docs/context/inline-initial-context)
+  [Inline initial context into your system prompt](https://www.sanity.io/docs/context/inline-initial-context?utm_source=partner&utm_medium=referral&utm_campaign=google-sanity-context&utm_content=listing)
   to keep the payload fresh in long-running agents.
 - **Tool filters**: Pass `tool_filter` in Python, or the second argument of
   `MCPToolset` in TypeScript, to limit which tools the agent can call.
@@ -213,8 +215,8 @@ writing its instructions, and shaping your agent's system prompt.
 
 ## Additional resources
 
-- [Sanity Context Documentation](https://www.sanity.io/docs/context/introduction)
-- [Sanity Context ADK Guide](https://www.sanity.io/docs/context/connect-google-adk)
-- [Sanity Context Knowledge Bases](https://www.sanity.io/docs/context/knowledge-bases)
-- [Sanity Context MCP Tools](https://www.sanity.io/docs/context/mcp-tools)
+- [Sanity Context Documentation](https://www.sanity.io/docs/context/introduction?utm_source=partner&utm_medium=referral&utm_campaign=google-sanity-context&utm_content=listing)
+- [Sanity Context ADK Guide](https://www.sanity.io/docs/context/connect-google-adk?utm_source=partner&utm_medium=referral&utm_campaign=google-sanity-context&utm_content=listing)
+- [Sanity Context Knowledge Bases](https://www.sanity.io/docs/context/knowledge-bases?utm_source=partner&utm_medium=referral&utm_campaign=google-sanity-context&utm_content=listing)
+- [Sanity Context MCP Tools](https://www.sanity.io/docs/context/mcp-tools?utm_source=partner&utm_medium=referral&utm_campaign=google-sanity-context&utm_content=listing)
 - [Sanity Context Packages and Agent Skills](https://github.com/sanity-io/context)
