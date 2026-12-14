@@ -23,7 +23,7 @@ stack as ADK Java 1.x, and includes the following key features:
 !!! tip "ADK Java v2.0.0 GA release"
 
     ADK Java 2.0 was released for general availability as of
-    December 11, 2026.
+    December 14, 2026.
 
 For an overview of ADK 2.0 across all supported languages, see the
 [ADK 2.0 release page](/2.0/).
@@ -83,7 +83,8 @@ artifacts remain allowed.
 `App.Builder`, `Runner.Builder`, `AgentExecutorConfig.Builder`, or
 `RemoteA2AAgent.Builder`. To restore the previous behavior for `gs`, `http`,
 and `https` URIs and Gemini Files API names, use
-`FileUriPolicy.allowStandardUris()`:
+`FileUriPolicy.allowStandardUris()` only when every caller and remote
+agent is trusted with the agent's own credentials:
 
 ```java
 App app =
@@ -104,7 +105,10 @@ one unrestricted container.
 
 **Migration action:** If your code needs network access, call
 `setNetworkEnabled(true)`. To restore the previous shared, unrestricted
-container, call `setStrictSandbox(false)`.
+container for trusted code only, call `setStrictSandbox(false)`, which disables
+sandbox isolation and resource limits. Note that `setNetworkEnabled(true)`
+allows executed code to reach network endpoints, including cloud metadata
+services.
 
 ### Agent configs: `config_path` confined to the agent directory
 
@@ -134,7 +138,8 @@ The dev server applies two stricter defaults:
     build output directories.
 *   **Scoped state:** HTTP clients can no longer set `app:` or `user:` state.
 
-**Migration action:** To load compiled agents from outside `source-dir`, set
+**Migration action:** To load compiled agents from outside `source-dir` in a
+trusted development environment, set
 `adk.agents.confine-to-source-dir=false`. Set `app:` and `user:` state from
 agent, tool, or callback code instead of from HTTP requests.
 
@@ -176,8 +181,8 @@ schema, switch to storing the whole event as JSON, or persist the fields above
 under the same JSON names and shapes that `Event.toJson()` writes. If your
 schema already stores `actions` as one JSON column, such as
 `event.actions().toJson()`, that column already holds `route`, `agentState`,
-and `endOfAgent`. For JSON columns, use `JSON` on PostgreSQL (not `JSONB`,
-which reorders keys and rewrites some floats), `LONGTEXT` on MySQL and MariaDB,
+and `endOfAgent`. For JSON columns, use `JSON` on PostgreSQL and not `JSONB`,
+which reorders keys and rewrites some floats. Use `LONGTEXT` on MySQL and MariaDB,
 and `TEXT` holding the JSON elsewhere. Store JSON values as written: keep
 integers as integers, since an integer route read back as `3.0` fails to parse,
 and keep empty lists and objects distinct from absent values.
@@ -209,7 +214,8 @@ ADK Java 2.0, pin your dependency to the 1.x release line:
     }
     ```
 
-We expect 1.x users to upgrade to 2.x. Bug fixes are merged into the 1.x
+We expect 1.x users to upgrade to 2.x. Bug fixes are considered for backporting
+to the 1.x
 branch only when requested for a specific bug. To request a fix,
 [open an issue](https://github.com/google/adk-java/issues) describing the bug
 and the affected 1.x version.
