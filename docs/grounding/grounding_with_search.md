@@ -96,6 +96,50 @@ To enable Grounding with Search, you include the search tool in your agent defin
         )
     ```
 
+### Using Grounding with Search alongside other tools
+
+`VertexAiSearchTool` is a model built-in tool. Whether it can share an agent
+with your own function tools (or with sub-agent transfer) depends on the model:
+
+* **Gemini 3 and later:** combine `VertexAiSearchTool` with function tools
+  directly in `tools=[...]`. Results keep native, citation-backed grounding
+  metadata.
+* **Gemini models before 3.0:** the model rejects built-in search combined with
+  function calling. In ADK Python, construct the tool with
+  `bypass_multi_tools_limit=True`. ADK then replaces it with a function-calling
+  `DiscoveryEngineSearchTool` that queries the same data store. This requires
+  `pip install google-adk[gcp]`, and responses no longer include the native
+  `grounding_metadata` citations described below. Alternatively, put
+  `VertexAiSearchTool` in a dedicated sub-agent, at the cost of an extra model
+  call per search.
+
+=== "Python"
+
+    ```python
+    from google.adk.agents import Agent
+    from google.adk.tools import VertexAiSearchTool
+
+    def run_sandbox_command(command: str) -> str:
+        """Runs a shell command in a sandbox and returns its output."""
+        ...
+
+    root_agent = Agent(
+        name="multi_tool_agent",
+        # Gemini 3+: no flag needed. On Gemini 2.5, keep the flag below.
+        model="gemini-2.5-flash",
+        instruction="Use Agent Search for internal documents and the sandbox for commands.",
+        tools=[
+            VertexAiSearchTool(
+                data_store_id=DATASTORE_ID,
+                bypass_multi_tools_limit=True,
+            ),
+            run_sandbox_command,
+        ],
+    )
+    ```
+
+For more details, see [Tool limitations](/tools/limitations/).
+
 ## How Grounding with Search works
 
 Grounding with Search is the process that connects your agent to your organization's indexed documents and data, allowing it to generate accurate responses based on private enterprise content. When a user's prompt requires information from your internal knowledge base, the agent's underlying LLM intelligently decides to invoke the `VertexAiSearchTool` to find relevant facts from your indexed documents.

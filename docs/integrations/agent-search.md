@@ -18,11 +18,15 @@ to provide the specific data store ID during configuration. For further details
 of the tool, see
 [Understanding Grounding with Search](/grounding/grounding_with_search/).
 
-!!! warning "Warning: Single tool per agent limitation"
+!!! note "Using with other tools"
 
-    This tool can only be used ***by itself*** within an agent instance.
-    For more information about this limitation and workarounds, see
-    [Limitations for ADK tools](/tools/limitations/#one-tool-one-agent).
+    On **Gemini 3 and later**, `VertexAiSearchTool` can be combined directly
+    with other function tools in the same agent. On **Gemini models before
+    3.0**, combining built-in search with function calling is rejected by the
+    model; pass `bypass_multi_tools_limit=True` (requires
+    `pip install google-adk[gcp]`) or isolate it in a dedicated sub-agent. See
+    [Using Grounding with Search alongside other tools](/grounding/grounding_with_search/#using-grounding-with-search-alongside-other-tools)
+    and [Limitations for ADK tools](/tools/limitations/#one-tool-one-agent).
 
 ```py
 --8<-- "examples/python/snippets/tools/built-in-tools/agent_search.py"
