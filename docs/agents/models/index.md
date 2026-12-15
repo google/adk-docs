@@ -40,3 +40,7 @@ ADK provides several mechanisms for model integration:
 4. **[Model routing](/agents/models/routing/):** For dynamically selecting
    between multiple models at runtime using a router function, with automatic
    failover on error.
+
+4. **[Classifier models](/agents/models/classifiers/):** For asking a model
+   typed questions that return probability distributions and routing graph
+   workflows on the answer.
