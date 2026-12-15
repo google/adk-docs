@@ -30,23 +30,21 @@ optional OAuth for a BrewPage profile.
 ## Prerequisites
 
 - A [Gemini API key](https://aistudio.google.com/apikey) for the agent's model.
+- ADK installed with MCP support. For Python, use the `mcp` extra:
+
+    ```bash
+    pip install "google-adk[mcp]"
+    ```
+
+    For TypeScript, install the MCP SDK next to ADK:
+
+    ```bash
+    npm install @google/adk @modelcontextprotocol/sdk
+    ```
+
 - Anonymous publishing requires no BrewPage account or API key. An ordinary
   publication is unlisted and anyone with its link can open it. Set `public: true`
   when the user asks to list the publication publicly.
-
-## Installation
-
-Install ADK with the `mcp` extra, which provides the MCP classes:
-
-```bash
-pip install "google-adk[mcp]"
-```
-
-For TypeScript, install the MCP SDK next to ADK:
-
-```bash
-npm install @google/adk @modelcontextprotocol/sdk
-```
 
 ## Use with agent
 
@@ -106,15 +104,21 @@ publication later.
 
 ## Available tools
 
-The hosted BrewPage MCP server advertises 13 tools.
-
-Tools | Purpose
------ | -------
-`publish`, `list_publications`, `read_publication` | Publish content, list publications and read content or statistics
-`update_publication`, `publication_settings`, `delete_publication` | Revise content, change settings or delete a publication
-`read_page_data`, `write_page_data`, `delete_page_data` | Work with saved Page data, including visitor responses
-`domains`, `account`, `notifications` | Manage custom domains, account access and publication notifications
-`get_guide` | Read instructions and examples for a specific operation
+Tool | Description
+---- | -----------
+`publish` | Publish HTML, Markdown, a multi-file site, a file, JSON or a key-value entry
+`list_publications` | List your publications or search the public gallery
+`read_publication` | Read a publication's content, source, settings or statistics
+`update_publication` | Replace the content of a publication you own
+`publication_settings` | Change the listing, password, link name and other settings
+`delete_publication` | Permanently delete a publication you own
+`read_page_data` | Read entries that visitors saved on your page
+`write_page_data` | Add or replace author entries in a page's saved data
+`delete_page_data` | Delete saved entries or uploaded files
+`domains` | Add, attach, check and remove custom domains
+`account` | Check the connection status and change publishing access
+`notifications` | Read notices and change notification settings
+`get_guide` | Read a short guide with examples for one topic
 
 ## Additional resources
 
