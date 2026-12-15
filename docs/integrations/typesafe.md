@@ -312,7 +312,7 @@ option has a default.
     | Option | Type | Default | Description |
     | :--- | :--- | :--- | :--- |
     | `model` | `str` | `"jev-latest"` | The Jev model, such as `"jev-latest"` or a pinned version like `"jev-1.13"`. |
-    | `api_key` | `str` | `TYPESAFE_API_KEY` | The TypeSafe API key. |
+    | `api_key` | `str` | `TYPESAFE_API_KEY` | The TypeSafe API key. When unset, the classifier reads `TYPESAFE_API_KEY` on each call. |
     | `base_url` | `str` | See description | The API base URL. Defaults to the base URL of `http_client`, then the `TYPESAFE_BASE_URL` environment variable, then `https://api.typesafe.ai`. |
     | `timeout` | `float` | `30.0` | Seconds to wait for each request. With `http_client` set, defaults to the client's timeout. |
     | `max_attempts` | `int` | `3` | Attempts per call, including the first. Must be at least 1. |
