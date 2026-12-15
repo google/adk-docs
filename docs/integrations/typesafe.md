@@ -11,7 +11,7 @@ catalog_tags: ["connectors"]
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.13.0</span><span class="lst-go">Go v2.7.0</span><span class="lst-preview">Experimental</span>
 </div>
 
-The TypeSafe classifier connects Agent Development Kit (ADK) agents to
+The TypeSafe classifier integration connects Agent Development Kit (ADK) agents to
 [TypeSafe](https://typesafe.ai)'s Jev decision models. A Jev
 model answers typed questions about an input, such as "Which team should handle
 this ticket?", and returns a probability for each possible answer.
@@ -22,9 +22,9 @@ The classifier implements the ADK classifier interface, so you can call it
 directly or use it in a classifier node to route a graph workflow.
 
 !!! example "Experimental"
-    The TypeSafe classifier is an experimental release. It may have limitations
-    and is not recommended for production use. Its interface, and the ADK
-    classifier interface it implements, may change between releases.
+    The TypeSafe classifier integration is an experimental release. It may have
+    limitations and is not recommended for production use. Its interface, and the
+    ADK classifier interface it implements, may change between releases.
 
 ## Use cases
 
@@ -120,10 +120,9 @@ reads the chosen label and the probability of each label:
     }
     ```
 
-The probabilities in the comments are illustrative. The classifier sends every
-question in one request and returns one answer per question, under the name you
-gave it. To ask several questions about the same input, add them to the same
-call instead of making one call per question.
+The classifier sends every question in one request and returns one answer per
+question, under the name you gave it. To ask several questions about the same
+input, add them to the same call instead of making one call per question.
 
 ## Use with agent
 
@@ -333,11 +332,9 @@ option has a default.
 
 Pin a model version, such as `jev-1.13`, to control which model answers your
 questions. The response includes the model version that produced the answers
-when TypeSafe reports it.
-
-If you point the base URL at an endpoint other than TypeSafe, such as a proxy,
-set the API key explicitly so that the classifier doesn't send the key in
-`TYPESAFE_API_KEY` to that endpoint.
+when TypeSafe reports it. If you point the base URL at an endpoint other than
+TypeSafe, such as a proxy, set the API key explicitly so that the classifier 
+does not send the key in `TYPESAFE_API_KEY` to that endpoint.
 
 ## Handle errors
 
@@ -389,9 +386,9 @@ attempts. It does not retry other errors.
     the ADK question types make them optional.
 -   **One question per classifier node.** A node emits one route, so branching
     on two independent questions takes two nodes.
-- **External service.** Unless `base_url` points elsewhere, every call sends
-  the input to TypeSafe's servers and requires a TypeSafe API key. Check that
-  your data may leave your environment before sending it.
+-   **External service.** Unless `base_url` points elsewhere, every call sends
+    the input to TypeSafe's servers and requires a TypeSafe API key. Check that
+    your data may leave your environment before sending it.
 
 ## Additional resources
 
