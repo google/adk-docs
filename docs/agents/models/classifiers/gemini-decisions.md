@@ -10,14 +10,14 @@ ticket to the right team, checking a tool call before it modifies data, or
 scoring how urgent a customer request is. Instead of prompting a generative
 model to produce text for these checks, you can use a dedicated decision model.
 
-In ADK Python, the Gemini Decisions API classifier lets your agents evaluate one
+The Gemini Decisions API classifier lets your agents evaluate one
 or more typed questions about an input in a single request and return calibrated
 probabilities without generating output tokens. Because it implements the
 `BaseClassifier` interface, you can call it directly, use it with
 `ClassifierNode` in a workflow, or run it inside a tool callback and swap
 classifiers without changing the surrounding code.
 
-!!! example "Experimental:"
+!!! example "Experimental"
 
     The Gemini Decisions API classifier feature in ADK Python is an experimental
     release. It may have limitations, its interface may change between releases,
@@ -86,9 +86,8 @@ names.
 When you call `classify()`, the classifier sends your input and all questions to
 the `gemini-decision-1` model in a single request and validates every returned
 answer against its question schema. The Decisions API evaluates all questions in
-one forward pass and returns calibrated probability distributions instead of
+a single request and returns calibrated probability distributions instead of
 generated text.
-
 Three design decisions determine how reliably the classifier behaves in your
 agent application: choosing the right question type, handling safety refusals
 and errors, and choosing where to place the classifier in your architecture.
@@ -430,7 +429,7 @@ Configure `GeminiDecisionsClassifier` using the following fields:
 
 Keep the following configuration behaviors in mind:
 
-*   **Deferred API key lookup and redaction:** When you leave `api_key` unset,
+*   **Deferred API key lookup and exclusion:** When you leave `api_key` unset,
     the classifier checks `GOOGLE_API_KEY` and then `GEMINI_API_KEY` on every
     `classify()` call rather than at construction time, so you can instantiate
     agents before loading secrets. The classifier excludes `api_key` from
@@ -470,9 +469,9 @@ The following limitations apply to `GeminiDecisionsClassifier`:
     API URI, or a public or signed HTTPS URL. The Decisions API does not
     support Cloud Storage `gs://` or YouTube URIs.
 *   **API request limits:** The Decisions API enforces request limits, such as
-    1 to 1,000 questions per request, 2 to 255 options per `Choice` or levels
-    per `Score`, and question names of 1 to 64 letters, digits, `_`, or `-`.
-    Because the API enforces and can update these limits, the classifier
+    questions per request, options per `Choice` or levels per `Score`, and 
+    question name character limitations. Since the API enforces and can update
+    these limits, the classifier
     validates only that at least one question is present and surfaces API limit
     errors as `RuntimeError`.
 *   **Thresholds require evaluation:** Probabilities returned by the Decisions
