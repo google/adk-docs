@@ -11,6 +11,6 @@ language. For detailed information on ADK releases, see these locations:
 
 !!! tip "ADK 2.0 release information"
 
-    ADK v2.0 introduces graph-based and dynamic workflow support, a new
+    ADK 2.0 introduces graph-based and dynamic workflow support, a new
     workflow API, and agent execution modes. See the
     [ADK 2.0 release page](/2.0/) for more details and migration guidance.
