@@ -16,10 +16,9 @@ The TypeSafe classifier integration connects Agent Development Kit (ADK) agents 
 model answers typed questions about an input, such as "Which team should handle
 this ticket?", and returns a probability for each possible answer.
 According to TypeSafe, Jev computes the answer in a single forward pass instead of
-generating text.
-
-The classifier implements the ADK classifier interface, so you can call it
-directly or use it in a classifier node to route a graph workflow.
+generating text. The classifier implements the ADK classifier interface, 
+so you can call it directly or use it in a classifier node to route a graph
+workflow.
 
 !!! example "Experimental"
     The TypeSafe classifier integration is an experimental release. It may have
