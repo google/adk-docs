@@ -33,7 +33,7 @@ ADK provides several mechanisms for model integration:
       *  [vLLM model hosting](/agents/models/vllm/)
       *  [LiteRT-LM model hosting](/agents/models/litert-lm/)
 
-3. **[Model fallbacks](/agents/models/fallback/) (Experimental; ADK Python and ADK Go):**
+3. **[Model fallbacks](/agents/models/fallback/):**
    For trying an ordered sequence of models and automatically failing over to a
    backup model when a request returns a retriable error.
 
