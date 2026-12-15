@@ -38,7 +38,7 @@ To proceed, confirm that your agent code is configured as follows:
     3. Your go.mod and go.sum files are present in your project directory to manage
        dependencies.
 
-    Refer to the following section for more details. You can also find a [sample app](https://github.com/google/adk-docs/tree/main/examples/go/cloud-run) in the Github repo.
+    Refer to the following section for more details. You can also find a [sample app](https://github.com/google/adk-docs/tree/main/examples/go/cloud-run) in the GitHub repo.
 
 === "Java"
 
@@ -46,7 +46,7 @@ To proceed, confirm that your agent code is configured as follows:
     2. Your agent variable is global and follows the format `public static final BaseAgent ROOT_AGENT`.
     3. Your agent definition is present in a static class method.
 
-    Refer to the following section for more details. You can also find a [sample app](https://github.com/google/adk-docs/tree/main/examples/java/cloud-run) in the Github repo.
+    Refer to the following section for more details. You can also find a [sample app](https://github.com/google/adk-docs/tree/main/examples/java/cloud-run) in the GitHub repo.
 
 
 ## Environment variables
@@ -185,6 +185,7 @@ unless you specify it as deployment setting, such as the `--with_ui` option for
     * `--memory_service_uri TEXT`: (Optional) The URI of the memory service, for example: `rag://<rag_corpus_id>`, `agentengine://<agent_engine>`, or `memory://`.
     * `--port INTEGER`: (Optional) The port number the ADK API server will listen on within the container. Defaults to 8000.
     * `--with_ui`: (Optional) If included, deploys the ADK dev UI alongside the agent API server. By default, only the API server is deployed.
+    * `--with_cloud_run_sandbox`: (Optional) Enables the Cloud Run sandbox for code execution. Disabled by default. When enabled, ADK uses `gcloud beta run deploy` with `--sandbox-launcher`.
     * `--temp_folder TEXT`: (Optional) Specifies a directory for storing intermediate files generated during the deployment process. Defaults to a timestamped folder in the system's temporary directory. *(Note: This option is generally not needed unless troubleshooting issues).*
     * `--help`: Show the help message and exit.
 
@@ -489,6 +490,9 @@ unless you specify it as deployment setting, such as the `--with_ui` option for
     * `--a2a_agent_url`: A2A agent card URL as advertised in the public agent card. This flag is only valid when used with the --a2a flag.
     * `--api`: If included, deploys the ADK API server. Enabled by default.
     * `--webui`: If included, deploys the ADK dev UI alongside the agent API server. Enabled by default.
+* `--debug_api`: If included, enables the debug endpoints of the API server, which the ADK web interface needs for its Traces and agent structure panels. The debug endpoints expose trace data, which can include user data such as tool arguments, tool responses, and model requests and responses. Don't enable them on publicly accessible services. Requires `--api`. Disabled by default. Available in ADK Go v2.3.0 and later.
+    * `--pubsub`: If included, enables the Pub/Sub [trigger endpoint](/runtime/ambient-agents/). Disabled by default.
+    * `--eventarc`: If included, enables the Eventarc [trigger endpoint](/runtime/ambient-agents/). Disabled by default.
     * `--temp_dir`: Temp directory for build artifacts. Defaults to os.TempDir().
     * `--help`: Show the help message and exit.
 
@@ -543,12 +547,12 @@ unless you specify it as deployment setting, such as the `--with_ui` option for
           <dependency>
              <groupId>com.google.adk</groupId>
              <artifactId>google-adk</artifactId>
-             <version>1.11.0</version>
+             <version>1.14.0</version>
           </dependency>
           <dependency>
              <groupId>com.google.adk</groupId>
              <artifactId>google-adk-dev</artifactId>
-             <version>1.11.0</version>
+             <version>1.14.0</version>
           </dependency>
         </dependencies>
 

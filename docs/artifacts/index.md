@@ -342,7 +342,7 @@ Understanding artifacts involves grasping a few key components: the service that
 * **Retrieval:**
   * `load_artifact(..., version=None)` (default): Retrieves the *latest* available version of the artifact.
   * `load_artifact(..., version=N)`: Retrieves the specific version `N`.
-* **Listing Versions:** The `list_versions` method (on the service, not context) can be used to find all existing version numbers for an artifact.
+* **Listing Versions:** The `list_versions` method (on the service, not context) can be used to find all existing version numbers for an artifact. For ADK Go, call `Versions` on the `artifact.Service`.
 
 ### Namespacing (Session vs. User)
 
@@ -934,6 +934,26 @@ artifact in a later turn.
 
     Make sure the `runner.Config` for this agent includes an
     `ArtifactService`; otherwise artifact listing and loading will fail.
+
+=== "Java"
+
+    ```java
+    import com.google.adk.agents.LlmAgent;
+    import com.google.adk.tools.LoadArtifactsTool;
+
+    LlmAgent rootAgent =
+        LlmAgent.builder()
+            .name("artifact_reader")
+            .model("gemini-flash-latest")
+            .instruction(
+                "Answer questions about available user files. "
+                    + "Call load_artifacts before answering when you need file contents.")
+            .tools(LoadArtifactsTool.INSTANCE)
+            .build();
+    ```
+
+    Make sure the `Runner` for this agent is configured with an
+    `artifactService`; otherwise artifact listing and loading will fail.
 
 === "Kotlin"
 
