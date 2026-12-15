@@ -145,7 +145,7 @@ agent, tool, or callback code instead of from HTTP requests.
 
 ### Event Schema & Custom Session Storage
 
-ADK Java 2.0 adds fields to the core ***Event*** and ***EventActions*** classes
+ADK Java 2.0 adds fields to the core `Event` and `EventActions` classes
 to support workflows and resumability. The recommended way to store events is
 in their JSON form: save `Event.toJson()` and restore it with
 `Event.fromJson(...)`. The built-in `VertexAiSessionService`,
