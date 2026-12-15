@@ -41,7 +41,7 @@ models after it, then pass the fallback model to your agent:
     from google.adk.agents import LlmAgent
     from google.adk.models import FallbackModel
 
-    agent = LlmAgent(
+    root_agent = LlmAgent(
         name="reliable_agent",
         model=FallbackModel(
             models=["gemini-pro-latest", "gemini-flash-latest"],
@@ -157,12 +157,15 @@ or extend the defaults with provider-specific overload codes such as HTTP `529`:
     )
 
     func newFallbackModel(primary, backup model.LLM) (model.LLM, error) {
+    func newFallbackModel(primary, backup model.LLM) (model.LLM, error) {
     	codes := append(fallbackmodel.DefaultStatusCodes(), anthropicmodel.StatusOverloaded)
 
     	return fallbackmodel.New(fallbackmodel.Config{
     		Models:               []model.LLM{primary, backup},
     		RetriableStatusCodes: codes,
-    		Logger:               slog.Default(),
+    		Logger:               slog.Default(), // Ensure the handler level allows DEBUG logs.
+    	})
+    }
     	})
     }
     ```
@@ -184,7 +187,7 @@ or backup model needs its own retry policy, client settings, or provider class:
     from google.adk.models.google_llm import Gemini
     from google.genai import types
 
-    agent = LlmAgent(
+    root_agent = LlmAgent(
         name="reliable_agent",
         model=FallbackModel(
             models=[
