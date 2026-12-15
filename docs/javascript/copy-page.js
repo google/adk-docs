@@ -1,12 +1,11 @@
 // Material's analytics integration keeps gtag private, so push to the same
-// dataLayer it uses. Without cookie consent gtag.js never loads and these
-// pushes are discarded.
+// dataLayer it uses after verifying cookie consent and initialization.
 function mdTrack(action, url) {
   var consent = typeof __md_get === 'function' && __md_get('__consent');
   if (!consent || !consent.analytics || !Array.isArray(window.dataLayer)) return;
   (function () { window.dataLayer.push(arguments); })('event', 'view_markdown', {
     md_action: action,
-    md_url: url,
+    md_url: new URL(url, document.location.href).pathname,
     page_path: document.location.pathname,
   });
 }
