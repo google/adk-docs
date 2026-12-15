@@ -130,7 +130,7 @@ call instead of making one call per question.
 To branch a [graph workflow](/graphs/routes/) on a classification, pass the
 TypeSafe classifier to a classifier node. The node asks one `Choice` or `Binary`
 question about its input, and the answer becomes the route: the chosen label
-for a `Choice`, or `true` or `false` for a `Binary`. The node outputs its
+for a `Choice`, or true or false for a `Binary`. The node outputs its
 unchanged input, so the next node receives the same data the classifier saw.
 
 === "Python"
