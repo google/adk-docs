@@ -10,8 +10,9 @@ Gemini features, including
 [Code Execution](/integrations/code-execution/),
 [Google Search](/integrations/google-search/),
 [Context caching](/context/caching/),
-[Computer use](/integrations/computer-use/)
-and the [Interactions API](#interactions-api).
+[Computer use](/integrations/computer-use/),
+the [Interactions API](#interactions-api),
+and the [Gemini Decisions API](#decisions-api).
 
 ## Get started
 
@@ -200,6 +201,19 @@ parameter:
 In this example, this option converts the built-in `google_search` to a function
 calling tool (via `GoogleSearchAgentTool`), which allows it to work alongside
 custom function tools.
+
+## Gemini Decisions API {#decisions-api}
+
+<div class="language-support-tag">
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.16.0</span><span class="lst-preview">Experimental</span>
+</div>
+
+The Gemini Decisions API is a dedicated decision model that answers typed
+classification questions about an input and returns calibrated probabilities
+without generating output tokens. Use the `GeminiDecisionsClassifier` class to
+route requests, gate tool calls, or score inputs from your agents and graph
+workflows. For details, see
+[Use Gemini Decisions API with ADK](/agents/models/classifiers/gemini-decisions/).
 
 ## Troubleshooting
 
