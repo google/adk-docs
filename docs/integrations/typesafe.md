@@ -12,7 +12,7 @@ catalog_tags: ["connectors"]
 </div>
 
 The TypeSafe classifier connects Agent Development Kit (ADK) agents to
-TypeSafe's Jev decision models. A Jev
+[TypeSafe](https://typesafe.ai)'s Jev decision models. A Jev
 model answers typed questions about an input, such as "Which team should handle
 this ticket?", and returns a probability for each possible answer.
 According to TypeSafe, Jev computes the answer in a single forward pass instead of
