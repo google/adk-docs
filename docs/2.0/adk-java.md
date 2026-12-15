@@ -54,7 +54,7 @@ Runner runner = Runner.builder().app(workflowApp).build();
 
 An `LlmAgent` can also serve as the root node
 (`App.builder().name("assistant").rootNode(assistant).build()`), and any agent
-tree whose agents set a mode must be rooted this way.
+tree whose agents set a mode must be rooted this way or placed inside a workflow.
 
 ## ADK Java 1.x compatibility with 2.x
 
