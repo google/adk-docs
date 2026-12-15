@@ -238,7 +238,7 @@ All parameters are keyword-only:
   optional closing quotes or brackets once the next character arrives; on
   newlines; or at `max_sentence_chars`. Abbreviations such as `Dr. Smith`
   trigger an early split, and punctuation from scripts not covered by the regex
-  falls back to the character limit.
+  falls back to `max_sentence_chars` splitting.
 - **Per-segment STT connections**: Ending an audio segment closes the Scribe
   WebSocket session, and the next audio frame opens a new connection, adding
   connection setup latency when toggling the microphone repeatedly.
