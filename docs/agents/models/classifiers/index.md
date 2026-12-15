@@ -828,7 +828,7 @@ classification answers without generating free-form text; built-in dedicated
 decision model implementations vary by language SDK, or you can implement the
 shared classifier interface directly. For example, the
 [TypeSafe Jev classifier model](/agents/models/classifiers/typesafe-jev/)
-is a dedicated decision model available in ADK Python and Go.
+is a dedicated decision model available for use with ADK agents.
 
 ### Classify structured inputs and tune generation settings
 
