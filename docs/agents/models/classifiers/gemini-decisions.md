@@ -12,17 +12,16 @@ model to produce text for these checks, you can use a dedicated decision model.
 
 The Gemini Decisions API classifier lets your agents evaluate one
 or more typed questions about an input in a single request and return calibrated
-probabilities without generating output tokens. Because it implements the
+probabilities without generating output tokens. Since it implements the
 `BaseClassifier` interface, you can call it directly, use it with
 `ClassifierNode` in a workflow, or run it inside a tool callback and swap
 classifiers without changing the surrounding code.
 
 !!! example "Experimental"
 
-    The Gemini Decisions API classifier feature in ADK Python is an experimental
+    The Gemini Decisions API classifier feature is an experimental
     release. It may have limitations, its interface may change between releases,
-    and it is not recommended for production use. ADK Python logs a warning that
-    the `CLASSIFIER` experimental feature is enabled when you use it.
+    and it is not recommended for production use.
 
 ## Get started
 
@@ -87,10 +86,10 @@ When you call `classify()`, the classifier sends your input and all questions to
 the `gemini-decision-1` model in a single request and validates every returned
 answer against its question schema. The Decisions API evaluates all questions in
 a single request and returns calibrated probability distributions instead of
-generated text.
-Three design decisions determine how reliably the classifier behaves in your
-agent application: choosing the right question type, handling safety refusals
-and errors, and choosing where to place the classifier in your architecture.
+generated text. Three design decisions determine how reliably the classifier
+behaves in your agent application: choosing the right question type, handling
+safety refusals and errors, and choosing where to place the classifier in your
+architecture.
 
 ### Choose the right question type
 
@@ -182,7 +181,7 @@ standalone decision, or pass it to ADK Python components that accept
 *   **Tool safety gates:** Call the classifier from a `before_tool_callback` to
     block or request user confirmation before risky tool calls execute.
 
-Because both patterns depend on `BaseClassifier`, you can prototype with or fall
+Since both patterns depend on `BaseClassifier`, you can prototype with or fall
 back to another classifier such as `LlmClassifier` without rewriting your
 routing or callback code.
 
@@ -400,7 +399,7 @@ a risk probability at or above your threshold:
       return None
     ```
 
-Because a blocked input returns a `RefusalAnswer` instead of a `BinaryAnswer`,
+Since a blocked input returns a `RefusalAnswer` instead of a `BinaryAnswer`,
 checking `not isinstance(answer, BinaryAnswer)` blocks the call on a refusal as
 well. For a complete callback that also supports human-in-the-loop confirmation,
 see the
@@ -483,11 +482,13 @@ The following limitations apply to `GeminiDecisionsClassifier`:
 
 ## Next steps
 
-*   [Google Gemini models for ADK agents](/agents/models/google-gemini/) —
+*   [Google Gemini models for ADK agents](/agents/models/google-gemini/):
     Configure Gemini authentication and standard generative models in ADK.
-*   [Graph routes](/graphs/routes/) — Learn how conditional routing works in
+*   [Graph routes](/graphs/routes/): Learn how conditional routing works in
     ADK graph workflows.
-*   [Types of callbacks](/callbacks/types-of-callbacks/) — Use
+*   [Types of callbacks](/callbacks/types-of-callbacks/): Use
     `before_tool_callback` and other lifecycle hooks to control agent behavior.
-*   [Action confirmations](/tools-custom/confirmation/) — Require user approval
+*   [Action confirmations](/tools-custom/confirmation/): Require user approval
     before running sensitive tools.
+*   [Classifier models for ADK](/agents/models/classifiers/): Try other
+    classifier models for your agents.  
