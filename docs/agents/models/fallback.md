@@ -4,11 +4,6 @@
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.9.0</span><span class="lst-go">Go v2.9.0</span><span class="lst-preview">Experimental</span>
 </div>
 
-!!! example "Experimental"
-
-    Model fallback support is an experimental release. It may have limitations
-    and is not recommended for production use.
-
 Model providers occasionally rate-limit requests or experience transient
 outages. Without a recovery path, a single HTTP `429` or `503` response ends the
 agent run. Model fallbacks let you configure an ordered sequence of models so
@@ -26,9 +21,14 @@ scenarios:
 *   **Fail over across providers:** Configure a backup model from a different
     provider, such as falling back from a Gemini model to a Claude model.
 
-Because a fallback model implements the standard ADK model interface, you pass
+Since a fallback model implements the standard ADK model interface, you pass
 it directly as your agent's model without changing your tools, sessions,
 callbacks, or workflows.
+
+!!! example "Experimental"
+
+    Model fallback support is an experimental release. It may have 
+    [limitations](#limitations) and is not recommended for production use.
 
 ## Get started
 
