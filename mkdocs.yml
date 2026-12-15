@@ -117,6 +117,7 @@ markdown_extensions:
 # Hooks
 hooks:
   - hooks/pagefind.py
+  - hooks/markdown_urls.py
 
 # Plugins
 plugins:
@@ -264,6 +265,7 @@ plugins:
         - tools/*.md
         - tools-custom/*.md
         - skills/*.md
+        - human-input/*.md
         - context/*.md
         - sessions/*.md
         - callbacks/*.md
@@ -434,6 +436,7 @@ nav:
         - Java: a2a/quickstart-exposing-java.md
       - A2A Quickstart (Consuming):
         - Python: a2a/quickstart-consuming.md
+        - TypeScript: a2a/quickstart-consuming-typescript.md
         - Go: a2a/quickstart-consuming-go.md
         - Java: a2a/quickstart-consuming-java.md
         - Kotlin: a2a/quickstart-consuming-kotlin.md
@@ -493,4 +496,5 @@ nav:
     - Python: 2.0/adk-python.md
     - TypeScript: 2.0/adk-typescript.md
     - Go: 2.0/adk-go.md
+    - Java: 2.0/adk-java.md
     - Kotlin: 2.0/adk-kotlin.md
