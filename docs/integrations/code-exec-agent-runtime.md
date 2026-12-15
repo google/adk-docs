@@ -150,6 +150,35 @@ For more information on connecting to Google Cloud Agent Runtime and configuring
 sandbox environments, see the Agent Runtime
 [Code Execution quickstart](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/code-execution/quickstart#create_a_sandbox).
 
+## Load artifacts into a session sandbox
+
+Use `artifact_refs` to give code access to specific files from the runner's
+[artifact service](../artifacts/index.md). For example, save a session's
+sales data as `sales.csv` and a user-wide lookup table as `user:lookup.csv`
+before the first code execution. Save both as parts with inline bytes.
+
+```python
+from google.adk.code_executors.agent_engine_sandbox_code_executor import AgentEngineSandboxCodeExecutor
+
+executor = AgentEngineSandboxCodeExecutor(
+    agent_engine_resource_name="projects/123/locations/us-central1/reasoningEngines/456",
+    artifact_refs=["sales.csv", "user:lookup.csv"],
+)
+```
+
+Replace the resource name with your own and pass `executor` as your agent's
+`code_executor`. Tell the agent to read `sales.csv` and `lookup.csv` in its
+working directory. The `user:` prefix selects the scope and is removed from
+the filename in the sandbox.
+
+ADK sends the latest version of each file with the first execution in a new
+sandbox. Later calls reuse those files, including any edits made by code in
+the sandbox. If ADK replaces the sandbox, it loads the latest versions again.
+
+Use distinct filenames without directory paths. A missing file or a name
+collision with an input file prevents execution. For session isolation,
+`artifact_refs` cannot be combined with a fixed `sandbox_resource_name`.
+
 ## Advanced example {#advanced-example}
 
 The following example code shows how to implement use of the Code Executor tool
