@@ -204,10 +204,6 @@ custom function tools.
 
 ## Gemini Decisions API {#decisions-api}
 
-<div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.16.0</span><span class="lst-preview">Experimental</span>
-</div>
-
 The Gemini Decisions API is a dedicated decision model that answers typed
 classification questions about an input and returns calibrated probabilities
 without generating output tokens. Use the `GeminiDecisionsClassifier` class to
