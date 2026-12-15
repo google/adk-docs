@@ -16,8 +16,8 @@ plugin and command-line tool that checks what an agent actually did, using a
 recorded trace of the run. It reads a recorded ADK session event list (the
 `functionCall` and `functionResponse` parts and the assistant text), turns it
 into an OpenTelemetry trace, and checks it against rules such as tool order and
-allowed tools. Everything runs offline: no model call, no API key and no ADK
-runtime at check time.
+allowed tools. Everything runs offline and deterministically, with no LLM
+judge: no model call, no API key and no ADK runtime at check time.
 
 ## Use cases
 
@@ -93,7 +93,7 @@ Expected output of the second command:
 
 ```text
 otlp_agent: 4 pass, 0 fail
-total: 4 pass, 0 fail, 0 n/a over 1 agents x 4 IDs (examples)
+total: 4 pass, 0 fail, 0 n/a over 1 agent(s) (examples)
 ```
 
 ## Record your own ADK session
@@ -128,8 +128,8 @@ The adapter reads `author`, text parts, and the `functionCall` and
 `functionResponse` parts of each event, and matches each response to its call
 by id (by function name if there is no id). It accepts camelCase and snake_case
 keys. The bundled example is a hand-written recording in this shape. A dump of `Event`
-objects produced by the ADK Python package 2.16.0 with the code above imported
-to the same verdicts.
+objects produced by the ADK Python package 2.16.1 with the code above imports
+to the same verdicts (checked with `agentest-ai` 3.10.0).
 
 ## Run it in CI
 
@@ -150,6 +150,15 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install agentest-ai pytest
       - run: python -m pytest -q
+```
+
+To check committed traces without pytest, the
+[agentest GitHub Action](https://github.com/srpadmanabhuni/agentest-action) does it in one step:
+
+```yaml
+      - uses: srpadmanabhuni/agentest-action@v1
+        with:
+          otlp: trace.otlp.jsonl
 ```
 
 ## Resources
