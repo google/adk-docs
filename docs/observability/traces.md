@@ -80,7 +80,7 @@ To enable tracing and export spans to an OpenTelemetry Collector programmaticall
 
     If you run your agent with the ADK Go launcher, you don't need this setup. The launcher registers the providers from the same environment variables, and its `-otel_to_cloud` flag enables Google Cloud export.
 
-    Otherwise, set the standard OTel environment variables before you call `telemetry.New`:
+    Otherwise, set the standard OTel environment variables before you call `telemetry.New` (for ADK Go v2):
 
     ```go
     package main
