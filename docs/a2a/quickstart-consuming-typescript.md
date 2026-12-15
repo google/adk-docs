@@ -101,7 +101,9 @@ file or directory name, such as `check_prime_agent`.
 Verify that the card is reachable:
 
 ```bash
-curl http://localhost:8001/a2a/check_prime_agent/.well-known/agent-card.json
+- **HTTP or HTTPS URL:** Pass the agent's base URL (such as
+  `http://localhost:8001/a2a/check_prime_agent/`); `RemoteA2AAgent` resolves
+  `.well-known/agent-card.json` relative to it lazily on first invocation. By
 ```
 
 !!! note "A2A protocol version"
