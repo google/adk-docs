@@ -269,6 +269,28 @@ Bot: I rolled an 8 for you.
 Bot: 8 is not a prime number.
 ```
 
+## Reject a task for policy reasons
+
+If your agent cannot accept a request under a business rule, raise
+`A2aTaskRejectedError` from the agent or one of its tools. For example, a
+booking tool can decline groups that exceed its limit:
+
+```python
+from google.adk.a2a.executor import A2aTaskRejectedError
+
+
+def check_group_size(travelers: int) -> str:
+    """Check whether a single group booking is allowed."""
+    if travelers > 8:
+        raise A2aTaskRejectedError("A booking can include up to 8 travelers.")
+    return "Group size accepted."
+```
+
+When the exception reaches the A2A executor, the caller receives a final
+`rejected` status with the reason you supplied. Use a message that is safe
+to share with the caller. Let unexpected errors follow the usual failure
+path so clients can distinguish a policy decision from a technical failure.
+
 ## Advanced Configuration: Custom Converters and Interceptors
 
 In scenarios where you want more granular control than what `to_a2a()` provides, you may instantiate and pass an [`A2aAgentExecutorConfig`](https://github.com/google/adk-python/blob/main/src/google/adk/a2a/executor/config.py) directly to the `A2aAgentExecutor`. This allows you to override default data converters and inject execution middleware.
