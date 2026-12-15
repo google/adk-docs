@@ -389,6 +389,9 @@ attempts. It does not retry other errors.
     the ADK question types make them optional.
 -   **One question per classifier node.** A node emits one route, so branching
     on two independent questions takes two nodes.
+- **External service.** Unless `base_url` points elsewhere, every call sends
+  the input to TypeSafe's servers and requires a TypeSafe API key. Check that
+  your data may leave your environment before sending it.
 
 ## Additional resources
 
