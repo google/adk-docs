@@ -42,6 +42,8 @@ HTTP. You can also run the server locally with `npx`.
 
 - For Python, install ADK with the MCP extra:
   `pip install "google-adk[mcp]"`
+- For TypeScript, install ADK and the MCP SDK peer dependency:
+  `npm install @google/adk @modelcontextprotocol/sdk`
 - For the full tool set, create a
   [Firecrawl account](https://www.firecrawl.dev/signin) and generate an API
   key from the [Firecrawl dashboard](https://www.firecrawl.dev/app/api-keys)
@@ -49,8 +51,9 @@ HTTP. You can also run the server locally with `npx`.
 
 The hosted server also accepts connections without an API key. In that mode it
 exposes `firecrawl_search`, `firecrawl_scrape`, and `firecrawl_parse` with
-usage limits. To try it without a key, remove the `headers` argument from the
-Remote MCP Server sample. Send your API key as a Bearer token to unlock the
+usage limits. To try it without a key, remove `headers` (Python) or
+`transportOptions` (TypeScript) from the Remote MCP Server sample. Send your
+API key as a Bearer token to unlock the
 full tool set.
 
 ## Use with agent
@@ -211,7 +214,9 @@ Tool | Description
 
 The hosted server can't read local files. For `firecrawl_parse`, it returns an
 upload command for the file instead, which the agent can't run with this
-toolset alone. To parse local files, use the Local MCP Server.
+toolset alone. Direct local-file parsing requires the Local MCP Server pointed
+at a self-hosted Firecrawl instance (`FIRECRAWL_API_URL`). For public document
+URLs, use `firecrawl_scrape` instead.
 
 The server also exposes tools for monitoring pages for changes, searching
 research papers, browsing data providers, checking credit usage, and sending
