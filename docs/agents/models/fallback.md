@@ -173,7 +173,6 @@ or extend the defaults with provider-specific overload codes such as HTTP `529`:
 Model fallback tries each entry once and leaves single-model retries to the
 individual model's configuration. Keeping retries at the model layer avoids
 multiplying retry attempts across two independent layers.
-
 Pass configured model instances instead of plain model names whenever a primary
 or backup model needs its own retry policy, client settings, or provider class:
 
