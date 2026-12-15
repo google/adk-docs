@@ -130,7 +130,6 @@ When input safety filters block a request through an HTTP 400 block error code,
 such as `safety`, `prohibited_content`, or `jailbreak`, or through a
 `prompt_feedback` block reason, the classifier returns a `RefusalAnswer` for
 every question instead of raising an exception.
-
 Check for `RefusalAnswer` before reading type-specific fields so your agent can
 fail closed or route the request to a fallback path:
 
