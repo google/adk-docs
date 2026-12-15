@@ -389,9 +389,6 @@ attempts. It does not retry other errors.
     the ADK question types make them optional.
 -   **One question per classifier node.** A node emits one route, so branching
     on two independent questions takes two nodes.
--   **Experimental.** The TypeSafe classifier and the ADK classifier interface
-    may change between releases. ADK Python issues a warning that the
-    experimental `CLASSIFIER` feature is enabled.
 
 ## Additional resources
 
