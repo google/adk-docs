@@ -1,11 +1,11 @@
 ---
 catalog_title: TypeSafe
-catalog_description: Classify inputs and route workflows with calibrated decision models
+catalog_description: Classify inputs and route workflows with TypeSafe decision models
 catalog_icon: /integrations/assets/adk.png
 catalog_tags: ["connectors"]
 ---
 
-# TypeSafe classifier for ADK
+# TypeSafe Jev classifier model for ADK
 
 <div class="language-support-tag">
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.13.0</span><span class="lst-go">Go v2.7.0</span><span class="lst-preview">Experimental</span>
@@ -14,8 +14,9 @@ catalog_tags: ["connectors"]
 The TypeSafe classifier connects Agent Development Kit (ADK) agents to
 TypeSafe's Jev decision models. A Jev
 model answers typed questions about an input, such as "Which team should handle
-this ticket?", and returns a calibrated probability for each possible answer.
-Jev computes the answer in a single forward pass instead of generating text.
+this ticket?", and returns a probability for each possible answer.
+According to TypeSafe, Jev computes the answer in a single forward pass instead of
+generating text.
 
 The classifier implements the ADK classifier interface, so you can call it
 directly or use it in a classifier node to route a graph workflow.
