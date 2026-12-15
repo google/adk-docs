@@ -108,7 +108,6 @@ failed attempt.
 ADK tries each configured model in order, attempting each model once per turn.
 Each backup model receives the original request state, so provider-specific
 headers or settings from a failed attempt do not leak into subsequent calls.
-
 When you design your fallback chain, consider the following implementation
 decisions to get reliable results.
 
@@ -117,7 +116,6 @@ decisions to get reliable results.
 By default, ADK fails over only when a provider error carries one of these HTTP
 status codes: `429` (Too Many Requests), `500` (Internal Server Error), `502`
 (Bad Gateway), `503` (Service Unavailable), or `504` (Gateway Timeout).
-
 ADK deliberately excludes HTTP `408` (Request Timeout) and errors without an
 HTTP status code—such as connection resets, DNS failures, or canceled
 contexts—from default failover. A timeout or dropped connection does not tell
@@ -269,8 +267,8 @@ well as any streaming error that occurs after a model has already yielded its
 first response chunk—because splicing output from two different models into a
 single turn would corrupt the response.
 
-To return a user-friendly message instead of ending the run with an error,
-intercept the error in a [model error callback](/callbacks/types-of-callbacks/)
+Return a user-friendly message instead of ending the run with an error by
+intercepting the error in a [model error callback](/callbacks/types-of-callbacks/)
 or the equivalent [plugin](/plugins/) hook.
 
 ## Configuration options
