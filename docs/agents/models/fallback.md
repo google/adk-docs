@@ -5,7 +5,7 @@
 </div>
 
 Model providers occasionally rate-limit requests or experience transient
-outages. Without a recovery path, a single HTTP `429` or `503` response ends the
+outages. Without a recovery path, a single HTTP `429` or `503` response can end an
 agent run. Model fallbacks let you configure an ordered sequence of models so
 Agent Development Kit (ADK) automatically moves to the next model when the
 current model returns a retriable error.
