@@ -205,6 +205,6 @@ Others | `search_stripe_documentation` | Search Stripe knowledge
 ## Additional resources
 
 - [Stripe MCP Server Documentation](https://docs.stripe.com/mcp)
-- [Stripe MCP Server on GitHub](https://github.com/stripe/ai/tree/main/tools/modelcontextprotocol)
+- [Stripe MCP Server on GitHub (archived)](https://github.com/stripe/ai/tree/ai-packages-final/tools/modelcontextprotocol) 
 - [Build on Stripe with LLMs](https://docs.stripe.com/building-with-llms)
 - [Add Stripe to your agentic workflows](https://docs.stripe.com/agents)

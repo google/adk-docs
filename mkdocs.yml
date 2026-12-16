@@ -117,6 +117,7 @@ markdown_extensions:
 # Hooks
 hooks:
   - hooks/pagefind.py
+  - hooks/markdown_urls.py
 
 # Plugins
 plugins:
@@ -264,6 +265,7 @@ plugins:
         - tools/*.md
         - tools-custom/*.md
         - skills/*.md
+        - human-input/*.md
         - context/*.md
         - sessions/*.md
         - callbacks/*.md
@@ -333,16 +335,22 @@ nav:
       - Gemini:
         - agents/models/google-gemini/index.md
         - Deferred scheduling: agents/models/google-gemini/deferred-schedule.md
-      - Gemma: agents/models/google-gemma.md
       - Claude: agents/models/anthropic.md
-      - Agent Platform hosted: agents/models/agent-platform.md
-      - Apigee AI Gateway: agents/models/apigee.md
-      - Model routing: agents/models/routing.md
       - OpenAI: agents/models/openai.md
-      - Ollama: agents/models/ollama.md
-      - vLLM: agents/models/vllm.md
-      - LiteLLM: agents/models/litellm.md
-      - LiteRT-LM: agents/models/litert-lm.md
+      - Gemma: agents/models/google-gemma.md
+      - Classifier models:
+        - agents/models/classifiers/index.md
+        - TypeSafe Jev: agents/models/classifiers/typesafe-jev.md
+        - Gemini Decisions API: agents/models/classifiers/gemini-decisions.md
+      - Model connectors:
+        - Agent Platform hosted: agents/models/agent-platform.md
+        - Apigee AI Gateway: agents/models/apigee.md
+        - Ollama: agents/models/ollama.md
+        - vLLM: agents/models/vllm.md
+        - LiteLLM: agents/models/litellm.md
+        - LiteRT-LM: agents/models/litert-lm.md
+      - Model routing: agents/models/routing.md
+      - Model fallbacks: agents/models/fallback.md
 
   - Run Agents:
     - Agent Runtime:
@@ -432,6 +440,7 @@ nav:
         - Java: a2a/quickstart-exposing-java.md
       - A2A Quickstart (Consuming):
         - Python: a2a/quickstart-consuming.md
+        - TypeScript: a2a/quickstart-consuming-typescript.md
         - Go: a2a/quickstart-consuming-go.md
         - Java: a2a/quickstart-consuming-java.md
         - Kotlin: a2a/quickstart-consuming-kotlin.md
@@ -491,4 +500,5 @@ nav:
     - Python: 2.0/adk-python.md
     - TypeScript: 2.0/adk-typescript.md
     - Go: 2.0/adk-go.md
+    - Java: 2.0/adk-java.md
     - Kotlin: 2.0/adk-kotlin.md

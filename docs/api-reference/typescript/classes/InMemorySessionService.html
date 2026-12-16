@@ -1,4 +1,4 @@
-<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>InMemorySessionService | ADK for TypeScript: API Reference - v2.5.0</title><meta name="description" content="Documentation for ADK for TypeScript: API Reference"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script><style type="text/css">
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>InMemorySessionService | ADK for TypeScript: API Reference - v2.6.0</title><meta name="description" content="Documentation for ADK for TypeScript: API Reference"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script><style type="text/css">
 /* typedoc-theme-fresh */
 
 /* @view-transition {
@@ -374,6 +374,8 @@ code.tsd-tag {
 <h1>Class InMemorySessionService</h1></div>
 <section class="tsd-panel tsd-comment">
 <div class="tsd-comment tsd-typography"><p>An in-memory implementation of the session service.</p>
+<p>It is not suitable for multi-process or persistent production environments.
+Use it for testing and development only.</p>
 <p>Every map below is keyed by untrusted input — <code>appName</code>, <code>userId</code>,
 <code>sessionId</code> and state keys all arrive straight off the request path or body
 on a dev server — so each is created with <code>Object.create(null)</code>. On an
@@ -383,14 +385,14 @@ ordinary <code>{}</code> literal a key of <code>__proto__</code> resolves to the
 every object in the process. A null-prototype map has no such accessor, so
 those keys become ordinary own properties.</p>
 </div></section>
-<section class="tsd-panel tsd-hierarchy" data-refl="6761">
+<section class="tsd-panel tsd-hierarchy" data-refl="8687">
 <h4>Hierarchy (<a href="../hierarchy.html#InMemorySessionService">View Summary</a>)</h4>
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><a href="BaseSessionService.html" class="tsd-signature-type tsd-kind-class">BaseSessionService</a>
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><span class="tsd-hierarchy-target">InMemorySessionService</span></li></ul></li></ul></section><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/sessions/in_memory_session_service.ts#L45">core/src/sessions/in_memory_session_service.ts:45</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/sessions/in_memory_session_service.ts#L48">core/src/sessions/in_memory_session_service.ts:48</a></li></ul></aside>
 <div style="margin-top: 64px"></div>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Constructors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="constructors">Constructors<a href="#constructors" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
@@ -424,7 +426,41 @@ those keys become ordinary own properties.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="BaseSessionService.html">BaseSessionService</a>.<a href="BaseSessionService.html#appendevent">appendEvent</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/sessions/in_memory_session_service.ts#L271">core/src/sessions/in_memory_session_service.ts:271</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/sessions/in_memory_session_service.ts#L292">core/src/sessions/in_memory_session_service.ts:292</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member tsd-is-protected tsd-is-inherited">
+<h3 class="tsd-anchor-link" id="applytempstate"><code class="tsd-tag">Protected</code><span>apply<wbr/>Temp<wbr/>State</span><a href="#applytempstate" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures tsd-is-protected tsd-is-inherited">
+<li class="tsd-is-inherited">
+<div class="tsd-signature tsd-anchor-link" id="applytempstate-1"><span class="tsd-kind-call-signature">applyTempState</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">request</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/AppendEventRequest.html" class="tsd-signature-type tsd-kind-interface">AppendEventRequest</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span><a href="#applytempstate-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Applies temporary (<code>temp:</code>) state delta entries to the in-memory session
+state.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">request</span>: <a href="../interfaces/AppendEventRequest.html" class="tsd-signature-type tsd-kind-interface">AppendEventRequest</a></span></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4><aside class="tsd-sources">
+<p>Inherited from <a href="BaseSessionService.html">BaseSessionService</a>.<a href="BaseSessionService.html#applytempstate">applyTempState</a></p>
+<ul>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/sessions/base_session_service.ts#L186">core/src/sessions/base_session_service.ts:186</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member tsd-is-protected tsd-is-inherited">
+<h3 class="tsd-anchor-link" id="commiteventtosession"><code class="tsd-tag">Protected</code><span>commit<wbr/>Event<wbr/>To<wbr/>Session</span><a href="#commiteventtosession" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures tsd-is-protected tsd-is-inherited">
+<li class="tsd-is-inherited">
+<div class="tsd-signature tsd-anchor-link" id="commiteventtosession-1"><span class="tsd-kind-call-signature">commitEventToSession</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">__namedParameters</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/AppendEventRequest.html" class="tsd-signature-type tsd-kind-interface">AppendEventRequest</a><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/Event.html" class="tsd-signature-type tsd-kind-interface">Event</a><a href="#commiteventtosession-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Applies remaining state delta entries and upserts the event on the
+in-memory session.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">__namedParameters</span>: <a href="../interfaces/AppendEventRequest.html" class="tsd-signature-type tsd-kind-interface">AppendEventRequest</a></span></li></ul></div>
+<h4 class="tsd-returns-title">Returns <a href="../interfaces/Event.html" class="tsd-signature-type tsd-kind-interface">Event</a></h4><aside class="tsd-sources">
+<p>Inherited from <a href="BaseSessionService.html">BaseSessionService</a>.<a href="BaseSessionService.html#commiteventtosession">commitEventToSession</a></p>
+<ul>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/sessions/base_session_service.ts#L194">core/src/sessions/base_session_service.ts:194</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="createsession"><span>create<wbr/>Session</span><a href="#createsession" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -443,7 +479,7 @@ those keys become ordinary own properties.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="BaseSessionService.html">BaseSessionService</a>.<a href="BaseSessionService.html#createsession">createSession</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/sessions/in_memory_session_service.ts#L65">core/src/sessions/in_memory_session_service.ts:65</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/sessions/in_memory_session_service.ts#L68">core/src/sessions/in_memory_session_service.ts:68</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="deletesession"><span>delete<wbr/>Session</span><a href="#deletesession" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -462,7 +498,7 @@ those keys become ordinary own properties.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="BaseSessionService.html">BaseSessionService</a>.<a href="BaseSessionService.html#deletesession">deleteSession</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/sessions/in_memory_session_service.ts#L257">core/src/sessions/in_memory_session_service.ts:257</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/sessions/in_memory_session_service.ts#L278">core/src/sessions/in_memory_session_service.ts:278</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="getorcreatesession"><span>get<wbr/>Or<wbr/>Create<wbr/>Session</span><a href="#getorcreatesession" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited">
@@ -481,7 +517,7 @@ those keys become ordinary own properties.</p>
 <aside class="tsd-sources">
 <p>Inherited from <a href="BaseSessionService.html">BaseSessionService</a>.<a href="BaseSessionService.html#getorcreatesession">getOrCreateSession</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/sessions/base_session_service.ts#L130">core/src/sessions/base_session_service.ts:130</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/sessions/base_session_service.ts#L131">core/src/sessions/base_session_service.ts:131</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="getsession"><span>get<wbr/>Session</span><a href="#getsession" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -501,7 +537,7 @@ found.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="BaseSessionService.html">BaseSessionService</a>.<a href="BaseSessionService.html#getsession">getSession</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/sessions/in_memory_session_service.ts#L102">core/src/sessions/in_memory_session_service.ts:102</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/sessions/in_memory_session_service.ts#L119">core/src/sessions/in_memory_session_service.ts:119</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="listsessions"><span>list<wbr/>Sessions</span><a href="#listsessions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -520,16 +556,16 @@ found.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="BaseSessionService.html">BaseSessionService</a>.<a href="BaseSessionService.html#listsessions">listSessions</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/b1b94c0d501c3d1eb028aa413d783d6573f6c785/core/src/sessions/in_memory_session_service.ts#L148">core/src/sessions/in_memory_session_service.ts:148</a></li></ul></aside></div></li></ul></section></section></details></div>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/sessions/in_memory_session_service.ts#L165">core/src/sessions/in_memory_session_service.ts:165</a></li></ul></aside></div></li></ul></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-page-navigation">
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Constructors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Constructors</summary>
 <div><a href="#constructor"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Constructor"><use href="../assets/icons.svg#icon-512"></use></svg><span>constructor</span></a></div></details>
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Methods</summary>
-<div><a href="#appendevent"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>append<wbr/>Event</span></a><a href="#createsession"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>create<wbr/>Session</span></a><a href="#deletesession"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>delete<wbr/>Session</span></a><a href="#getorcreatesession" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Or<wbr/>Create<wbr/>Session</span></a><a href="#getsession"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Session</span></a><a href="#listsessions"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>list<wbr/>Sessions</span></a></div></details></div></div>
+<div><a href="#appendevent"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>append<wbr/>Event</span></a><a href="#applytempstate" class="tsd-is-protected tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>apply<wbr/>Temp<wbr/>State</span></a><a href="#commiteventtosession" class="tsd-is-protected tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>commit<wbr/>Event<wbr/>To<wbr/>Session</span></a><a href="#createsession"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>create<wbr/>Session</span></a><a href="#deletesession"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>delete<wbr/>Session</span></a><a href="#getorcreatesession" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Or<wbr/>Create<wbr/>Session</span></a><a href="#getsession"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Session</span></a><a href="#listsessions"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>list<wbr/>Sessions</span></a></div></details></div></div>
 <div class="site-menu">
-<nav class="tsd-navigation"><a href="../index.html">ADK for TypeScript: API Reference - v2.5.0</a>
+<nav class="tsd-navigation"><a href="../index.html">ADK for TypeScript: API Reference - v2.6.0</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
 <li>Loading...</li></ul></nav></div></div></div>
 <div class="overlay"></div></body></html>

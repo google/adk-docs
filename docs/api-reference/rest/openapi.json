@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ADK REST API Reference",
-    "version": "2.16.0"
+    "version": "2.16.1"
   },
   "paths": {
     "/health": {
@@ -4365,12 +4365,23 @@
               }
             ],
             "description": "Output only. The traffic type for this request."
+          },
+          "serviceTier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ServiceTier-Output"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Output only. Service tier of the request."
           }
         },
         "additionalProperties": false,
         "type": "object",
         "title": "GenerateContentResponseUsageMetadata",
-        "description": "Usage metadata about the content generation request and response.\n\nThis message provides a detailed breakdown of token usage and other relevant\nmetrics. This data type is not supported in Gemini API."
+        "description": "Usage metadata about the content generation request and response."
       },
       "GoogleMaps": {
         "properties": {
@@ -5486,6 +5497,35 @@
         "title": "HttpElementLocation",
         "description": "The location of the API key. This enum is not supported in Gemini API."
       },
+      "ImageMetadata": {
+        "properties": {
+          "referenceType": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImageReferenceType"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional. How the model uses this image."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ImageMetadata",
+        "description": "Metadata describing how the model uses an input image."
+      },
+      "ImageReferenceType": {
+        "type": "string",
+        "enum": [
+          "REFERENCE_TYPE_UNSPECIFIED",
+          "BASE_IMAGE",
+          "MASK"
+        ],
+        "title": "ImageReferenceType",
+        "description": "How the model uses this image."
+      },
       "ImageSearch": {
         "properties": {},
         "additionalProperties": false,
@@ -6105,6 +6145,17 @@
               }
             ],
             "description": "Audio metadata. The metadata should only be specified while the\n      audio data is presented in inline_data or file_data."
+          },
+          "imageMetadata": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImageMetadata"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional. Metadata describing how the model uses an input image. Only valid on parts that contain an image."
           }
         },
         "additionalProperties": false,
@@ -6696,7 +6747,7 @@
           "serviceTier": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/ServiceTier"
+                "$ref": "#/components/schemas/google__adk__models___service_tier__ServiceTier"
               },
               {
                 "type": "string"
@@ -7202,16 +7253,16 @@
         "title": "Segment",
         "description": "Segment of the content this support belongs to."
       },
-      "ServiceTier": {
+      "ServiceTier-Output": {
         "type": "string",
         "enum": [
+          "unspecified",
           "flex",
           "standard",
-          "priority",
-          "deferred"
+          "priority"
         ],
         "title": "ServiceTier",
-        "description": "Serving tiers the interactions API offers for a model call.\n\nMirrors `google.genai.interactions.ServiceTier` rather than importing it.\nThat type is a `Literal` union with no members to reference, and the module\nit lives in is not otherwise loaded by an ordinary agent, so importing it\nhere would add its cost to every ADK start for the sake of an annotation.\n\nSubclasses `str`, so a member compares and serializes exactly like the\nstring it carries and can be sent to the API as-is. Fields typed with this\nenum also accept a plain string, so a tier the backend adds before ADK\nlearns about it still works.\n\nKept in its own module, like `StreamingMode`, because the config, the\nrequest and the interactions transport are all typed with it."
+        "description": "Pricing and performance service tier."
       },
       "Session": {
         "properties": {
@@ -8479,6 +8530,28 @@
         "type": "object",
         "title": "WordInfo",
         "description": "Information about a single recognized word."
+      },
+      "google__adk__models___service_tier__ServiceTier": {
+        "type": "string",
+        "enum": [
+          "flex",
+          "standard",
+          "priority",
+          "deferred"
+        ],
+        "title": "ServiceTier",
+        "description": "Serving tiers the interactions API offers for a model call.\n\nMirrors `google.genai.interactions.ServiceTier` rather than importing it.\nThat type is a `Literal` union with no members to reference, and the module\nit lives in is not otherwise loaded by an ordinary agent, so importing it\nhere would add its cost to every ADK start for the sake of an annotation.\n\nSubclasses `str`, so a member compares and serializes exactly like the\nstring it carries and can be sent to the API as-is. Fields typed with this\nenum also accept a plain string, so a tier the backend adds before ADK\nlearns about it still works.\n\nKept in its own module, like `StreamingMode`, because the config, the\nrequest and the interactions transport are all typed with it."
+      },
+      "google__genai__types__ServiceTier": {
+        "type": "string",
+        "enum": [
+          "unspecified",
+          "flex",
+          "standard",
+          "priority"
+        ],
+        "title": "ServiceTier",
+        "description": "Pricing and performance service tier."
       }
     }
   }
