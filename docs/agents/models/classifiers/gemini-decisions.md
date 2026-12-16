@@ -17,6 +17,12 @@ probabilities without generating output tokens. Since it implements the
 `ClassifierNode` in a workflow, or run it inside a tool callback and swap
 classifiers without changing the surrounding code.
 
+!!! warning "Do not use classifiers as sole safeguard"
+
+    Probabilistic classification is not a reliable security boundary. For
+    destructive or security-sensitive operations, pair classifier checks with
+    deterministic authorization controls or human confirmation.
+
 !!! example "Experimental"
 
     The Gemini Decisions API classifier feature is an experimental
@@ -100,10 +106,10 @@ application needs to make:
 | Question type | Answer type | When to use it | Key answer fields |
 | :--- | :--- | :--- | :--- |
 | `Choice` | `ChoiceAnswer` | Pick one label from 2 or more mutually exclusive categories. | `choice` (most likely label), `probabilities` (map of every label to its probability), `confidence` |
-| `Binary` | `BinaryAnswer` | Estimate the probability that a yes/no statement is true. Sent to the Decisions API as type `noul`. | `probability` (probability the statement is true, from `0` to `1`), `confidence` |
+| `Binary` | `BinaryAnswer` | Estimate the probability that a yes or no statement is true. | `probability` (probability the statement is true, from `0` to `1`), `confidence` |
 | `Score` | `ScoreAnswer` | Place the input on an ordered rubric of 2 or more levels starting at `0`. | `score` (probability-weighted expected level), `probabilities` (map of integer level index to probability), `confidence` |
 
-Every answer also includes a `confidence` value between `0` and `1` that
+Every non-refusal answer (`ChoiceAnswer`, `BinaryAnswer`, and `ScoreAnswer`) also includes a `confidence` value between `0` and `1` that
 represents the probability of the winning outcome: the chosen label for
 `Choice`, the most likely level for `Score`, or `max(p, 1 - p)` for `Binary`.
 Use `confidence` or `probability` thresholds to decide when to act
@@ -126,10 +132,8 @@ Follow these guidelines when authoring questions:
 
 ### Handle refusals and errors
 
-When input safety filters block a request through an HTTP 400 block error code,
-such as `safety`, `prohibited_content`, or `jailbreak`, or through a
-`prompt_feedback` block reason, the classifier returns a `RefusalAnswer` for
-every question instead of raising an exception.
+When input safety filters block a request, the classifier returns a
+`RefusalAnswer` for every question instead of raising an exception.
 Check for `RefusalAnswer` before reading type-specific fields so your agent can
 fail closed or route the request to a fallback path:
 
@@ -168,6 +172,9 @@ an exception rather than returning an untrusted answer:
 *   **Response mismatches:** The classifier raises `ValueError` if the API
     omits an answer, returns the wrong answer type, returns an unknown label,
     or returns out-of-range scores or probabilities.
+*   **Transport errors and retries:** The `GeminiDecisionsClassifier` class has no
+    built-in retry logic, and `httpx` network or timeout errors propagate
+    directly rather than as `RuntimeError`.
 
 ### Place classifiers in workflows or callbacks
 
@@ -288,7 +295,8 @@ URLs for file URIs.
 Pass a `GeminiDecisionsClassifier` to `ClassifierNode` to route a graph
 workflow based on a `Choice` or `Binary` question. The node passes its input
 through unchanged as its output so downstream nodes receive the original data,
-and optionally saves the full answer to session state under `answer_key`:
+optionally saves the full answer to session state under `answer_key`, and raises
+`WorkflowDataError` if the classifier returns a `RefusalAnswer`:
 
 === "Python"
 
@@ -434,8 +442,9 @@ Keep the following configuration behaviors in mind:
     `model_dump()` and `repr()` output.
 *   **Connection reuse and custom `http_client`:** By default, the classifier
     reuses one `httpx.AsyncClient` per event loop with a 30-second timeout, and
-    presents client certificates automatically when you set
-    `GOOGLE_API_USE_CLIENT_CERTIFICATE`. Pass your own `httpx.AsyncClient` to
+    presents client certificates to `*.googleapis.com` hosts when
+    `GOOGLE_API_USE_CLIENT_CERTIFICATE=true` and a default client certificate
+    source is available. Pass your own `httpx.AsyncClient` to
     configure proxies, custom transports, or TLS settings. The classifier does
     not close a client you pass in, so close it when your application shuts
     down. The classifier excludes `http_client` from `model_dump()` and
@@ -476,8 +485,9 @@ The following limitations apply to `GeminiDecisionsClassifier`:
     API are calibrated, but the optimal cutoff depends on your questions and
     the cost of false positives or false negatives. Validate thresholds against
     an evaluation dataset before relying on them.
-*   **Experimental status:** The `google.adk.labs.classifiers` package is
-    experimental and its API may change between releases.
+*   **No tracing or usage metadata:** Classifiers do not emit OpenTelemetry
+    spans, `adk web` traces, or token/usage metadata, and
+    `ClassifierResponse.model_version` is `None` for `GeminiDecisionsClassifier`.
 
 ## Next steps
 
