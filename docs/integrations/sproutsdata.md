@@ -46,8 +46,9 @@ authenticates with an API key in the `X-API-Key` header.
 - A SproutsData account and API key. Sign up free at
   [dashboard.sproutsdata.ai](https://dashboard.sproutsdata.ai/signup?utm_source=google_vertex_ai&utm_medium=directory&utm_campaign=p0_listings&utm_content=m-025) (no card
   needed), then create a key under
-  [API keys](https://dashboard.sproutsdata.ai/api-keys?utm_source=google_vertex_ai&utm_medium=directory&utm_campaign=p0_listings&utm_content=m-025). Usage is billed in
-  prepaid credits; every billed answer shows its cost and the balance left.
+  [API keys](https://dashboard.sproutsdata.ai/api-keys?utm_source=google_vertex_ai&utm_medium=directory&utm_campaign=p0_listings&utm_content=m-025). Usage is billed from
+  a prepaid US dollar balance; every billed answer shows its cost and the
+  balance left.
 
 ## Use with agent
 
@@ -83,10 +84,11 @@ authenticates with an API key in the `X-API-Key` header.
         )
         ```
 
-The `timeout=60` setting leaves room for exports, which wait up to 45 seconds before
-returning an id you can poll for free. SproutsData also accepts the key as
-`Authorization: Bearer <key>`. With an API key the server lists 14 tools; MCP
-clients that sign in with OAuth also get agent runs and enrichment.
+The `timeout=60` setting leaves room for large exports, which wait a while and
+then return the file or a job id to check later. SproutsData also accepts the
+key as `Authorization: Bearer <key>`. The tools listed depend on the key's
+permissions: new keys leave agent runs and enrichment off, so they show 14
+tools. A key with those permissions, or an OAuth sign-in, shows all 16.
 
 ## Available tools
 
@@ -104,7 +106,7 @@ Tool | Description
 `sproutsdata_list_edit` | Create, rename and delete lists; add and remove items
 `sproutsdata_export` | Export a saved list, or rows a search returned, as a CSV file
 `sproutsdata_usage` | Show past calls and their cost (free)
-`sproutsdata_credits` | Show the workspace's balance and ledger (free)
+`sproutsdata_balance` | Show the workspace's balance and ledger (free)
 `sproutsdata_feedback` | Report what was wrong, missing or stale in an answer (free)
 
 ## Additional resources
