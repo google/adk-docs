@@ -341,6 +341,7 @@ nav:
       - Classifier models:
         - agents/models/classifiers/index.md
         - TypeSafe Jev: agents/models/classifiers/typesafe-jev.md
+        - Gemini Decisions API: agents/models/classifiers/gemini-decisions.md
       - Model connectors:
         - Agent Platform hosted: agents/models/agent-platform.md
         - Apigee AI Gateway: agents/models/apigee.md
