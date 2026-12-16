@@ -24,11 +24,18 @@ Voice streaming requires a Gemini model that supports the Gemini Live API. Find 
 
 Create a project directory and initialize a Go module:
 
-```bash
-mkdir -p adk-streaming/app
-cd adk-streaming/app
-go mod init adk-streaming
-```
+=== "macOS & Linux"
+    ```bash
+    mkdir -p adk-streaming/app
+    cd adk-streaming/app
+    go mod init adk-streaming
+    ```
+=== "Windows PowerShell"
+    ```powershell
+    New-Item -ItemType Directory -Force -Path adk-streaming/app
+    cd adk-streaming/app
+    go mod init adk-streaming
+    ```
 
 Add ADK Go 2.0 as a dependency:
 
