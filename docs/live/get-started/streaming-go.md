@@ -4,17 +4,17 @@
   <span class="lst-supported">Supported in ADK</span><span class="lst-go">Go v2.0.0</span><span class="lst-preview">Experimental</span>
 </div>
 
-With this quickstart, you learn how to build a Go agent using Agent Development Kit (ADK) for bidirectional voice and video communication over the Gemini Live API. You install ADK Go, create a Google Search agent, and test live streaming in the ADK web interface.
+With this quickstart, you learn how to build a Go agent using Agent Development Kit (ADK) for real-time, bidirectional voice communication over the Gemini Live API. You install ADK Go, create a Google Search agent, and test live streaming in the ADK web interface.
 
 !!! note "Prerequisites"
-    Make sure you have Go 1.26.10 or later installed and experience using a terminal on macOS, Linux, or Windows.
+    Make sure you have Go 1.26.10 or later installed.
 
-## Supported models for voice and video streaming {#supported-models}
+## Supported models for voice streaming {#supported-models}
 
-Voice and video streaming requires a Gemini model that supports the Gemini Live API. Find the model IDs that support live streaming in the documentation:
+Voice streaming requires a Gemini model that supports the Gemini Live API. Find the model IDs that support live streaming in the documentation:
 
 - [Supported models for live agents](../models.md)
-- [Google AI Studio: Gemini Live API](https://ai.google.dev/gemini-api/docs/models#live-api)
+- [Google AI Studio: Gemini Live API](https://ai.google.dev/gemini-api/docs/models#audio-models)
 - [Agent Platform: Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api)
 
 !!! note "Model support versions"
@@ -52,7 +52,7 @@ adk-streaming/          # Project folder
 
 Add the following code to `adk-streaming/app/agent.go`.
 
-For the model name passed to `gemini.NewModel`, enter a model ID that supports the Gemini Live API from [Supported models for voice and video streaming](#supported-models).
+For the model name passed to `gemini.NewModel`, enter a model ID that supports the Gemini Live API from [Supported models for voice streaming](#supported-models).
 
 ```go title="app/agent.go"
 package main
@@ -113,7 +113,7 @@ func main() {
 
 The `agent.go` file defines the agent and wires it to the ADK launcher so you can run the ADK web interface directly from the command line. Leaving `&genai.ClientConfig{}` empty lets `google.golang.org/genai` read the backend and credentials from your environment variables, so the same code works with both Google AI Studio and Google Cloud Agent Platform.
 
-The `llmagent.New` constructor and `geminitool.GoogleSearch{}` tool handle interactions with the LLM and [grounding with Google Search](https://ai.google.dev/gemini-api/docs/grounding?lang=go#configure-search), so you can focus on the agent's purpose and behavior.
+The `llmagent.New` constructor and `geminitool.GoogleSearch{}` tool handle interactions with the LLM and [grounding with Google Search](https://ai.google.dev/gemini-api/docs/grounding?lang=go), so you can focus on the agent's purpose and behavior.
 
 ![Diagram showing user input flowing to the basic_search agent, which calls the google_search tool and Google Search API and returns results.](../../assets/quickstart-streaming-tool.png)
 
@@ -184,7 +184,7 @@ Load your environment variables and launch ADK Web from the `adk-streaming/app/`
 
 Open the URL printed in your terminal, `http://localhost:8080`, directly in your browser. It redirects to `http://localhost:8080/ui/`. The ADK Web server runs locally on `localhost`. Select `basic_search_agent`.
 
-### Try with voice and video
+### Try with voice
 
 To try with voice, reload the browser tab, click the microphone button to enable voice input, and ask the following questions aloud. The agent calls the `geminitool.GoogleSearch` tool to retrieve current information and responds with streaming voice audio.
 
@@ -193,10 +193,10 @@ To try with voice, reload the browser tab, click the microphone button to enable
 * What is the weather in Paris?
 * What is the time in Paris?
 
-To try with video, reload the browser tab, click the camera button to enable video input, and ask a question such as "What do you see?" The agent describes what appears in the video stream.
-
-!!! note "Text chat with native-audio models"
-    You cannot use text chat with native-audio models. Entering text messages in ADK Web returns an error when you configure a native-audio model.
+!!! caution "Text input not supported for Live models"
+    Do not use the text input with native-audio, live-only models,
+    including Gemini Live models. Typing a message in ADK Web sends a
+    non-live request to `/run_sse`, which live-only models reject.
 
 ### Stop the server
 
