@@ -221,7 +221,7 @@ per-event-type views. The three HITL completion events have no dedicated views.
     page denotes plugin release `v1.0.0`, the first stable release, which aligns
     with ADK Python v2.13.0. Section badges show the plugin release that
     introduced a feature; `Go v0.1.0` marks features available since the first
-    tagged release. Install core ADK Go (`v2.0.0+`) and the plugin module with
+    tagged release. Install core ADK Go (`v2.9.0+`, Go `1.26.12+`) and the plugin module with
     `go get` (`@latest` resolves to the latest tagged release, or pin a
     specific plugin release such as
     `google.golang.org/adk/plugin/agentanalytics@v1.0.0`):
@@ -542,9 +542,10 @@ LIMIT 20;
 
         The Go example below registers a custom `functiontool` (`reverse_string`).
         Note that `cfg.EnableOTelCorrelation = true` records `attributes.otel`
-        only when the host application opens an active OpenTelemetry span in
-        `ctx` before calling `r.Run`, because the ADK Go runner does not open
-        OpenTelemetry spans itself.
+        only when an OpenTelemetry span is active in the callback context: with
+        an OpenTelemetry `TracerProvider` configured, the ADK Go runner
+        (`v2.9.0+`) opens one before plugin callbacks; otherwise, open a span
+        in `ctx` before calling `r.Run`.
 
         ```go title="main.go"
         package main
@@ -2851,11 +2852,11 @@ feature.
 | Behavior | Go plugin v1.0.0 | ADK Python v2.13.0 |
 | --- | --- | --- |
 | Streamed model calls | One `LLM_RESPONSE` row per call, for the final response. Streamed chunks only set its `latency_ms.time_to_first_token_ms`, so token usage is counted once. | Also an `LLM_RESPONSE` row for every partial chunk, so `v_llm_response` row counts and summed token counts are higher for streamed calls. |
-| `AGENT_ERROR` and `INVOCATION_ERROR` | Inferred at the end of the run from agent spans that are still open and from unrecovered errors, because ADK Go gives plugins no agent or run error callbacks. `AGENT_ERROR` rows written at run end carry the run-end time, `content.error_traceback` holds the one-line `err.Error()`, and an open agent span without a recorded error synthesizes `agent "<name>" execution failed before completion` in both `error_message` and `content.error_traceback`. | Written when the exception leaves the agent or runner, with `str(error)` and the full traceback. |
+| `AGENT_ERROR` and `INVOCATION_ERROR` | Inferred at the end of the run from agent spans that are still open and from unrecovered errors, because ADK Go has no plugin-level run error callback yet and this plugin does not register `OnAgentErrorCallback` (added in ADK Go v2.8.0) yet. `AGENT_ERROR` rows written at run end carry the run-end time, `content.error_traceback` holds the one-line `err.Error()`, and an open agent span without a recorded error synthesizes `agent "<name>" execution failed before completion` in both `error_message` and `content.error_traceback`. | Written when the exception leaves the agent or runner, with `str(error)` and the full traceback. |
 | `function_call_id` on tool rows | Also set on `TOOL_STARTING`, `TOOL_COMPLETED`, and `TOOL_ERROR`. A long-running tool writes a pending and a resumed `TOOL_COMPLETED` row with the same ID; only the resumed row has `pause_kind` set to `tool`. | Set only on `TOOL_PAUSED` and on the resumed `TOOL_COMPLETED`. |
 | `AGENT_RESPONSE` for final events with function responses | Written when the event also carries visible answer text, such as the final event of an `agenttool` call with `SkipSummarization`. | Not written for events that carry function responses. |
 | `LLM_RESPONSE` text offloaded to GCS | Left out of `content.response`: a single text response above `MaxInlineTextSize` (32 KiB) is written as `{"response": ""}`, with the preview and `object_ref` in `content_parts`. If the upload fails, the inline text (up to `MaxContentLen`) is restored. | Kept inline in `content.response`, up to `max_content_length`. |
-| Invocation rows under an ambient OpenTelemetry span | The invocation span is a child of the caller's span, so its rows have the caller's span ID as `parent_span_id`. That ID matches no row's `span_id`, so `parent_span_id IS NULL` doesn't find these rows. | The caller's span is reused as the invocation span, so its rows have a `NULL` `parent_span_id`. |
+| Invocation rows under an ambient OpenTelemetry span | With an OpenTelemetry `TracerProvider` configured, ADK Go's runner (`v2.9.0+`, required by this module) opens a span before plugin callbacks in both `Runner.Run` and `Runner.RunLive` (`invoke_workflow` on top-level runs in the default schema, `invocation` on every run in the legacy telemetry schema), so invocation-span rows record that runner span (or an enclosing caller span when no runner span is opened) as `parent_span_id`. Because neither span has a row in the BigQuery table, `parent_span_id IS NULL` doesn't find these rows when tracing is active. | The caller's span is reused as the invocation span, so its rows have a `NULL` `parent_span_id`. |
 | `temp:` keys in `STATE_DELTA` | Top-level lowercase `temp:` keys (after trimming leading whitespace) are removed from `state_delta`; a delta with only those keys writes no row. | Keys starting with `temp:` (case-insensitive, without trimming leading whitespace) are kept with `[REDACTED]` values, and every non-empty delta writes a row. |
 | `"EVENT"` in event filters | An alias for every row derived from session events, such as `STATE_DELTA` and `AGENT_RESPONSE`. | Matched literally, so `event_denylist=["EVENT"]` suppresses nothing. |
 | Partial events | Ignored for every row derived from session events. | Ignored only for `NODE_*` and `AGENT_RESPONSE` rows, so a partial event can also write `STATE_DELTA`, `TOOL_PAUSED`, or `HITL_*` rows. |
@@ -3981,7 +3982,7 @@ call) reconstructs cleanly from BigQuery.
   OpenTelemetry spans that could surface as duplicates next to framework spans.
 - **`trace_id` inherited from the ambient OTel span when present.** If the
   surrounding runtime has already started an OTel span—such as Agent Engine's
-  invocation span, the ADK `Runner` invocation span (in Python and Java), or
+  invocation span, the ADK `Runner` span (in Python, Java, and Go v2.9.0+), or
   any span you opened before the agent runs—the plugin reads its `trace_id` and
   stamps it on every BigQuery row. BigQuery rows therefore join cleanly to your
   existing Cloud Trace traces via a shared `trace_id`.
