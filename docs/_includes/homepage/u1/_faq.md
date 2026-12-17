@@ -19,11 +19,11 @@
         </li>
         <li class="faq-item">
           <h3 class="faq-h"><span class="faq-q">How do I audit what an agent did in production?</span></h3>
-          <div class="faq-p"><div class="faq-pi"><p class="faq-a">Every user message, model response, tool call, approval, and state change is captured as a structured <a class="inline-link" href="events/">Event</a> with a timestamp, author, and invocation ID. You can persist events in your own database, stream them to BigQuery with the Agent Analytics plugin, or export OpenTelemetry traces and logs to Cloud Trace, Datadog, Arize, or Langfuse. See the <a class="inline-link" href="observability/">Observability docs</a> for per language support.</p></div></div>
+          <div class="faq-p"><div class="faq-pi"><p class="faq-a">Every user message, model response, tool call, approval, and state change is captured as a structured <a class="inline-link" href="events/">Event</a> with a timestamp, author, and invocation ID. You can persist events in your own database, stream them to BigQuery with the Agent Analytics plugin, or export OpenTelemetry traces and logs to Cloud Trace, Datadog, Arize, or Langfuse. See the <a class="inline-link" href="observability/">Observability docs</a> for per-language support.</p></div></div>
         </li>
         <li class="faq-item">
           <h3 class="faq-h"><span class="faq-q">Who builds and maintains ADK, and is it locked to Google Cloud?</span></h3>
-          <div class="faq-p"><div class="faq-pi"><p class="faq-a">ADK is built and maintained by Google under the Apache 2.0 open source license, with active public releases and issue tracking on <a class="inline-link" href="https://github.com/google/adk-python" target="_blank" rel="noopener">GitHub</a>, and is used by teams inside Google as well as external companies. ADK is model agnostic and deployment agnostic, so you can run Gemini, Claude, GPT, or local models through LiteLLM and Ollama, and deploy anywhere Docker or Kubernetes runs.</p></div></div>
+          <div class="faq-p"><div class="faq-pi"><p class="faq-a">ADK is built and maintained by Google under the Apache 2.0 open source license, with active public releases and issue tracking on <a class="inline-link" href="https://github.com/google/adk-python" target="_blank" rel="noopener">GitHub</a>, and is used by teams inside Google as well as external companies. ADK is model-agnostic and deployment agnostic, so you can run Gemini, Claude, GPT, or local models through LiteLLM and Ollama, and deploy anywhere Docker or Kubernetes runs.</p></div></div>
         </li>
       </ol>
     </div>
