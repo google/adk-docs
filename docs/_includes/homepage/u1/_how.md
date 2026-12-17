@@ -25,7 +25,7 @@
           </button>
           <button class="how-n" type="button" data-id="model" data-how-step="2" data-s="idle" aria-label="Model: gemini-pro">
             <svg class="how-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.25c.45 3.05 2.25 4.85 5.5 5.75-3.25.9-5.05 2.7-5.5 5.75C7.55 10.7 5.75 8.9 2.5 8c3.25-.9 5.05-2.7 5.5-5.75Z"/></svg>
-            <span class="how-nt"><span class="how-t">Model</span><span class="how-s">gemini-pro</span></span>
+            <span class="how-nt"><span class="how-t">Model</span><span class="how-s">gemini-pro-latest</span></span>
           </button>
           <button class="how-n how-n--skip" type="button" data-id="code" data-how-step="2" data-s="idle" aria-label="Code rule: skipped">
             <svg class="how-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 4.5 2.5 8 6 11.5M10 4.5 13.5 8 10 11.5"/></svg>
