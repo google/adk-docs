@@ -9,6 +9,7 @@ exclude_docs: |
   /_includes/**
 not_in_nav: |
   /integrations/*.md
+  /setup.md
 
 # Repository
 repo_name: adk-docs
@@ -247,6 +248,7 @@ plugins:
       full_output: llms-full.txt
       sections:
         Build Agents:
+        - setup.md
         - get-started/*.md
         - tutorials/*.md
         - agents/*.md
