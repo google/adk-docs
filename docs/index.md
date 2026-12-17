@@ -45,9 +45,6 @@ hide:
     });
   });
 
-  // Production mode: the prototype's review Controls panel stays off.
-  window.__U1_PROD__ = true;
-
   // The theme follows Material's palette toggle.
   var syncTheme = function () {
     var dark = document.body.getAttribute('data-md-color-scheme') === 'slate';

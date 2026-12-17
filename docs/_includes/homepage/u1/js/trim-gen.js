@@ -7,8 +7,8 @@
 //   into view (look pixel: pixel text; look draft: glyph tracing); the logo table draws itself once.
 // - js/trim-gen-marks.js: construction marks on the ruled containers on hover and keyboard focus.
 // - The runtimes' stylesheets (vendor/transitions-dev) load through <link>s added here and removed on destroy.
-import { createBuilds } from './trim-gen-build.js?v=c22';
-import { createMarks } from './trim-gen-marks.js?v=c21';
+import { createBuilds } from './trim-gen-build.js';
+import { createMarks } from './trim-gen-marks.js';
 
 const SHEETS = ['ui-generation.css', 'text-image-generation.css'];
 
