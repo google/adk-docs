@@ -82,7 +82,7 @@
         "https://central.sonatype.com/artifact/com.google.adk/google-adk",
         "https://central.sonatype.com/artifact/com.google.adk/google-adk-kotlin-core"
       ],
-      "dateModified": "2026-12-08"
+      "dateModified": "2026-12-17"
     },
     {
       "@type": "WebPage",
