@@ -1,5 +1,5 @@
 // u1 · teams Option 1 · "1 Dual" (mode slug 'dual', the default; html[data-teams-opt='1'], css/teams_opt1.css owns
-// layout). Phil's evolution of "3 Framed": both counter-flowing logo rows sit together at the top of the one hairline
+// layout). Evolution of "3 Framed": both counter-flowing logo rows sit together at the top of the one hairline
 // frame (.teams-stage) inside .tg-logos, directly above the centered UKG quote.
 //   Row 1 (.tg: the 17 real logos plus aria-hidden wrap clones) glides LEFT at 24px/s.
 //   Row 2 (.tg-ribbon--bot: aria-hidden clones, mounted right after .tg) glides RIGHT at 24px/s. It rests on the ring
