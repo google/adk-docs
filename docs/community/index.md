@@ -252,6 +252,16 @@ playlist](https://www.youtube.com/playlist?list=PLwi6PfxEP7zZbBPmWiZ8QbPcuKyAY5R
       <p>Discover and test production-ready ADK agents for web search, image generation, research, and more.</p>
     </div>
   </a>
+  <a href="https://github.com/Sri-Krishna-V/awesome-adk-agents" class="resource-card">
+    <div class="card-image-wrapper">
+      <img src="../assets/community-awesome-adk-agents.png" alt="Awesome ADK Agents">
+    </div>
+    <div class="card-content">
+      <div class="type">Curated List</div>
+      <h3>📖 Awesome ADK Agents</h3>
+      <p>A curated list of ADK SDKs, recipes, templates, community projects, courses, and hackathon winners.</p>
+    </div>
+  </a>
 </div>
 
 ## ADK for Java
