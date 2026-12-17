@@ -109,7 +109,8 @@
 
   {% if page and page.is_homepage %}
   <!-- Load homepage stylesheet in <head> (render-blocking) so first paint is fully styled -->
-  <link rel="stylesheet" type="text/css" href="{{ 'stylesheets/homepage.css' | url }}" id="u1-styles">
+  <!-- ?v= busts browser and CDN caches of the previous homepage.css; bump it when the file changes. -->
+  <link rel="stylesheet" type="text/css" href="{{ 'stylesheets/homepage.css' | url }}?v=2798" id="u1-styles">
   {% endif %}
 
   <!-- Geist & Geist Mono across homepage, top bar, and docs -->
