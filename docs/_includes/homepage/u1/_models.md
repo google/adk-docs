@@ -39,7 +39,7 @@ from google.adk.models.lite_llm import LiteLlm
 
 root_agent = Agent(
     name="research_assistant",
-    model=LiteLlm(model="ollama_chat/gemma4:12b"),
+    model=LiteLlm(model="ollama_chat/gemma4:e4b"),
     instruction="Answer questions about our analytics data.",
     tools=[run_query],
 )</code></pre></div><!--/code-->
