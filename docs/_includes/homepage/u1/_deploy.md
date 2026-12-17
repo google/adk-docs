@@ -154,7 +154,7 @@
                 <div class="ss-svc-top"><span class="ss-svc-n">support-agent</span><span class="ss-svc-st"><i aria-hidden="true"></i>Live</span></div>
                 <p class="ss-svc-kv"><span class="ss-k">Region</span> us-east1 <span class="ss-k">Revision</span> support-agent-00001-k7d</p>
                 <div class="ss-svc-tr"><span class="ss-k">Traffic</span><span class="ss-svc-bar"><span class="ss-svc-f" style="--t:1">100%</span></span></div>
-                <span class="ss-svc-url">support-agent-482910375521.us-east1.run.app</span>
+                <span class="ss-svc-url">support-agent-123456789012.us-east1.run.app</span>
               </div>
             </div>
             <div class="ss-msg ss-ag"><span class="sr-only">Coding agent: </span><p>I added Cloud Run to the project and deployed it.</p><span class="ss-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
