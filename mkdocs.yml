@@ -19,7 +19,7 @@ repo_url: https://github.com/google/adk-docs
 edit_uri: edit/main/docs/
 
 # Copyright
-copyright: Copyright Google 2026&nbsp;&nbsp;<span class="tg-quote-sep" aria-hidden="true">·</span>&nbsp;&nbsp;<a href="/llms.txt">llms.txt</a>&nbsp;&nbsp;<span class="tg-quote-sep" aria-hidden="true">·</span>&nbsp;&nbsp;<a href="//github.com/google/adk-docs/blob/main/LICENSE">License</a>&nbsp;&nbsp;<span class="tg-quote-sep" aria-hidden="true">·</span>&nbsp;&nbsp;<a href="//policies.google.com/privacy">Privacy</a>&nbsp;&nbsp;<span class="tg-quote-sep" aria-hidden="true">·</span>&nbsp;&nbsp;<a href="#__consent">Manage cookies</a>
+copyright: Copyright Google 2026&nbsp;&nbsp;<span class="tg-quote-sep" aria-hidden="true">·</span>&nbsp; <a href="/llms.txt">llms.txt</a>&nbsp;&nbsp;<span class="tg-quote-sep" aria-hidden="true">·</span>&nbsp; <a href="//github.com/google/adk-docs/blob/main/LICENSE">License</a>&nbsp;&nbsp;<span class="tg-quote-sep" aria-hidden="true">·</span>&nbsp; <a href="//policies.google.com/privacy">Privacy</a>&nbsp;&nbsp;<span class="tg-quote-sep" aria-hidden="true">·</span>&nbsp; <a href="#__consent">Manage cookies</a>
 
 # Validation
 validation:
