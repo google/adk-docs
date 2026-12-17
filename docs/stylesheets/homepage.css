@@ -2564,6 +2564,7 @@ html:not(.js) :is(#adk-home, #adk-home-portal) .hero-standin { opacity: 1; visib
   line-height: 1.55;
   color: var(--ink-2);
 }
+:is(#adk-home, #adk-home-portal) .how-foot-text .tg-quote-sep { margin-inline: 0.4em; }   /* a little more air around the dot before Learn more */
 
 @media (max-width: 760px) {
   :is(#adk-home, #adk-home-portal) .how-stage { padding: 24px 16px 20px; }

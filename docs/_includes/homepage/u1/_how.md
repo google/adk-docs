@@ -50,7 +50,7 @@
       </div>
 
       <figcaption id="how-audit-cap" class="how-foot">
-        <p class="how-foot-text">Combine autonomous agents, deterministic workflow logic, the right models, and human input to help your teams get the right result, every time. <a class="inline-link" href="graphs/">Learn more</a>.</p>
+        <p class="how-foot-text">Combine autonomous agents, deterministic workflow logic, the right models, and human input to help your teams get the right result, every time. <span class="tg-quote-sep" aria-hidden="true">·</span> <a class="inline-link" href="graphs/">Learn more</a>.</p>
       </figcaption>
     </figure>
   </div>
