@@ -353,7 +353,7 @@ the most common way to configure an agent for use with the Gemini API or Google 
     ```
 
 For more details on connecting ADK agents to Google Cloud hosted models and services,
-including Google Cloud, see the
+see the
 [Connect to Google Cloud](/get-started/google-cloud/) guide.
 
 ## 4. Run Your Agent { #run-your-agent }
