@@ -330,8 +330,7 @@ reordered event writes do not trigger false failures.
 
 ### Error handling
 
-When verification fails or a non-partial response repeats a function call ID,
-the plugin raises an integrity error:
+When verification fails, the plugin raises an integrity error:
 
 - **Python**: Raises `ToolCallIntegrityError` (a subclass of `ValueError`). The
   `PluginManager` re-raises plugin callback errors as `RuntimeError`, with the
@@ -340,10 +339,7 @@ the plugin raises an integrity error:
   `PluginManager` re-throws plugin callback errors as a generic `Error`, with
   the `ToolCallIntegrityError` instance as `cause`.
 - **Go**: Returns a `*toolcallintegrity.Error` wrapped with the plugin and
-  callback name. Use `errors.As` to match `*toolcallintegrity.Error`. When the
-  before-tool check refuses a call, the plugin surfaces the error through its
-  event callback and blocks further model calls in the same invocation so the
-  run stops instead of returning the refusal to the model as a tool result.
+  callback name. Use `errors.As` to match `*toolcallintegrity.Error`.
 
 ## Roll out to an existing application
 
@@ -406,28 +402,19 @@ to the default setting so unstamped calls are rejected.
 
 ### Verification behavior summary
 
-The following table shows how the plugin handles each case when allowing
-unstamped calls is enabled versus disabled (the default):
+The following table summarizes how the plugin handles common rollout and
+verification states when allowing unstamped calls is enabled versus disabled
+(the default):
 
 | Condition | Allow unstamped enabled | Default (reject unstamped) |
 | :--- | :--- | :--- |
-| **Session history check** | | |
-| Stamp matches | Pass | Pass |
-| No stamp on call | Warn | Reject |
-| Call has no ID | Ignored | Ignored |
-| Stamp mismatch (arguments, name, author, or context) | Reject | Reject |
-| Stamp left without a matching call in the event | Reject | Reject |
-| Duplicate call ID in one event | Reject | Reject |
-| Malformed stamp metadata | Reject | Reject |
-| Event with no function calls | Ignored | Ignored |
-| Event marked as restored | Skipped | Skipped |
-| **Before-tool execution gate** | | |
-| Matches a stored call with a valid stamp | Run | Run |
-| Call exists only in events marked as restored | Reject | Reject |
-| Stored call has a wrong stamp | Reject | Reject |
+| Valid stamp matching stored call and tool arguments | Pass and run | Pass and run |
+| No stamp on stored call | Warn and run | Reject |
+| Wrong, tampered, or malformed stamp | Reject | Reject |
 | Tool name or arguments differ from stored call | Reject | Reject |
-| Call has no ID | Reject | Reject |
-| No stored event or no stamp | Warn and run | Reject |
+| Call in an event marked as restored (history check) | Skipped | Skipped |
+| Call existing only in restored events (tool execution) | Reject | Reject |
+| Call without a function call ID (tool execution) | Reject | Reject |
 
 ## Rotate secret keys
 
@@ -618,15 +605,9 @@ execute on that run is still verified.
   stores numbers as double-precision floats, so integers larger than 2^53 lose
   precision on round trip and fail verification. Pass large identifiers, such
   as account numbers, as strings.
-- **Duplicate call IDs in one response**: Because stamps are keyed by call ID,
-  a non-partial model response that repeats a function call ID fails with an
-  integrity error before storage. None of its calls run, and the session stays
-  usable.
 - **Deleted events are not detected**: Removing an event from session history
   is not detected. If a confirmation request is deleted and the original call
   is replayed, the tool requests confirmation again.
-- **Secret key confidentiality**: The threat model assumes an attacker can
-  write to the session store but cannot access the secret key.
 
 ## Additional resources
 
