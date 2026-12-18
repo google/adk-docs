@@ -2889,7 +2889,7 @@ alternatively using the Gemini platform SDK programmatically.
 Before deploying, ensure you have completed the general [Agent Runtime
 setup](/deploy/agent-runtime/deploy/#setup-cloud-project), including:
 
-1. A Google Cloud project with the **Gemini platform API** and **Cloud Resource
+1. A Google Cloud project with the **Gemini platform API** (`aiplatform.googleapis.com`) and **Cloud Resource
    Manager API** enabled.
 2. A **BigQuery dataset** in the target project (or a cross-project dataset with
    the correct permissions).
