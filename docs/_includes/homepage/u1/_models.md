@@ -24,13 +24,13 @@ root_agent = Agent(
     model=AnthropicLlm(model="claude-sonnet-5-5"),
     instruction="Answer questions about our analytics data.",
     tools=[run_query],
-)</code></pre><pre data-model="gpt"><code># GPT through LiteLLM (agent.py)
+)</code></pre><pre data-model="gpt"><code># GPT (agent.py)
 from google.adk import Agent
-from google.adk.models.lite_llm import LiteLlm
+from google.adk.integrations.openai import OpenAIResponsesLlm
 
 root_agent = Agent(
     name="research_assistant",
-    model=LiteLlm(model="openai/gpt-6.2-sol"),
+    model=OpenAIResponsesLlm(model="gpt-6.2-sol"),
     instruction="Answer questions about our analytics data.",
     tools=[run_query],
 )</code></pre><pre data-model="gemma"><code># Gemma through Ollama (agent.py)
