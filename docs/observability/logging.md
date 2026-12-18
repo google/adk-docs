@@ -383,6 +383,15 @@ To print structured activity logs to the console during execution, attach
     --8<-- "examples/kotlin/snippets/observability/LoggingExamples.kt:logging_plugin"
     ```
 
+In Python, `LoggingPlugin` truncates each text part and rendered system
+instruction to 200 characters, and tool arguments, tool results and workflow
+node outputs to 300 characters. Set `max_content_length` and `max_args_length`
+to change these limits, or pass `None` to disable truncation:
+
+```python
+LoggingPlugin(max_content_length=1000, max_args_length=None)
+```
+
 ### Full debug capture to a file with `DebugLoggingPlugin`
 
 <div class="language-support-tag">
