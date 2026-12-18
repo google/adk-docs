@@ -36,10 +36,10 @@ Rather than statically injecting every available skill into your agent's context
 *   Environment variables `GOOGLE_CLOUD_PROJECT` set to your project ID and `GOOGLE_CLOUD_LOCATION` set to your deployment region (e.g., `us-central1`).
 
 !!! warning "Internet Access Requirements"
-    Since the GCP Skill Registry interacts with Vertex AI services using the Vertex AI Client SDK, agents running in sandboxed environments without outbound network access to Vertex AI endpoints will fail to reach the registry. Ensure proper network access is configured, or else the system falls back to local, filesystem-loaded skills.
+    Since the GCP Skill Registry interacts with Google Cloud services using the Gemini platform SDK, agents running in sandboxed environments without outbound network access to Google Cloud endpoints will fail to reach the registry. Ensure proper network access is configured, or else the system falls back to local, filesystem-loaded skills.
 
 For more information on connecting to Google Cloud from ADK agents, see
-[Connect to Google Cloud and Agent Platform](/get-started/google-cloud/).
+[Connect to Google Cloud](/get-started/google-cloud/).
 
 ## Installation
 
@@ -98,7 +98,7 @@ sequenceDiagram
     actor User
     participant Agent as ADK Agent (LLM)
     participant Toolset as SkillToolset
-    participant Registry as Vertex AI SDK
+    participant Registry as Gemini platform SDK
 
     User->>Agent: "How to optimize a BigQuery query?"
     Note over Agent: LLM realizes it does not have<br/>instructions for BigQuery locally.
@@ -128,7 +128,7 @@ If the agent determines that its current system instructions are insufficient to
 ### On-Demand Loading (`load_skill`)
 Once the agent identifies a matching remote skill (e.g., `"bigquery"`), it invokes the `load_skill` tool.
 
-*   **SDK Fetch**: ADK calls the Vertex AI Client SDK to retrieve the remote skill.
+*   **SDK Fetch**: ADK calls the Gemini platform SDK to retrieve the remote skill.
 *   **Extraction & Parsing**: The remote payload is unpacked and parsed into an executable `Skill` object.
 *   **Agent Session Caching**: The skill instructions and resources are cached in the current agent session state so subsequent turns do not require additional remote API calls.
 *   **Prompt Enrichment**: The skill's instructions are appended to the system prompt, and any scripts or tools provided by the skill become instantly executable.
@@ -154,4 +154,4 @@ Both methods are coroutines and take keyword-only arguments, so call them with
 *   **`async search_skills(*, query: str) -> list[Frontmatter]`**:
     Performs a semantic or keyword query against the registry catalog, returning a list of skill frontmatter metadata (names and descriptions).
 *   **`async get_skill(*, name: str) -> Skill`**:
-    Fetches the remote skill payload using the Vertex AI Client SDK for a specific skill name, unpacks it, and returns a loaded `Skill` object.
+    Fetches the remote skill payload using the Gemini platform SDK for a specific skill name, unpacks it, and returns a loaded `Skill` object.

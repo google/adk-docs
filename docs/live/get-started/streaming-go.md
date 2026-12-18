@@ -15,10 +15,10 @@ Voice streaming requires a Gemini model that supports the Gemini Live API. Find 
 
 - [Supported models for live agents](../models.md)
 - [Google AI Studio: Gemini Live API](https://ai.google.dev/gemini-api/docs/models#audio-models)
-- [Agent Platform: Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api)
+- [Google Cloud: Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api)
 
 !!! note "Model support versions"
-    Gemini 3.8 Live on Agent Platform requires `google.golang.org/adk/v2` v2.8.0 or later. Running `go get google.golang.org/adk/v2` installs the latest release.
+    Gemini 3.8 Live on Google Cloud requires `google.golang.org/adk/v2` v2.8.0 or later. Running `go get google.golang.org/adk/v2` installs the latest release.
 
 ## Set up your environment and install ADK Go {#setup-environment-install-adk}
 
@@ -118,7 +118,7 @@ func main() {
 }
 ```
 
-The `agent.go` file defines the agent and wires it to the ADK launcher so you can run the ADK web interface directly from the command line. Leaving `&genai.ClientConfig{}` empty lets `google.golang.org/genai` read the backend and credentials from your environment variables, so the same code works with both Google AI Studio and Google Cloud Agent Platform.
+The `agent.go` file defines the agent and wires it to the ADK launcher so you can run the ADK web interface directly from the command line. Leaving `&genai.ClientConfig{}` empty lets `google.golang.org/genai` read the backend and credentials from your environment variables, so the same code works with both Google AI Studio and Google Cloud.
 
 The `llmagent.New` constructor and `geminitool.GoogleSearch{}` tool handle interactions with the LLM and [grounding with Google Search](https://ai.google.dev/gemini-api/docs/grounding?lang=go), so you can focus on the agent's purpose and behavior.
 
@@ -132,7 +132,7 @@ go mod tidy
 
 ## Set up the platform {#set-up-the-platform}
 
-To run the agent, choose a platform from either Google AI Studio or Google Cloud Agent Platform:
+To run the agent, choose a platform from either Google AI Studio or Google Cloud:
 
 === "Gemini - Google AI Studio"
     1. Get an API key from [Google AI Studio](https://aistudio.google.com/apikey).
@@ -145,12 +145,12 @@ To run the agent, choose a platform from either Google AI Studio or Google Cloud
 
     3. Replace `PASTE_YOUR_ACTUAL_API_KEY_HERE` with your actual API key.
 
-=== "Gemini - Google Cloud Agent Platform"
+=== "Gemini - Google Cloud"
     1. Use an existing [Google Cloud](https://cloud.google.com/) account and project, or create a new one:
         * Set up a [Google Cloud project](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start).
         * Install the [gcloud CLI](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start).
         * Authenticate using Application Default Credentials by running `gcloud auth application-default login`.
-        * [Enable the Agent Platform API](https://console.cloud.google.com/flows/enableapi?apiid=aiplatform.googleapis.com).
+        * [Enable the Gemini platform API](https://console.cloud.google.com/flows/enableapi?apiid=aiplatform.googleapis.com).
     2. On macOS or Linux, create an `.env` file in `adk-streaming/app/`, add the following variables, and update the project ID and regional location. Do not commit `.env` to source control. On Windows, set these variables in PowerShell in the next section instead.
 
         ```bash title="app/.env"
@@ -159,7 +159,7 @@ To run the agent, choose a platform from either Google AI Studio or Google Cloud
         export GOOGLE_CLOUD_LOCATION="us-central1"
         ```
 
-For more information on connecting to Google Cloud from ADK agents, see [Connect to Google Cloud and Agent Platform](../../get-started/google-cloud.md).
+For more information on connecting to Google Cloud from ADK agents, see [Connect to Google Cloud](../../get-started/google-cloud.md).
 
 ## Try the agent with ADK Web {#try-the-agent-with-adk-web}
 
