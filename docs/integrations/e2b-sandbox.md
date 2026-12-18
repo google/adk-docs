@@ -1,6 +1,6 @@
 ---
 catalog_title: E2B Sandbox
-catalog_description: Execute commands, manage files, and install packages in remote sandboxes
+catalog_description: Run commands, manage files, and install packages remotely
 catalog_icon: /integrations/assets/toolbox.svg
 catalog_tags: ["code"]
 ---
@@ -8,15 +8,16 @@ catalog_tags: ["code"]
 # E2B sandbox for ADK
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.3.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.16.0</span>
 </div>
 
 The `E2BEnvironment` class provides a remote workspace backed by an
 [E2B](https://e2b.dev/) sandbox whose state persists across turns until idle
 expiration or `close()`. It implements the Agent Development Kit (ADK)
 `BaseEnvironment` interface so your agents can execute shell commands, read and
-write files, and install software on demand inside an isolated remote Linux
-sandbox without affecting the local host machine.
+write files, and install software on demand inside a remote Linux sandbox
+separate from your local host filesystem. E2B provides the sandbox isolation,
+not ADK.
 
 You typically pass `E2BEnvironment` to
 [EnvironmentToolset](/integrations/environment-toolset/) for general file and
@@ -24,8 +25,12 @@ shell workflows, or to [SkillToolset](/skills/) to run skill scripts remotely.
 
 ## Use cases
 
-- **Isolated code execution**: Run untrusted or model-generated scripts and
+- **Remote code execution**: Run untrusted or model-generated scripts and
   shell commands in a remote E2B sandbox instead of on your local machine.
+  E2B provides the sandbox isolation, not ADK. Review E2B's documentation to
+  confirm its isolation model and network access meet your security
+  requirements, and add approval controls if needed because `Execute` runs
+  commands without a confirmation prompt.
 - **Data analysis with on-demand packages**: Download datasets, install Python
   or system packages at runtime, such as with `pip install` or `apt install`,
   and run analysis scripts in a workspace that persists across turns while
@@ -63,6 +68,9 @@ export E2B_API_KEY="e2b_your_api_key"
 ```
 
 ## Use with agent
+
+Attach `E2BEnvironment` to a toolset for agent workflows, or manage it directly
+in async code.
 
 ### Use with EnvironmentToolset
 
@@ -138,7 +146,7 @@ async def run_in_sandbox() -> None:
     env = E2BEnvironment(image="base", timeout=300)
     await env.initialize()
     try:
-        await env.execute("pip install pandas==2.2.0")
+        await env.execute("pip install pandas")
         result = await env.execute(
             "python -c 'import pandas; print(pandas.__version__)'"
         )
@@ -194,9 +202,10 @@ Configure `E2BEnvironment` using the following keyword-only parameters:
   parameter on `E2BEnvironment` sets the sandbox idle TTL, not the per-command
   timeout: direct `E2BEnvironment.execute()` calls default to `timeout=None`,
   the `Execute` tool in `EnvironmentToolset` enforces a 30-second command
-  timeout and 30,000-character output truncation via `max_output_chars`, and
-  `SkillToolset` uses `script_timeout`, which defaults to 300 seconds. See the
-  [E2BEnvironment.execute() Python API reference](https://adk.dev/api-reference/python/google-adk.html#google.adk.integrations.e2b.E2BEnvironment.execute)
+  timeout and defaults to truncating `stdout` and `stderr` at 30,000
+  characters each via `max_output_chars`, and `SkillToolset` uses
+  `script_timeout`, which defaults to 300 seconds. See the
+  [E2BEnvironment.execute() Python API reference](/api-reference/python/google-adk.html#google.adk.integrations.e2b.E2BEnvironment.execute)
   for return-field details.
 
 ## Limitations
@@ -217,7 +226,7 @@ Configure `E2BEnvironment` using the following keyword-only parameters:
 
 - [Environment Toolsets for ADK](/integrations/environment-toolset/)
 - [Skills for ADK agents](/skills/)
-- [E2BEnvironment Python API reference](https://adk.dev/api-reference/python/google-adk.html#google.adk.integrations.e2b.E2BEnvironment)
+- [E2BEnvironment Python API reference](/api-reference/python/google-adk.html#google.adk.integrations.e2b.E2BEnvironment)
 - [E2B environment sample agent](https://github.com/google/adk-python/tree/main/contributing/samples/environment_and_skills/e2b_environment)
 - [E2B SkillToolset sample agent](https://github.com/google/adk-python/tree/main/contributing/samples/environment_and_skills/e2b_env_skill_toolset)
 - [E2B documentation](https://docs.e2b.dev)
