@@ -246,7 +246,7 @@ fresh sandbox if appropriate.
 For custom browser automation outside `ComputerUseToolset`, import
 `SandboxClient` from `google.adk.integrations.vmaas` and instantiate
 `SandboxClient(vertexai_client, sandbox, access_token)` directly to send
-browser helper calls or raw Chrome DevTools Protocol (CDP) requests. Pass an
+browser helper calls or raw Chrome DevTools Protocol (CDP) requests. Pass a
 Gemini platform SDK `SandboxEnvironment` object for `sandbox` rather than a
 string resource name. See the
 [`google.adk.integrations.vmaas` API reference](/api-reference/python/google-adk.html#module-google.adk.integrations.vmaas)
