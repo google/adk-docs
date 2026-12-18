@@ -21,8 +21,8 @@ stored call's arguments before the tool executes.
 
 This plugin stamps each function call with an HMAC-SHA256 signature before ADK
 persists the event, verifies every stored stamp before each run, and gates tool
-execution so a tool runs only when its call matches a verified stamp. Without
-the secret key, an attacker cannot produce a valid stamp for a modified call.
+execution so a tool runs only when its call matches a verified stamp. Producing
+a matching stamp requires the secret key.
 
 !!! example "Experimental"
     The Tool Call Integrity plugin is an experimental feature. In ADK Go, it
@@ -32,9 +32,10 @@ the secret key, an attacker cannot produce a valid stamp for a modified call.
 
 ## Use cases
 
-- **Human-in-the-loop tool confirmation**: Protect tools configured with
-  [action confirmation](/tools-custom/confirmation/) so the arguments a human
-  approves match the arguments ADK passes when the tool executes after resume.
+- **Human-in-the-loop tool confirmation**: Verify that the arguments ADK passes
+  when resuming a tool configured with
+  [action confirmation](/tools-custom/confirmation/) match the stamped function
+  call stored before the confirmation pause.
 - **Credential and user-input pauses**: Verify stored function calls when a
   tool pauses for credentials (`adk_request_credential`) or user input
   (`adk_request_input`) and runs again in a later turn.
@@ -315,11 +316,12 @@ The plugin hooks into three stages of the plugin lifecycle in ADK:
    restored events are always rejected.
 
 Each HMAC payload covers `app_name`, `user_id`, `session_id`, `invocation_id`,
-`branch`, `author`, `name`, `id`, and canonical JSON-encoded `args`. This
-binding prevents moving a valid stamp to another session, invocation, branch,
-agent, or call. ADK normalizes whole-number floats and hashes arguments in the
-JSON representation that session stores write, so values such as timestamps and
-bytes verify after a storage round trip.
+`branch`, `author`, `name`, `id`, and canonical JSON-encoded `args`. Because
+those fields are included in the payload, a stamp does not verify if moved to
+another session, invocation, branch, agent, or call. ADK normalizes
+whole-number floats and hashes arguments in the JSON representation that
+session stores write, so values such as timestamps and bytes verify after a
+storage round trip.
 
 ADK reserves custom metadata keys with the `__adk_internal_` prefix and strips
 them from external inputs, restored events, and remote A2A events. Each call is
@@ -571,14 +573,14 @@ Go.
 
 ### Performance
 
-Stamping computes one HMAC per emitted function call. Verification recomputes
-stamps for all function calls in the loaded session before each run, and the
-before-tool gate scans loaded events for the call ID before each tool executes,
-so verification cost grows with the number and size of function calls in
-history. Argument serialization dominates this cost. In Python, you can bound
-loaded history with `RunConfig.get_session_config` (`num_recent_events` or
-`after_timestamp`); ADK's resume paths read the same loaded window, so every
-stored call ADK can execute on that run is still verified.
+Stamping computes one HMAC per emitted function call. Verification serializes
+and recomputes stamps for all function calls in the loaded session before each
+run, and the before-tool gate scans loaded events for the call ID before each
+tool executes, so verification overhead grows with the number and size of
+function calls in history. In Python, you can bound loaded history with
+`RunConfig.get_session_config` (`num_recent_events` or `after_timestamp`);
+ADK's resume paths read the same loaded window, so every stored call ADK can
+execute on that run is still verified.
 
 ## Limitations
 
