@@ -48,7 +48,7 @@ a matching stamp requires the secret key.
 - A supported ADK version:
     - Python: ADK Python `v2.11.0` or later.
     - TypeScript: ADK TypeScript `v2.2.1` or later in a browser or Node.js 19
-      or later (requires the Web Crypto API, `globalThis.crypto.subtle`).
+      or later, which provides the Web Crypto API (`globalThis.crypto.subtle`).
     - Go: ADK Go `v2.9.0` or later.
 - A secret key of at least 32 random bytes stored outside your session store,
   for example in a secret manager. For local testing, you can generate a
@@ -301,43 +301,42 @@ The plugin hooks into three stages of the plugin lifecycle in ADK:
 1. **Stamping on event emission**: When an agent emits an event containing
    function calls, the plugin computes
    `"v1:" + HMAC-SHA256(secret_key, payload)` for each call that has an ID and
-   stores the map under the `"__adk_internal_fc_hmac"` event custom metadata
-   key (keyed by call ID) before ADK persists the event. If a non-partial event
+   stores the map, keyed by call ID, under the `"__adk_internal_fc_hmac"` event
+   custom metadata key before ADK persists the event. If a non-partial event
    repeats a function call ID, the plugin rejects the response before storage.
 2. **History verification before each run**: Before every run, including
    resumes with no new user message, the plugin recomputes and verifies the
    HMAC for every function call with an ID in the loaded session history,
-   whether or not the call has been answered. Events without function calls and
-   events marked as restored are skipped.
+   whether or not the call has been answered. The plugin skips events without
+   function calls and events marked as restored.
 3. **Execution gate before each tool call**: Before a tool runs, the plugin
    locates every non-restored event containing that call ID, verifies every
    stored copy's stamp, and requires the tool name and arguments to match a
-   verified stored call. Calls without an ID and calls that exist only in
-   restored events are always rejected.
+   verified stored call. The plugin always rejects calls without an ID and
+   calls that exist only in restored events.
 
 Each HMAC payload covers `app_name`, `user_id`, `session_id`, `invocation_id`,
 `branch`, `author`, `name`, `id`, and canonical JSON-encoded `args`. Because
-those fields are included in the payload, a stamp does not verify if moved to
-another session, invocation, branch, agent, or call. ADK normalizes
-whole-number floats and hashes arguments in the JSON representation that
-session stores write, so values such as timestamps and bytes verify after a
-storage round trip.
+the payload includes those fields, a stamp does not verify if moved to another
+session, invocation, branch, agent, or call. ADK normalizes whole-number floats
+and hashes arguments in the JSON representation that session stores write, so
+values such as timestamps and bytes verify after a storage round trip.
 
 ADK Python and ADK TypeScript reserve custom metadata keys with the
 `__adk_internal_` prefix and strip them from caller-supplied run metadata,
 restored events, and remote Agent2Agent (A2A) protocol events. In ADK Go, the
-restore helper strips keys with that prefix when copying events. Each call is
-verified independently without chaining across events, so concurrent or
-reordered event writes do not trigger false failures.
+restore helper strips keys with that prefix when copying events. The plugin
+verifies each call independently without chaining across events, so concurrent
+or reordered event writes do not trigger false failures.
 
 ### Error handling
 
 When verification fails, the plugin raises an integrity error:
 
-- **Python**: Raises `ToolCallIntegrityError` (a subclass of `ValueError`). The
+- **Python**: Raises `ToolCallIntegrityError`, a subclass of `ValueError`. The
   `PluginManager` re-raises plugin callback errors as `RuntimeError`, with the
   `ToolCallIntegrityError` instance as `__cause__`.
-- **TypeScript**: Throws `ToolCallIntegrityError` (a subclass of `Error`). The
+- **TypeScript**: Throws `ToolCallIntegrityError`, a subclass of `Error`. The
   `PluginManager` re-throws plugin callback errors as a generic `Error`, with
   the `ToolCallIntegrityError` instance as `cause`.
 - **Go**: Returns a `*toolcallintegrity.Error` wrapped with the plugin and
@@ -353,8 +352,8 @@ stamps.
 ### Step 1: Allow unstamped calls
 
 Enable the allow-unstamped-calls option so existing sessions keep running while
-new calls are stamped and unstamped calls log a warning containing
-`has no integrity stamp`.
+the plugin stamps new calls and logs a warning containing
+`has no integrity stamp` for unstamped calls.
 
 === "Python"
 
@@ -387,26 +386,25 @@ new calls are stamped and unstamped calls log a warning containing
     })
     ```
 
-Warnings for sessions created before the rollout are expected. Investigate any
-warning on a session created after the rollout, because it indicates a stamp
-was removed or never written.
+Expect warnings for sessions created before the rollout. Investigate any
+warning on a session created after the rollout, because it indicates a missing
+stamp.
 
 !!! warning "Tampering is logged, not blocked, during Step 1"
-    With unstamped calls allowed, an attacker who modifies a call and removes
+    When you allow unstamped calls, an attacker who modifies a call and removes
     its stamp triggers a warning and the tool still runs. Keep Step 1 as short
-    as your session time to live (TTL) allows. A stamp that is present but
-    wrong is always rejected.
+    as your session time to live (TTL) allows. The plugin always rejects a
+    stamp that is present but wrong.
 
 ### Step 2: Reject unstamped calls
 
 Once unstamped-call warnings stop, typically after one session TTL, switch back
-to the default setting so unstamped calls are rejected.
+to the default setting so the plugin rejects unstamped calls.
 
 ### Verification behavior summary
 
 The following table summarizes how the plugin handles common rollout and
-verification states when allowing unstamped calls is enabled versus disabled
-(the default):
+verification states when you allow unstamped calls versus the default behavior:
 
 | Condition | Allow unstamped enabled | Default (reject unstamped) |
 | :--- | :--- | :--- |
@@ -426,11 +424,11 @@ in the list when verifying existing stamps.
 
 1. Deploy the plugin with `[new_key, old_key]`. New calls receive stamps from
    `new_key`, while calls stamped with `old_key` continue to verify.
-2. Wait until every session containing a call stamped with `old_key` has
-   expired (typically one session TTL). Answered calls are verified on every
+2. Wait until every session containing a call stamped with `old_key` expires,
+   typically after one session TTL. The plugin verifies answered calls on every
    run too, so sessions with older tool calls still require `old_key`.
-3. Remove `old_key` and deploy with `[new_key]` alone. Any remaining call
-   stamped with `old_key` is rejected.
+3. Remove `old_key` and deploy with `[new_key]` alone. The plugin rejects any
+   remaining call stamped with `old_key`.
 
 Sessions without a TTL never expire. After you retire `old_key`, any
 non-expiring session containing an `old_key` stamp fails verification on every
@@ -471,8 +469,8 @@ can forge valid stamps for modified calls.
 ## Restore session history
 
 Because every stamp is bound to its original session ID, copying stamped events
-verbatim into a new session fails integrity verification, even when unstamped
-calls are allowed.
+verbatim into a new session fails integrity verification, even when you allow
+unstamped calls.
 
 In ADK Python, restoring history through the create-session API or
 `adk run --resume` automatically strips `__adk_internal_*` metadata and marks
@@ -568,34 +566,35 @@ and recomputes stamps for all function calls in the loaded session before each
 run, and the before-tool gate scans loaded events for the call ID before each
 tool executes, so verification overhead grows with the number and size of
 function calls in history. In ADK Python, you can bound loaded history with
-`RunConfig.get_session_config` (`num_recent_events` or `after_timestamp`);
-ADK's resume paths read the same loaded window, so every stored call ADK can
-execute on that run is still verified.
+`RunConfig.get_session_config` using `num_recent_events` or `after_timestamp`.
+ADK's resume paths read the same loaded window, so the plugin still verifies
+every stored call ADK can execute on that run.
 
 ## Limitations
 
-- **Function calls only**: Function responses, model text, session state, and
-  workflow fields such as node paths and completed node outputs are not
-  stamped.
-- **Answers are not stamped**: Confirmations (including their payloads),
-  credentials, and user input answers are not covered. In resumable apps, a
-  resume with no new user message reads the answer from the session store, so a
-  store writer can approve a pending call or supply its input.
+- **Function calls only**: The plugin does not stamp function responses, model
+  text, session state, or workflow fields such as node paths and completed node
+  outputs.
+- **Answers are not stamped**: The plugin does not cover confirmations,
+  including their payloads, credentials, or user input answers. In resumable
+  apps, a resume with no new user message reads the answer from the session
+  store, so a store writer can approve a pending call or supply its input.
 - **Replays are not detected**: A stamp proves ADK generated the call in this
   session, not that the call has not already run. A store writer can trigger an
   authentic call again by copying its event or deleting its response.
-- **Workflows and non-callback tool paths**: Tools used directly as workflow
-  nodes are not checked because their calls come from the workflow graph rather
-  than stored session function calls, and workflow node outputs and routes are
-  not stamped. In ADK Python, `run_live` with a workflow root does not run
-  `before_run_callback`. In ADK Go, streaming function tools (which run without
-  tool callbacks) and tools invoked by a sub-agent through `agenttool` (whose
-  nested run uses its own pluginless run-level callbacks) are also not checked
-  at call time.
+- **Workflows and non-callback tool paths**: The plugin does not check tools
+  used directly as workflow nodes because their calls come from the workflow
+  graph rather than stored session function calls, and it does not stamp
+  workflow node outputs or routes. In ADK Python, `run_live` with a workflow
+  root does not run `before_run_callback`. In ADK Go, the plugin also does not
+  check streaming function tools, which run without tool callbacks, or tools
+  that a sub-agent invokes through `agenttool`, whose nested run uses its own
+  pluginless run-level callbacks.
 - **Only tool execution is gated**: ADK can act on stored events without
   calling a tool, such as dispatching unresolved task delegations to
-  sub-agents. Because restored events skip the history check, ADK can act on
-  non-tool contents of an event marked as restored without verification.
+  sub-agents. Because the plugin skips the history check for restored events,
+  ADK can act on non-tool contents of an event marked as restored without
+  verification.
 - **Plugin registration order**: Register this plugin before other plugins. A
   preceding plugin that returns an event from its event callback prevents this
   plugin from stamping the event, and a subsequent plugin must not modify
@@ -608,9 +607,9 @@ execute on that run is still verified.
   stores numbers as double-precision floats, so integers larger than 2^53 lose
   precision on round trip and fail verification. Pass large identifiers, such
   as account numbers, as strings.
-- **Deleted events are not detected**: Removing an event from session history
-  is not detected. If a confirmation request is deleted and the original call
-  is replayed, the tool requests confirmation again.
+- **Deleted events are not detected**: The plugin does not detect deleted
+  events in session history. If a confirmation request is deleted and the
+  original call is replayed, the tool requests confirmation again.
 
 ## Additional resources
 
