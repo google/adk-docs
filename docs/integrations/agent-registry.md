@@ -139,7 +139,9 @@ dynamically fetch remote agents or toolsets using the Agent Registry client.
     import (
     	"cmp"
     	"context"
+    	"errors"
     	"fmt"
+    	"io"
     	"log"
     	"os"
 
@@ -155,12 +157,18 @@ dynamically fetch remote agents or toolsets using the Agent Registry client.
     )
 
     func main() {
-    	ctx := context.Background()
+    	if err := run(context.Background()); err != nil {
+    		log.Fatal(err)
+    	}
+    }
 
+    // run returns its errors instead of calling log.Fatal, so the deferred Close
+    // below runs on every path.
+    func run(ctx context.Context) error {
     	// 1. Initialization
     	projectID := os.Getenv("GOOGLE_CLOUD_PROJECT")
     	if projectID == "" {
-    		log.Fatal("GOOGLE_CLOUD_PROJECT environment variable not set.")
+    		return errors.New("GOOGLE_CLOUD_PROJECT environment variable not set")
     	}
     	location := cmp.Or(os.Getenv("GOOGLE_CLOUD_LOCATION"), "global")
 
@@ -169,7 +177,7 @@ dynamically fetch remote agents or toolsets using the Agent Registry client.
     		Location:  location,
     	})
     	if err != nil {
-    		log.Fatalf("Failed to create the registry client: %v", err)
+    		return fmt.Errorf("failed to create the registry client: %w", err)
     	}
 
     	// 2. Listing Resources. The All* iterators fetch pages on demand and
@@ -177,7 +185,7 @@ dynamically fetch remote agents or toolsets using the Agent Registry client.
     	fmt.Println("Listing Agents...")
     	for a, err := range registry.AllAgents(ctx) {
     		if err != nil {
-    			log.Fatalf("Failed to list agents: %v", err)
+    			return fmt.Errorf("failed to list agents: %w", err)
     		}
     		fmt.Printf("  - %s (%s)\n", a.Name, a.DisplayName)
     	}
@@ -185,7 +193,7 @@ dynamically fetch remote agents or toolsets using the Agent Registry client.
     	fmt.Println("Listing MCP Servers...")
     	for s, err := range registry.AllMCPServers(ctx) {
     		if err != nil {
-    			log.Fatalf("Failed to list MCP servers: %v", err)
+    			return fmt.Errorf("failed to list MCP servers: %w", err)
     		}
     		fmt.Printf("  - %s (%s)\n", s.Name, s.DisplayName)
     	}
@@ -195,21 +203,27 @@ dynamically fetch remote agents or toolsets using the Agent Registry client.
     	agentName := fmt.Sprintf("projects/%s/locations/%s/agents/YOUR_AGENT_ID", projectID, location)
     	myRemoteAgent, err := registry.RemoteAgent(ctx, agentName)
     	if err != nil {
-    		log.Fatalf("Failed to resolve the remote agent: %v", err)
+    		return fmt.Errorf("failed to resolve the remote agent: %w", err)
     	}
 
     	// 4. Using an MCP Toolset
-    	// Replace with the full resource name of your registered MCP server
+    	// Replace with the full resource name of your registered MCP server.
+    	// MCPToolset only resolves the server: the MCP session opens on first use.
     	mcpServerName := fmt.Sprintf("projects/%s/locations/%s/mcpServers/YOUR_MCP_SERVER_ID", projectID, location)
     	myMCPToolset, err := registry.MCPToolset(ctx, mcpServerName)
     	if err != nil {
-    		log.Fatalf("Failed to connect to the MCP server: %v", err)
+    		return fmt.Errorf("failed to resolve the MCP server: %w", err)
+    	}
+    	// Since v2.6.0 the toolset implements io.Closer. Close it once the agent
+    	// stops using it.
+    	if c, ok := myMCPToolset.(io.Closer); ok {
+    		defer c.Close()
     	}
 
     	// 5. Example Agent Composition
     	model, err := gemini.NewModel(ctx, "gemini-flash-latest", &genai.ClientConfig{})
     	if err != nil {
-    		log.Fatalf("Failed to create the model: %v", err)
+    		return fmt.Errorf("failed to create the model: %w", err)
     	}
 
     	rootAgent, err := llmagent.New(llmagent.Config{
@@ -220,14 +234,15 @@ dynamically fetch remote agents or toolsets using the Agent Registry client.
     		SubAgents:   []agent.Agent{myRemoteAgent},
     	})
     	if err != nil {
-    		log.Fatalf("Failed to create the agent: %v", err)
+    		return fmt.Errorf("failed to create the agent: %w", err)
     	}
 
     	config := &launcher.Config{AgentLoader: agent.NewSingleLoader(rootAgent)}
     	l := full.NewLauncher()
     	if err := l.Execute(ctx, config, os.Args[1:]); err != nil {
-    		log.Fatalf("Run failed: %v\n\n%s", err, l.CommandLineSyntax())
+    		return fmt.Errorf("run failed: %w\n\n%s", err, l.CommandLineSyntax())
     	}
+    	return nil
     }
     ```
 
@@ -321,9 +336,10 @@ For Google MCP servers, authentication headers are automatically passed in.
 
 === "Go"
 
-    Requests to a `*.googleapis.com` endpoint reuse the credentials of the
-    registry client itself. For any other endpoint, or to override that default,
-    pass `WithMCPHTTPClient` and `WithMCPHeaders`.
+    Requests to an `https://*.googleapis.com` endpoint reuse the credentials of
+    the registry client itself (`https://` only since v2.9.0). For any other
+    endpoint, or to override that default, pass `WithMCPHTTPClient` and
+    `WithMCPHeaders`.
 
     ```go
     toolset, err := registry.MCPToolset(ctx, mcpServerName,
@@ -334,6 +350,10 @@ For Google MCP servers, authentication headers are automatically passed in.
 
     Headers set this way are applied to every request the toolset sends to the
     MCP server. They do not affect calls to the Agent Registry API itself.
+
+    Only `WithMCPHTTPClient` replaces the registry's credentials. On an
+    `https://*.googleapis.com` endpoint, the `Authorization` header that the
+    registry client sets wins over one passed with `WithMCPHeaders`.
 
 ## API Reference
 
@@ -406,9 +426,15 @@ For Google MCP servers, authentication headers are automatically passed in.
     - `HTTPClient` (`*http.Client`, optional): The client used for Agent Registry
       API calls. When it is nil, ADK builds one from Application Default
       Credentials and resolves the endpoint, including mTLS, from
-      `GOOGLE_API_USE_MTLS_ENDPOINT` and `GOOGLE_API_USE_CLIENT_CERTIFICATE`. This
-      client is also reused for [McpToolset](/tools-custom/mcp-tools/) traffic to
-      `*.googleapis.com` endpoints, but never for
+      `GOOGLE_API_USE_MTLS_ENDPOINT` and the client-certificate rule:
+      `GOOGLE_API_USE_CLIENT_CERTIFICATE`, then, since v2.9.0,
+      `CLOUDSDK_CONTEXT_AWARE_USE_CLIENT_CERTIFICATE` and then a workload section in
+      the certificate config (`GOOGLE_API_CERTIFICATE_CONFIG`, or gcloud's
+      default `certificate_config.json`). A client you supply presents its own
+      certificate, if any, and its registry calls still go to the mTLS endpoint
+      when `GOOGLE_API_USE_MTLS_ENDPOINT=always`. This client is also reused for
+      [MCPToolset](/tools-custom/mcp-tools/) traffic to
+      `https://*.googleapis.com` endpoints, but never for
       [A2A](/a2a/quickstart-consuming-go/) traffic.
 
     Egress to the resolved endpoints is configured per call instead:
