@@ -96,7 +96,6 @@ responses directly in your terminal.
     Running agent my_agent, type exit to exit.
     [user]: What's the weather in New York?
     [my_agent]: The weather in New York is sunny with a temperature of 25°C.
-    [user]: exit
     ```
 
 === "TypeScript"
@@ -105,7 +104,6 @@ responses directly in your terminal.
     Running agent my_agent, type exit to exit.
     [user]: What's the weather in New York?
     [my_agent]: The weather in New York is sunny with a temperature of 25°C.
-    [user]: exit
     ```
 
 === "Go"
@@ -114,11 +112,7 @@ responses directly in your terminal.
     User -> What's the weather in New York?
 
     Agent -> The weather in New York is sunny with a temperature of 25°C.
-
-    User ->
     ```
-
-    To exit, press **Ctrl+C** or send EOF (**Ctrl+D**).
 
 === "Java"
 
@@ -126,7 +120,6 @@ responses directly in your terminal.
     Running agent my_agent, type exit to exit.
     [user]: What's the weather in New York?
     [my_agent]: The weather in New York is sunny with a temperature of 25°C.
-    [user]: exit
     ```
 
 === "Kotlin"
@@ -137,12 +130,7 @@ responses directly in your terminal.
     You > What's the weather in New York?
 
     my_agent > The weather in New York is sunny with a temperature of 25°C.
-
-    You > exit
-    Exiting agent.
     ```
-
-    To exit, type `exit` or `quit`, press Enter on a blank line, or send EOF (**Ctrl+D**).
 
 ## Session options
 
