@@ -7,8 +7,11 @@ site_dir: site
 exclude_docs: |
   api-reference/java/legal/*
   /_includes/**
+  !/_includes/homepage/u1/**
+  /_includes/homepage/u1/**/*.md
 not_in_nav: |
   /integrations/*.md
+  /setup.md
 
 # Repository
 repo_name: adk-docs
@@ -16,7 +19,7 @@ repo_url: https://github.com/google/adk-docs
 edit_uri: edit/main/docs/
 
 # Copyright
-copyright: Copyright Google 2026&nbsp;&nbsp;|&nbsp;&nbsp;<a href="//github.com/google/adk-docs/blob/main/LICENSE">License</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="//policies.google.com/privacy">Privacy</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="#__consent">Manage cookies</a>
+copyright: Copyright Google 2026&nbsp;&nbsp;<span class="tg-quote-sep" aria-hidden="true">·</span>&nbsp; <a href="/llms.txt">llms.txt</a>&nbsp;&nbsp;<span class="tg-quote-sep" aria-hidden="true">·</span>&nbsp; <a href="//github.com/google/adk-docs/blob/main/LICENSE">License</a>&nbsp;&nbsp;<span class="tg-quote-sep" aria-hidden="true">·</span>&nbsp; <a href="//policies.google.com/privacy">Privacy</a>&nbsp;&nbsp;<span class="tg-quote-sep" aria-hidden="true">·</span>&nbsp; <a href="#__consent">Manage cookies</a>
 
 # Validation
 validation:
@@ -47,11 +50,9 @@ extra:
 # Configuration
 theme:
   name: material
-  font:
-    text: Roboto
-    code: Roboto Mono
-  logo: assets/agent-development-kit.png
-  favicon: assets/agent-development-kit.png
+  font: false
+  logo: assets/adk-logo.svg
+  favicon: assets/adk-logo.svg
   icon:
     repo: fontawesome/brands/github
   custom_dir: overrides
@@ -69,6 +70,7 @@ theme:
         icon: material/brightness-4
         name: Switch to light mode
   features:
+    - announce.dismiss
     - content.action.edit
     - content.action.view
     - content.code.copy
@@ -81,6 +83,7 @@ theme:
     - navigation.sections
     - navigation.top
     - navigation.tabs
+    - navigation.tabs.sticky
     - toc.follow
 
 # Extensions
@@ -247,6 +250,7 @@ plugins:
       full_output: llms-full.txt
       sections:
         Build Agents:
+        - setup.md
         - get-started/*.md
         - tutorials/*.md
         - agents/*.md
