@@ -23,7 +23,7 @@ export default {
       "label": "Gemma",
       "badge": "Gemma through Ollama",
       "imp2": "from google.adk.models.lite_llm import LiteLlm",
-      "model": "    model=LiteLlm(model=\"ollama_chat/gemma4:12b\"),"
+      "model": "    model=LiteLlm(model=\"ollama_chat/gemma4:e4b\"),"
     }
   ],
   "languages": [
