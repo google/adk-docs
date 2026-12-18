@@ -301,9 +301,9 @@ The plugin hooks into three stages of the plugin lifecycle in ADK:
 1. **Stamping on event emission**: When an agent emits an event containing
    function calls, the plugin computes
    `"v1:" + HMAC-SHA256(secret_key, payload)` for each call that has an ID and
-   stores the map under `custom_metadata["__adk_internal_fc_hmac"]` (keyed by
-   call ID) before ADK persists the event. If a non-partial event repeats a
-   function call ID, the plugin rejects the response before storage.
+   stores the map under the `"__adk_internal_fc_hmac"` event custom metadata
+   key (keyed by call ID) before ADK persists the event. If a non-partial event
+   repeats a function call ID, the plugin rejects the response before storage.
 2. **History verification before each run**: Before every run, including
    resumes with no new user message, the plugin recomputes and verifies the
    HMAC for every function call with an ID in the loaded session history,
@@ -323,10 +323,12 @@ whole-number floats and hashes arguments in the JSON representation that
 session stores write, so values such as timestamps and bytes verify after a
 storage round trip.
 
-ADK reserves custom metadata keys with the `__adk_internal_` prefix and strips
-them from external inputs, restored events, and remote A2A events. Each call is
-verified independently without chaining across events, so concurrent or
-reordered event writes do not trigger false failures.
+In Python and TypeScript, ADK reserves custom metadata keys with the
+`__adk_internal_` prefix and strips them from caller-supplied run metadata,
+restored events, and remote A2A events. In Go, the restore helper strips keys
+with that prefix when copying events. Each call is verified independently
+without chaining across events, so concurrent or reordered event writes do not
+trigger false failures.
 
 ### Error handling
 
@@ -472,9 +474,10 @@ Because every stamp is bound to its original session ID, copying stamped events
 verbatim into a new session fails integrity verification, even when unstamped
 calls are allowed.
 
-When you restore history with the create-session API or `adk run --resume`, ADK
-automatically strips `__adk_internal_*` metadata and marks the events as
-restored. If your application copies events manually with `append_event`, pass
+In Python, restoring history through the create-session API or
+`adk run --resume` automatically strips `__adk_internal_*` metadata and marks
+the events as restored. In TypeScript, `adk run --resume` does the same.
+Whenever your application copies events into another session manually, pass
 each event through the plugin's restore helper first:
 
 === "Python"
@@ -596,11 +599,11 @@ execute on that run is still verified.
 - **Plugin registration order**: Register this plugin before other plugins. A
   preceding plugin that returns an event from its event callback prevents this
   plugin from stamping the event, and a subsequent plugin must not modify
-  function calls or replace `custom_metadata`.
+  function calls or replace event custom metadata.
 - **No in-place mutation of stored events**: In-memory session services retain
-  references to yielded events. Modifying a yielded event or mutating
-  `function_call.args` in an `LlmRequest` inside a `before_model_callback`
-  alters the stored call and causes verification to fail.
+  references to yielded events. Modifying a yielded event or mutating function
+  call arguments in a model request inside a before-model callback alters the
+  stored call and causes verification to fail.
 - **Large integers on `VertexAiSessionService`**: The `VertexAiSessionService`
   stores numbers as double-precision floats, so integers larger than 2^53 lose
   precision on round trip and fail verification. Pass large identifiers, such
