@@ -836,7 +836,8 @@ workflows.
 #### Details
 
 This metric is reference-free and evaluates the function calling behavior
-without requiring a golden trajectory. It delegates the evaluation to the Vertex
+without requiring a golden trajectory. It delegates the evaluation to the
+Gemini platform Eval SDK.
 AI General AI Eval SDK.
 
 #### How To Use This Criterion?
