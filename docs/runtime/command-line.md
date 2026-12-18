@@ -66,8 +66,7 @@ Use the following command to run your agent in the ADK command line interface:
 === "Kotlin"
 
     In Kotlin, the command-line interface is not a standalone `adk` tool.
-    Instead, pass your agent to `ReplRunner` in your entry point (see
-    [Kotlin Quickstart](../get-started/kotlin.md)):
+    Instead, pass your agent to `ReplRunner` in your entry point:
 
     ```kotlin title="Main.kt"
     package com.example.agent
@@ -80,28 +79,12 @@ Use the following command to run your agent in the ADK command line interface:
     }
     ```
 
-    Configure `build.gradle.kts` with the `application` plugin and forward
-    standard input to the `run` task:
-
-    ```kotlin title="build.gradle.kts"
-    dependencies {
-        implementation("com.google.adk:google-adk-kotlin-core:1.7.0")
-        // ...
-    }
-
-    application {
-        mainClass.set("com.example.agent.MainKt")
-    }
-
-    tasks.named<JavaExec>("run") {
-        standardInput = System.`in`
-    }
-    ```
-
-    Run the agent in interactive mode:
+    With your project `build.grade.kts` file configured like the
+    [Kotlin Quickstart](/get-started/kotlin.md#configure-project-and-dependencies),
+    run the agent in interactive mode:
 
     ```shell
-    gradle run
+    gradle run -q --console=plain
     ```
 
 This starts an interactive session where you can type queries and see agent
