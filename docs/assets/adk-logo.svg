@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ADK">
+  <title>ADK</title>
+  <g fill="none" stroke-width="32" stroke-linejoin="round">
+    <path stroke="#34A853" stroke-linecap="butt" d="M216.5 81H320.5A89.5 89.5 0 0 1 320.5 260H305"/>
+    <path stroke="#4285F4" stroke-linecap="round" d="M205 81H190.5A89.5 89.5 0 0 0 190.5 260H311"/>
+    <path stroke="#FBBC05" stroke-linecap="round" d="M142 315H101V430.5H142"/>
+    <path stroke="#EA4335" stroke-width="34" stroke-linecap="round" d="M250 326L199 372L250 418"/>
+    <path stroke="#EA4335" stroke-width="34" stroke-linecap="round" d="M357 326L409 372L357 418"/>
+  </g>
+  <circle cx="216.5" cy="81" r="16" fill="#34A853"/>
+  <circle cx="194.5" cy="170.5" r="18" fill="#4285F4"/>
+  <circle cx="318.5" cy="170.5" r="18" fill="#4285F4"/>
+</svg>
