@@ -29,6 +29,7 @@ This table provides a quick reference for the `RunConfig` parameters that matter
 | **context_window_compression** | ContextWindowCompressionConfig | Unlimited session duration | [Details](sessions.md#context-window-compression) |
 | **history_config** | HistoryConfig | Control how prior conversation history is replayed to the Live server | [Details](#history_config) |
 | **max_llm_calls** | int | Limit total LLM calls per session | [Details](#max_llm_calls) |
+| **enable_live_context_updates** | bool | Refresh live instructions and tools automatically (default: `True`) | [Details](#enable_live_context_updates) |
 | **save_live_blob** | bool | Persist audio (and, in ADK Python 2.14 or higher, the user's image frames) | [Details](#save_live_blob) |
 | **custom_metadata** | dict[str, Any] | Attach metadata to invocation events | [Details](#custom_metadata) |
 | **speech_config** | SpeechConfig | Voice and language configuration | [Voice and language](#voice-and-language) |
@@ -162,6 +163,13 @@ documents it in full.
 a live session gets no automatic cost ceiling from it. Budget your own: cap session
 duration, count turns, watch `usage_metadata` on model events
 ([Metadata](events.md#metadata)), and put a circuit breaker in front of the loop.
+
+### enable_live_context_updates
+
+In ADK Python 2.17.0 and later, `enable_live_context_updates` defaults to
+`True`. ADK refreshes the live model's system instruction and available tools
+when session state changes or a model turn finishes. Set
+`RunConfig(enable_live_context_updates=False)` to disable these automatic updates.
 
 ### save_live_blob
 
