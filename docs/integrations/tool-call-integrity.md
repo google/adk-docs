@@ -1,6 +1,6 @@
 ---
 catalog_title: Tool Call Integrity Plugin
-catalog_description: Sign and verify stored tool calls with HMAC to prevent tampering
+catalog_description: Verify stored tool calls with HMAC to reject tampered calls
 catalog_icon: /integrations/assets/adk.png
 catalog_tags: ["google"]
 ---
@@ -50,7 +50,9 @@ the secret key, an attacker cannot produce a valid stamp for a modified call.
       or later (requires the Web Crypto API, `globalThis.crypto.subtle`).
     - Go: ADK Go `v2.9.0` or later.
 - A secret key of at least 32 random bytes stored outside your session store,
-  for example in a secret manager.
+  for example in a secret manager. For local testing, you can generate a
+  base64-encoded 32-byte key with `openssl rand -base64 32` and export it as
+  `TOOL_INTEGRITY_KEY`.
 - Model credentials configured for ADK, such as a Gemini API key or Google
   Cloud credentials.
 
@@ -152,7 +154,7 @@ plugin must not mutate function calls or replace event custom metadata.
       tools: [transferMoney],
     });
 
-    // Load a base64-encoded key of at least 32 random bytes from your secret store.
+    // Node.js example: load a base64-encoded key of at least 32 random bytes.
     const secretKey = new Uint8Array(
       Buffer.from(process.env.TOOL_INTEGRITY_KEY!, 'base64'),
     );
@@ -293,14 +295,14 @@ plugin must not mutate function calls or replace event custom metadata.
 
 ## How it works
 
-The plugin hooks into three stages of the ADK plugin lifecycle:
+The plugin hooks into three stages of the plugin lifecycle in ADK:
 
 1. **Stamping on event emission**: When an agent emits an event containing
-   function calls, the plugin computes `"v1:" + HMAC-SHA256(secret_key, payload)`
-   for each call that has an ID and stores the map under
-   `custom_metadata["__adk_internal_fc_hmac"]` (keyed by call ID) before the
-   event is persisted. If a non-partial event repeats a function call ID, the
-   plugin rejects the response before it is stored.
+   function calls, the plugin computes
+   `"v1:" + HMAC-SHA256(secret_key, payload)` for each call that has an ID and
+   stores the map under `custom_metadata["__adk_internal_fc_hmac"]` (keyed by
+   call ID) before ADK persists the event. If a non-partial event repeats a
+   function call ID, the plugin rejects the response before storage.
 2. **History verification before each run**: Before every run, including
    resumes with no new user message, the plugin recomputes and verifies the
    HMAC for every function call with an ID in the loaded session history,
