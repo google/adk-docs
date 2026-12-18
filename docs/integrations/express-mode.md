@@ -14,7 +14,7 @@ catalog_tags: ["google"]
 Google Cloud express mode provides a no-cost access tier for
 prototyping and development, allowing you to use Google Cloud services without
 creating a full Google Cloud Project. This service includes access to many
-powerful Google Cloud services, including:
+powerful Gemini platform services, including:
 
 - [Agent Runtime SessionService](#agent-runtime-session-service)
 - [Agent Runtime MemoryBankService](#memory-bank)
