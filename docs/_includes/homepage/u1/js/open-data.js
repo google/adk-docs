@@ -15,9 +15,9 @@ export default {
     },
     {
       "label": "GPT",
-      "badge": "GPT through LiteLLM",
-      "imp2": "from google.adk.models.lite_llm import LiteLlm",
-      "model": "    model=LiteLlm(model=\"openai/gpt-6.2-sol\"),"
+      "badge": "GPT",
+      "imp2": "from google.adk.integrations.openai import OpenAIResponsesLlm",
+      "model": "    model=OpenAIResponsesLlm(model=\"gpt-6.2-sol\"),"
     },
     {
       "label": "Gemma",
