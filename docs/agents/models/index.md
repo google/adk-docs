@@ -12,14 +12,14 @@ including those hosted externally or running locally.
 ADK provides several mechanisms for model integration:
 
 1. **Direct String / Registry:** For models tightly integrated with Google
-   Cloud, such as Gemini models accessed via Google AI Studio or Agent Platform,
-   or models hosted on Agent Platform endpoints. You access these models by
+   Cloud, such as Gemini models accessed via Google AI Studio or Google Cloud,
+   or models hosted on Google Cloud endpoints. You access these models by
    providing the model name or endpoint resource string and ADK's internal
    registry resolves this string to the appropriate backend client.
 
       *  [Gemini models](/agents/models/google-gemini/)
       *  [Claude models](/agents/models/anthropic/)
-      *  [Agent Platform hosted models](/agents/models/agent-platform/)
+      *  [Google Cloud hosted models](/agents/models/agent-platform/)
 
 2. **Model connectors:** For broader compatibility, especially models outside
    the Google ecosystem or those requiring specific client configurations, such
