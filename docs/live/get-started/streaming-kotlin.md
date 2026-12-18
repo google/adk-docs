@@ -65,8 +65,8 @@ repositories {
 }
 
 dependencies {
-    implementation("com.google.adk:google-adk-kotlin-core:2.1.0")
-    implementation("com.google.adk:google-adk-kotlin-webserver:2.1.0")
+    implementation("com.google.adk:google-adk-kotlin-core:2.2.0")
+    implementation("com.google.adk:google-adk-kotlin-webserver:2.2.0")
 }
 
 kotlin {
