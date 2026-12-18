@@ -59,8 +59,8 @@ a matching stamp requires the secret key.
 
 ## Installation
 
-The Tool Call Integrity plugin ships with the core ADK package for Python,
-TypeScript, and Go.
+The Tool Call Integrity plugin ships with ADK Python, ADK TypeScript, and ADK
+Go.
 
 === "Python"
 
@@ -82,8 +82,8 @@ TypeScript, and Go.
 
 ## Use with agent
 
-Register the plugin on your application or runner alongside tools that pause
-and resume, such as a tool that requires confirmation. Load the secret key from
+Register the plugin on your `App` or `Runner` alongside tools that pause and
+resume, such as a tool that requires confirmation. Load the secret key from
 your secret manager instead of hardcoding it in source files.
 
 Register the Tool Call Integrity plugin **before** other plugins. The plugin
@@ -323,12 +323,12 @@ whole-number floats and hashes arguments in the JSON representation that
 session stores write, so values such as timestamps and bytes verify after a
 storage round trip.
 
-In Python and TypeScript, ADK reserves custom metadata keys with the
-`__adk_internal_` prefix and strips them from caller-supplied run metadata,
-restored events, and remote A2A events. In Go, the restore helper strips keys
-with that prefix when copying events. Each call is verified independently
-without chaining across events, so concurrent or reordered event writes do not
-trigger false failures.
+ADK Python and ADK TypeScript reserve custom metadata keys with the
+`__adk_internal_` prefix and strip them from caller-supplied run metadata,
+restored events, and remote Agent2Agent (A2A) protocol events. In ADK Go, the
+restore helper strips keys with that prefix when copying events. Each call is
+verified independently without chaining across events, so concurrent or
+reordered event writes do not trigger false failures.
 
 ### Error handling
 
@@ -474,9 +474,9 @@ Because every stamp is bound to its original session ID, copying stamped events
 verbatim into a new session fails integrity verification, even when unstamped
 calls are allowed.
 
-In Python, restoring history through the create-session API or
+In ADK Python, restoring history through the create-session API or
 `adk run --resume` automatically strips `__adk_internal_*` metadata and marks
-the events as restored. In TypeScript, `adk run --resume` does the same.
+the events as restored. In ADK TypeScript, `adk run --resume` does the same.
 Whenever your application copies events into another session manually, pass
 each event through the plugin's restore helper first:
 
@@ -567,7 +567,7 @@ Stamping computes one HMAC per emitted function call. Verification serializes
 and recomputes stamps for all function calls in the loaded session before each
 run, and the before-tool gate scans loaded events for the call ID before each
 tool executes, so verification overhead grows with the number and size of
-function calls in history. In Python, you can bound loaded history with
+function calls in history. In ADK Python, you can bound loaded history with
 `RunConfig.get_session_config` (`num_recent_events` or `after_timestamp`);
 ADK's resume paths read the same loaded window, so every stored call ADK can
 execute on that run is still verified.
@@ -587,8 +587,8 @@ execute on that run is still verified.
 - **Workflows and non-callback tool paths**: Tools used directly as workflow
   nodes are not checked because their calls come from the workflow graph rather
   than stored session function calls, and workflow node outputs and routes are
-  not stamped. In Python, `run_live` with a workflow root does not run
-  `before_run_callback`. In Go, streaming function tools (which run without
+  not stamped. In ADK Python, `run_live` with a workflow root does not run
+  `before_run_callback`. In ADK Go, streaming function tools (which run without
   tool callbacks) and tools invoked by a sub-agent through `agenttool` (whose
   nested run uses its own pluginless run-level callbacks) are also not checked
   at call time.
@@ -620,5 +620,5 @@ execute on that run is still verified.
 - [ADK Python `ToolCallIntegrityPlugin` API reference](/api-reference/python/google-adk.html#google.adk.plugins.ToolCallIntegrityPlugin)
 - [ADK TypeScript `ToolCallIntegrityPlugin` API reference](/api-reference/typescript/classes/ToolCallIntegrityPlugin.html)
 - [ADK Go `toolcallintegrity` package reference](https://pkg.go.dev/google.golang.org/adk/v2/exp/toolcallintegrity)
-- [ToolCallIntegrityPlugin Unit Guide (Python)](https://github.com/google/adk-python/blob/main/docs/guides/plugins/tool_call_integrity_plugin/index.md)
+- [ADK Python `ToolCallIntegrityPlugin` unit guide](https://github.com/google/adk-python/blob/main/docs/guides/plugins/tool_call_integrity_plugin/index.md)
 - [google-adk on PyPI](https://pypi.org/project/google-adk/)
