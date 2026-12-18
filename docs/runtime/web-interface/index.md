@@ -375,7 +375,7 @@ browser to use the web interface:
     | `appLoader` | Loader supplying the `App` instances to serve (for example, `InMemoryAppLoader`) | Required (set one of `appLoader` or deprecated `agentLoader`) |
     | `captureMessageContent` | Record prompt and response content in telemetry spans so the Dev UI trace view can display them (for local development only) | `false` |
     | `webUiEnabled` | Whether to mount the Development UI. Overridden by the `adk.web.ui.enabled` JVM system property (`true`/`false`) | `true` for `AdkDevServer` |
-    | `allowOrigins` | Cross-origin browser origins allowed in addition to same-origin requests (literal origins, `"*"`, or `"regex:<pattern>"`) | `emptyList()` |
+    | `allowOrigins` | Cross-origin browser origins allowed in addition to same-origin requests (literal origins, `"*"`, or `"regex:<pattern>"`). Avoid `"*"` outside trusted local development | `emptyList()` |
     | `allowRemoteRequests` | Allow non-loopback peers and proxied or tunneled requests. `AdkDevServer` rejects remote callers by default even if `host` is widened | `false` for `AdkDevServer` |
 
     You can also pass `-Dadk.web.ui.dir=/path/to/ui` to serve custom static Dev
