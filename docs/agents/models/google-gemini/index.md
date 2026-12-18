@@ -124,7 +124,7 @@ the most common way to configure an agent for use with the Gemini API or Google 
     ```
 
 For more details on connecting ADK agents to Google Cloud hosted models and services,
-including Google Cloud, see the
+see the
 [Connect to Google Cloud](/get-started/google-cloud/) guide.
 
 ## Voice and video streaming support
@@ -134,7 +134,7 @@ models that support the Live API. You can find the **model ID(s)** that
 support the Gemini Live API in the documentation:
 
 - [Google AI Studio: Gemini Live API](https://ai.google.dev/gemini-api/docs/models#live-api)
-- [Google Cloud: Gemini Live API](https://cloud.google.com/vertex-ai/generative-ai/docs/live-api)
+- [Google Cloud: Gemini Live API](https://docs.cloud.google.com/gemini/platform/models/live-api)
 
 ## Gemini Interactions API {#interactions-api}
 

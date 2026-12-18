@@ -11,7 +11,7 @@ This includes models from Model Garden or your own fine-tuned models.
 ## Google Cloud Setup
 
 For more details on connecting ADK agents to Google Cloud hosted models and services,
-including Google Cloud, see the
+see the
 [Connect to Google Cloud](/get-started/google-cloud/) guide.
 
 ## Model Garden Deployments
