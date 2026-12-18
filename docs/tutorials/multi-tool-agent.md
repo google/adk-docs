@@ -376,7 +376,7 @@ see the
     === "Dev UI (adk web)"
 
         !!! success "Authentication Setup for Google Cloud Users"
-            If you selected **"Gemini - Google Cloud"** in the previous step, you must authenticate with Google Cloud before launching the dev UI.
+            If you selected **"Google Cloud"** in the previous step, you must authenticate with Google Cloud before launching the dev UI.
 
             Run this command and follow the prompts:
             ```bash
