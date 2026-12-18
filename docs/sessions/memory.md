@@ -359,7 +359,7 @@ How it works depends on the `enable_consolidation` option:
 
 Before you can use this feature, you must have:
 
-1. **A Google Cloud Project:** With the Gemini platform API enabled.
+1. **A Google Cloud Project:** With the Gemini platform API (`aiplatform.googleapis.com`) enabled.
 2. **An Agent Runtime:** You need to create an Agent Runtime on Google Cloud.
    You do not need to deploy your agent to Agent Runtime to use Memory Bank.
    This setup will provide you with the **Agent Runtime ID** required for
