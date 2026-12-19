@@ -128,7 +128,8 @@ Use the following command to start the ADK web interface:
 === "Kotlin"
 
     In Kotlin, the web interface is not a standalone CLI tool. Add the
-    `google-adk-kotlin-webserver` dependency to your `build.gradle.kts` and
+    `google-adk-kotlin-webserver` dependency to your `build.gradle.kts` as shown
+     in the [Kotlin Quickstart](/get-started/kotlin/#run-with-web-interface) and
     configure the `application` plugin so you can launch a web entry point:
 
     ```kotlin title="build.gradle.kts (partial)"
