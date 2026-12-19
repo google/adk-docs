@@ -1,7 +1,7 @@
 # Use the Web Interface
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
 The ADK web interface lets you test your agents directly in the browser. This
@@ -43,7 +43,7 @@ Use the following command to start the ADK web interface:
 
 === "Go"
 
-    In Go, the web interface is not a standalone CLI tool. Instead, you embed
+    In ADK Go, the web interface is not a standalone CLI tool. Instead, you embed
     the launcher directly in your agent's `main.go` and pass arguments at
     runtime. The `full.NewLauncher()` helper bundles the web server, REST API,
     and Web UI into a single binary:
@@ -70,33 +70,17 @@ Use the following command to start the ADK web interface:
     go run agent.go web api webui
     ```
 
-    The `web` keyword activates the HTTP server. `api` adds the ADK REST API
-    backend, and `webui` serves the browser-based chat interface. Both `api`
-    and `webui` are required to use the web interface together; either can be
-    omitted if you only need the API or UI independently.
-
-    The `AgentLoader` field of `launcher.Config` sets which agents the
-    launcher serves. To serve several agents from one launcher, create it with
-    `agent.NewMultiLoader`. Each agent is listed as a separate app that you can
-    select in the web interface. Agent names must be unique:
-
-    ```go
-    loader, err := agent.NewMultiLoader(rootAgent, otherAgent)
-    if err != nil {
-        log.Fatalf("Failed to create agent loader: %v", err)
-    }
-    config := &launcher.Config{AgentLoader: loader}
-    ```
-
 === "Java"
 
-    Make sure to update the port number.
+      In ADK Java, the web interface and the API server are bundled together.
+
     === "Maven"
         With Maven, compile and run the ADK web server:
         ```console
         mvn compile exec:java \
          -Dexec.args="--adk.agents.source-dir=src/main/java/agents --server.port=8000"
         ```
+
     === "Gradle"
         With Gradle, the `build.gradle` or `build.gradle.kts` build file should have the following Java plugin in its plugins section:
 
@@ -117,61 +101,47 @@ Use the following command to start the ADK web interface:
         }
         ```
 
-        Finally, on the command-line, run the following command:
+        On the command-line, run the following command:
         ```console
         gradle runADKWebServer
         ```
 
+=== "Kotlin"
 
-    In Java, the web interface and the API server are bundled together.
+    In ADK Kotlin, the web interface is not a standalone CLI tool. Add the
+    `google-adk-kotlin-webserver` dependency to your `build.gradle.kts` as shown
+    in the [Kotlin Quickstart](/get-started/kotlin/#run-with-web-interface) and
+    configure the `application` plugin so you can launch a web entry point:
 
-Once started, the server prints the access URL to the console. Open it in your
-browser to use the web interface:
+    ```kotlin title="WebMain.kt"
+    package com.example.agent
 
-=== "Python"
+    import com.google.adk.kt.webserver.AdkServerConfig
+    import com.google.adk.kt.webserver.dev.AdkDevServer
 
-    ```shell
-    +-----------------------------------------------------------------------------+
-    | ADK Web Server started                                                      |
-    |                                                                             |
-    | For local testing, access at http://localhost:8000.                         |
-    +-----------------------------------------------------------------------------+
+    fun main() {
+        // inMemory() supplies the agent loader and the session and artifact
+        // services, keeping their state in the process.
+        val server = AdkDevServer(AdkServerConfig.inMemory(HelloTimeAgent.rootAgent))
+
+        println("Starting ADK dev server on http://localhost:8080")
+        server.start(wait = true)
+    }
     ```
 
-=== "TypeScript"
+    Run the web server from the command line using Gradle's `-PmainClass`
+    property to select the web entry point:
 
-    ```shell
-    +-----------------------------------------------------------------------------+
-    | ADK Web Server started                                                      |
-    |                                                                             |
-    | For local testing, access at http://localhost:8000.                         |
-    +-----------------------------------------------------------------------------+
+    ```console
+    gradle run -PmainClass=com.example.agent.WebMainKt
     ```
 
-=== "Go"
-
-    ```shell
-    2025/01/01 00:00:00 Starting the web server: &{port:8080 ...}
-    2025/01/01 00:00:00 Web servers starts on http://localhost:8080
-    2025/01/01 00:00:00        webui:  you can access API using http://localhost:8080/ui/
-    2025/01/01 00:00:00        api:  you can access API using http://localhost:8080/api
-    ```
-
-=== "Java"
-
-    ```shell
-    +-----------------------------------------------------------------------------+
-    | ADK Web Server started                                                      |
-    |                                                                             |
-    | For local testing, access at http://localhost:8000.                         |
-    +-----------------------------------------------------------------------------+
-    ```
 ## Common options
 
-=== "Python"
+The following tables show frequently used options for configuring the
+web interface.
 
-    Here are some commonly used options for the `adk web` command. Run `adk web
-    --help` to see all available options.
+=== "Python"
 
     | Option | Description | Default |
     |--------|-------------|---------|
@@ -181,19 +151,7 @@ browser to use the web interface:
     | `--artifact_service_uri` | Custom artifact storage URI | Per-agent directory at `<agents_dir>/<agent>/.adk/artifacts` |
     | `--reload/--no-reload` | Enable auto-reload on code changes | `true` |
 
-    Pass `--no_use_local_storage` to fall back to in-memory session and
-    artifact services instead of the local `.adk` folder.
-
-    For example:
-
-    ```shell
-    adk web --port 3000 --session_service_uri "sqlite:///sessions.db"
-    ```
-
 === "TypeScript"
-
-    Here are some commonly used options for the `adk web` command. Run `adk web
-    --help` to see all available options.
 
     | Option | Description | Default |
     |--------|-------------|---------|
@@ -203,29 +161,15 @@ browser to use the web interface:
     | `--artifact_service_uri` | Custom artifact storage URI | Local `.adk/artifacts` |
     | `--reload/--no-reload` | Enable auto-reload on code changes | `true` |
 
-    For example:
-
-    ```shell
-    adk web --port 3000 --session_service_uri "sqlite:///sessions.db"
-    ```
-
 === "Go"
 
-    !!! note "Go flags differ from Python/TypeScript"
-
-        The Go web launcher does not use the same flags as `adk web` in Python
-        or TypeScript. Options like `--session_service_uri`,
-        `--artifact_service_uri`, and `--reload` are not available. Session and
-        artifact services are configured in Go code when constructing the
-        `launcher.Config`, not via command-line flags.
-
-    Flags are split across the `web`, `api`, and `webui` subcommands. Pass
-    flags after the relevant subcommand keyword.
+    Options are split across the `web`, `api`, and `webui` subcommands. Pass
+    settings after the relevant subcommand keyword.
 
     **`web` subcommand flags** (passed directly after `web`):
 
-    | Flag | Description | Default |
-    |------|-------------|---------|
+    | Option | Description | Default |
+    |--------|-------------|---------|
     | `-host` | Host binding address. Use `0.0.0.0` to listen on all interfaces, such as inside a container (ADK Go v2.5.0 and higher; earlier releases listen on all interfaces). | `127.0.0.1` |
     | `-port` | Port for the HTTP server | `8080` |
     | `-write-timeout` | Timeout for writing HTTP responses | `15s` |
@@ -238,8 +182,8 @@ browser to use the web interface:
 
     **`api` subcommand flags** (passed after `api`):
 
-    | Flag | Description | Default |
-    |------|-------------|---------|
+    | Option | Description | Default |
+    |--------|-------------|---------|
     | `-webui_address` | Origin of the ADK web interface as seen from the browser, allowed for CORS. In ADK Go v2.5.0 and higher, the REST API also refuses other cross-origin browser requests with HTTP 403. The value `*` allows any origin and turns off this check and the DNS rebinding check, so don't use it on a publicly accessible service. | `localhost:8080` |
     | `-path_prefix` | URL path prefix for the REST API | `/api` |
     | `-sse-write-timeout` | Timeout for SSE (streaming) responses | `120s` |
@@ -253,15 +197,28 @@ browser to use the web interface:
 
     **`webui` subcommand flags** (passed after `webui`):
 
-    | Flag | Description | Default |
-    |------|-------------|---------|
+    | Option | Description | Default |
+    |--------|-------------|---------|
     | `-api_server_address` | REST API URL as seen from the browser | `http://localhost:8080/api` |
 
-    For example, to run on port 9090 with a custom API prefix:
+=== "Kotlin"
 
-    ```shell
-    go run agent.go web -port 9090 api -path_prefix /myapi webui -api_server_address http://localhost:9090/myapi
-    ```
+    Kotlin options are configured in `AdkServerConfig` settings.
+
+    **`AdkServerConfig` properties:**
+
+    | Property | Description | Default |
+    |----------|-------------|---------|
+    | `port` | Port to run the server on (`AdkServerConfig.DEFAULT_PORT`) | `8080` |
+    | `host` | Host binding address (`AdkServerConfig.DEFAULT_HOST`) | `127.0.0.1` |
+    | `sessionService` | Session storage implementation (for example, `InMemorySessionService`) | Required (`InMemorySessionService` via `inMemory()`) |
+    | `artifactService` | Artifact storage implementation (for example, `InMemoryArtifactService`) | Required (`InMemoryArtifactService` via `inMemory()`) |
+    | `appLoader` | Loader supplying the `App` instances to serve (for example, `InMemoryAppLoader`) | Required (set one of `appLoader` or deprecated `agentLoader`) |
+    | `captureMessageContent` | Record prompt and response content in telemetry spans so the Dev UI trace view can display them (for local development only) | `false` |
+    | `webUiEnabled` | Whether to mount the Development UI. Overridden by the `adk.web.ui.enabled` JVM system property (`true`/`false`) | `true` for `AdkDevServer` |
+    | `allowOrigins` | Cross-origin browser origins allowed in addition to same-origin requests (literal origins, `"*"`, or `"regex:<pattern>"`). Avoid `"*"` outside trusted local development | `emptyList()` |
+    | `allowRemoteRequests` | Allow non-loopback peers and proxied or tunneled requests. `AdkDevServer` rejects remote callers by default even if `host` is widened | `false` for `AdkDevServer` |
+
 
 ## Usage telemetry
 
