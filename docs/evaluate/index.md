@@ -68,7 +68,16 @@ This approach involves creating individual test files, each representing a singl
 You can give the file any name for example `evaluation.test.json`. The framework only checks for the `.test.json` suffix, and the preceding part of the filename is not constrained. The test files are backed by a formal Pydantic data model. The two key schema files are
 [Eval Set](https://github.com/google/adk-python/blob/main/src/google/adk/evaluation/eval_set.py) and
 [Eval Case](https://github.com/google/adk-python/blob/main/src/google/adk/evaluation/eval_case.py).
-Here is a test file with a few examples:
+
+To test a follow-up request in ADK Python 2.17.0 or later, provide the
+session history in `session_input.events`, an optional array of
+[`Event` objects](../events/index.md). When ADK creates a session, it
+appends the events in order before evaluating the first turn in
+`conversation`. If `session_input.session_id` identifies an existing
+session, ADK reuses it and ignores both `state` and `events`.
+
+In this example, the agent needs the earlier message to identify the
+bedroom lamp as `device_2`.
 
 !!! note
 
@@ -89,7 +98,7 @@ Here is a test file with a few examples:
           "user_content": { # Content provided by the user in this invocation. This is the query.
             "parts": [
               {
-                "text": "Turn off device_2 in the Bedroom."
+                "text": "Turn off the bedroom lamp."
               }
             ],
             "role": "user"
@@ -120,7 +129,17 @@ Here is a test file with a few examples:
       "session_input": { # Initial session input.
         "app_name": "home_automation_agent",
         "user_id": "test_user",
-        "state": {}
+        "state": {},
+        "events": [
+          {
+            "invocation_id": "identify_lamp",
+            "author": "user",
+            "content": {
+              "role": "user",
+              "parts": [{"text": "The bedroom lamp is device_2."}]
+            }
+          }
+        ]
       }
     }
   ]
@@ -152,6 +171,11 @@ An evalset file contains multiple "evals," each representing a distinct session.
 Creating evalsets manually can be complex, therefore UI tools are provided to help capture relevant sessions and easily convert them into evals within your evalset. Learn more about using the web UI for evaluation below. Here is an example evalset containing two sessions. The eval set files are  backed by a formal Pydantic data model. The two key schema files are
 [Eval Set](https://github.com/google/adk-python/blob/main/src/google/adk/evaluation/eval_set.py) and
 [Eval Case](https://github.com/google/adk-python/blob/main/src/google/adk/evaluation/eval_case.py).
+
+You can set `session_input.events` separately for each eval case.
+Here, `session_01` starts with no history. In `session_02`, the agent
+uses a previous message to determine that the user's favorite die has
+19 sides.
 
 !!! note
 
@@ -206,7 +230,7 @@ Creating evalsets manually can be complex, therefore UI tools are provided to he
           "user_content": {
             "parts": [
               {
-                "text": "Roll a 19 sided dice"
+                "text": "Roll my favorite die."
               }
             ],
             "role": "user"
@@ -284,7 +308,17 @@ Creating evalsets manually can be complex, therefore UI tools are provided to he
       "session_input": {
         "app_name": "hello_world",
         "user_id": "user",
-        "state": {}
+        "state": {},
+        "events": [
+          {
+            "invocation_id": "choose_die",
+            "author": "user",
+            "content": {
+              "role": "user",
+              "parts": [{"text": "My favorite die has 19 sides."}]
+            }
+          }
+        ]
       }
     }
   ]
