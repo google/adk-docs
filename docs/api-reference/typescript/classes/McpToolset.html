@@ -1,4 +1,4 @@
-<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>McpToolset | ADK for TypeScript: API Reference - v2.6.0</title><meta name="description" content="Documentation for ADK for TypeScript: API Reference"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script><style type="text/css">
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>McpToolset | ADK for TypeScript: API Reference - v2.7.0</title><meta name="description" content="Documentation for ADK for TypeScript: API Reference"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script><style type="text/css">
 /* typedoc-theme-fresh */
 
 /* @view-transition {
@@ -405,16 +405,19 @@ to the MCP server.</p>
 <p>Instead of <code>authConfig</code>, the options can give <code>authScheme</code>, an optional
 <code>authCredential</code> and an optional <code>credentialKey</code>.</p>
 <p>Authentication is experimental. With an <code>authConfig</code>, each tool call sends
-the resolved credential as HTTP headers; see <a href="McpTool.html" class="tsd-kind-class">McpTool</a>.</p>
+the resolved credential as HTTP headers; see <a href="McpTool.html" class="tsd-kind-class">McpTool</a>. Dynamic headers
+from <code>headerProvider</code> apply during <code>getTools(context)</code> when a context is
+supplied and on every discovered tool call, while <code>requireConfirmation</code> gates
+execution of discovered tools on human approval.</p>
 </div></div></section>
-<section class="tsd-panel tsd-hierarchy" data-refl="586">
+<section class="tsd-panel tsd-hierarchy" data-refl="616">
 <h4>Hierarchy (<a href="../hierarchy.html#McpToolset">View Summary</a>)</h4>
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><a href="BaseToolset.html" class="tsd-signature-type tsd-kind-class">BaseToolset</a>
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><span class="tsd-hierarchy-target">McpToolset</span></li></ul></li></ul></section><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/mcp/mcp_toolset.ts#L155">core/src/tools/mcp/mcp_toolset.ts:155</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/tools/mcp/mcp_toolset.ts#L182">core/src/tools/mcp/mcp_toolset.ts:182</a></li></ul></aside>
 <div style="margin-top: 64px"></div>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Constructors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="constructors">Constructors<a href="#constructors" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
@@ -430,12 +433,13 @@ the resolved credential as HTTP headers; see <a href="McpTool.html" class="tsd-k
 <ul class="tsd-parameter-list">
 <li><span><span class="tsd-kind-parameter">options</span>: <a href="../interfaces/McpToolsetOptions.html" class="tsd-signature-type tsd-kind-interface">McpToolsetOptions</a></span>
 <div class="tsd-comment tsd-typography"><p>The connection parameters, tool filter, prefixing options,
-and optional authentication configuration.</p>
+and optional authentication, confirmation, and header-provider
+configuration.</p>
 </div></li></ul></div>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">McpToolset</a></h4><aside class="tsd-sources">
 <p>Overrides <a href="BaseToolset.html">BaseToolset</a>.<a href="BaseToolset.html#constructor">constructor</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/mcp/mcp_toolset.ts#L163">core/src/tools/mcp/mcp_toolset.ts:163</a></li></ul></aside></div></li>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/tools/mcp/mcp_toolset.ts#L194">core/src/tools/mcp/mcp_toolset.ts:194</a></li></ul></aside></div></li>
 <li class="">
 <div class="tsd-signature tsd-anchor-link" id="constructormcptoolset-1"><span class="tsd-signature-keyword">new</span> <span class="tsd-kind-constructor-signature">McpToolset</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">connectionParams</span><span class="tsd-signature-symbol">:</span> <a href="../types/MCPConnectionParams.html" class="tsd-signature-type tsd-kind-type-alias">MCPConnectionParams</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">toolFilter</span><span class="tsd-signature-symbol">?:</span><br/>        <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><br/>        <span class="tsd-signature-symbol">|</span> (<span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">tool</span><span class="tsd-signature-symbol">:</span> <a href="BaseTool.html" class="tsd-signature-type tsd-kind-class">BaseTool</a><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">readonlyContext</span><span class="tsd-signature-symbol">?:</span> <a href="ReadonlyContext.html" class="tsd-signature-type tsd-kind-class">ReadonlyContext</a><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">boolean</span>)<span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">prefix</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="" class="tsd-signature-type tsd-kind-class">McpToolset</a><a href="#constructormcptoolset-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
@@ -455,7 +459,7 @@ predicate.</p>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">McpToolset</a></h4><aside class="tsd-sources">
 <p>Overrides <a href="BaseToolset.html">BaseToolset</a>.<a href="BaseToolset.html#constructor">constructor</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/mcp/mcp_toolset.ts#L170">core/src/tools/mcp/mcp_toolset.ts:170</a></li></ul></aside></div></li></ul></section></section></details>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/tools/mcp/mcp_toolset.ts#L201">core/src/tools/mcp/mcp_toolset.ts:201</a></li></ul></aside></div></li></ul></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="properties">Properties<a href="#properties" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -464,25 +468,25 @@ predicate.</p>
 <div class="tsd-signature"><span class="tsd-kind-property">&quot;[BASE_TOOLSET_SIGNATURE_SYMBOL]&quot;</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">true</span></div><aside class="tsd-sources">
 <p>Inherited from <a href="BaseToolset.html">BaseToolset</a>.<a href="BaseToolset.html#base_toolset_signature_symbol">[BASE_TOOLSET_SIGNATURE_SYMBOL]</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/base_toolset.ts#L130">core/src/tools/base_toolset.ts:130</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/tools/base_toolset.ts#L130">core/src/tools/base_toolset.ts:130</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="prefix"><code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>prefix</span><a href="#prefix" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">prefix</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span></div><aside class="tsd-sources">
 <p>Inherited from <a href="BaseToolset.html">BaseToolset</a>.<a href="BaseToolset.html#prefix">prefix</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/base_toolset.ts#L132">core/src/tools/base_toolset.ts:132</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/tools/base_toolset.ts#L132">core/src/tools/base_toolset.ts:132</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="toolfilter"><code class="tsd-tag">Readonly</code><span>tool<wbr/>Filter</span><a href="#toolfilter" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">toolFilter</span><span class="tsd-signature-symbol">:</span><br/>    <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><br/>    <span class="tsd-signature-symbol">|</span> (<span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">tool</span><span class="tsd-signature-symbol">:</span> <a href="BaseTool.html" class="tsd-signature-type tsd-kind-class">BaseTool</a><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">readonlyContext</span><span class="tsd-signature-symbol">?:</span> <a href="ReadonlyContext.html" class="tsd-signature-type tsd-kind-class">ReadonlyContext</a><span class="tsd-signature-symbol">)</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">boolean</span>)</div><aside class="tsd-sources">
 <p>Inherited from <a href="BaseToolset.html">BaseToolset</a>.<a href="BaseToolset.html#toolfilter">toolFilter</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/base_toolset.ts#L131">core/src/tools/base_toolset.ts:131</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/tools/base_toolset.ts#L131">core/src/tools/base_toolset.ts:131</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="toolnameprefix"><code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>tool<wbr/>Name<wbr/>Prefix</span><a href="#toolnameprefix" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">toolNamePrefix</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span></div><aside class="tsd-sources">
 <p>Inherited from <a href="BaseToolset.html">BaseToolset</a>.<a href="BaseToolset.html#toolnameprefix">toolNamePrefix</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/base_toolset.ts#L133">core/src/tools/base_toolset.ts:133</a></li></ul></aside></section></section></details>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/tools/base_toolset.ts#L133">core/src/tools/base_toolset.ts:133</a></li></ul></aside></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="methods">Methods<a href="#methods" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -502,7 +506,7 @@ resources are properly released to prevent leaks.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="BaseToolset.html">BaseToolset</a>.<a href="BaseToolset.html#close">close</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/mcp/mcp_toolset.ts#L311">core/src/tools/mcp/mcp_toolset.ts:311</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/tools/mcp/mcp_toolset.ts#L356">core/src/tools/mcp/mcp_toolset.ts:356</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="getresourceinfo"><span>get<wbr/>Resource<wbr/>Info</span><a href="#getresourceinfo" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -524,7 +528,7 @@ resources are properly released to prevent leaks.</p>
 <h4 class="tsd-anchor-link" id="throws">Throws<a href="#throws" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>If no resource with the given name is advertised by the server.</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/mcp/mcp_toolset.ts#L257">core/src/tools/mcp/mcp_toolset.ts:257</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/tools/mcp/mcp_toolset.ts#L302">core/src/tools/mcp/mcp_toolset.ts:302</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="gettools"><span>get<wbr/>Tools</span><a href="#gettools" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -544,7 +548,7 @@ not defined, all tools in the toolset are returned.</p>
 <aside class="tsd-sources">
 <p>Overrides <a href="BaseToolset.html">BaseToolset</a>.<a href="BaseToolset.html#gettools">getTools</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/mcp/mcp_toolset.ts#L200">core/src/tools/mcp/mcp_toolset.ts:200</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/tools/mcp/mcp_toolset.ts#L234">core/src/tools/mcp/mcp_toolset.ts:234</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="gettoolswithprefix"><span>get<wbr/>Tools<wbr/>With<wbr/>Prefix</span><a href="#gettoolswithprefix" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited">
@@ -566,7 +570,7 @@ when <a href="BaseToolset.html#toolnameprefix" class="tsd-kind-property">toolNam
 <aside class="tsd-sources">
 <p>Inherited from <a href="BaseToolset.html">BaseToolset</a>.<a href="BaseToolset.html#gettoolswithprefix">getToolsWithPrefix</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/base_toolset.ts#L184">core/src/tools/base_toolset.ts:184</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/tools/base_toolset.ts#L184">core/src/tools/base_toolset.ts:184</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-protected tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="istoolselected"><code class="tsd-tag">Protected</code><span>is<wbr/>Tool<wbr/>Selected</span><a href="#istoolselected" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-protected tsd-is-inherited">
@@ -588,7 +592,7 @@ when <a href="BaseToolset.html#toolnameprefix" class="tsd-kind-property">toolNam
 <aside class="tsd-sources">
 <p>Inherited from <a href="BaseToolset.html">BaseToolset</a>.<a href="BaseToolset.html#istoolselected">isToolSelected</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/base_toolset.ts#L213">core/src/tools/base_toolset.ts:213</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/tools/base_toolset.ts#L213">core/src/tools/base_toolset.ts:213</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="listresources"><span>list<wbr/>Resources</span><a href="#listresources" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -600,7 +604,7 @@ when <a href="BaseToolset.html#toolnameprefix" class="tsd-kind-property">toolNam
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">&gt;</span></h4><p>The resource names available on the server.</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/mcp/mcp_toolset.ts#L237">core/src/tools/mcp/mcp_toolset.ts:237</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/tools/mcp/mcp_toolset.ts#L282">core/src/tools/mcp/mcp_toolset.ts:282</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-inherited">
 <h3 class="tsd-anchor-link" id="processllmrequest"><span>process<wbr/>Llm<wbr/>Request</span><a href="#processllmrequest" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-inherited">
@@ -628,7 +632,7 @@ tool to the llm request.</li>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
 <p>Inherited from <a href="BaseToolset.html">BaseToolset</a>.<a href="BaseToolset.html#processllmrequest">processLlmRequest</a></p>
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/base_toolset.ts#L245">core/src/tools/base_toolset.ts:245</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/tools/base_toolset.ts#L245">core/src/tools/base_toolset.ts:245</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="readresource"><span>read<wbr/>Resource</span><a href="#readresource" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -653,7 +657,7 @@ by the server (never decoded and re-encoded).</p>
 <h4 class="tsd-anchor-link" id="throws-1">Throws<a href="#throws-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>If the resource is unknown or has no URI.</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/tools/mcp/mcp_toolset.ts#L289">core/src/tools/mcp/mcp_toolset.ts:289</a></li></ul></aside></div></li></ul></section></section></details></div>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/tools/mcp/mcp_toolset.ts#L334">core/src/tools/mcp/mcp_toolset.ts:334</a></li></ul></aside></div></li></ul></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-page-navigation">
@@ -664,7 +668,7 @@ by the server (never decoded and re-encoded).</p>
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Methods</summary>
 <div><a href="#close"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>close</span></a><a href="#getresourceinfo"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Resource<wbr/>Info</span></a><a href="#gettools"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Tools</span></a><a href="#gettoolswithprefix" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Tools<wbr/>With<wbr/>Prefix</span></a><a href="#istoolselected" class="tsd-is-protected tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>is<wbr/>Tool<wbr/>Selected</span></a><a href="#listresources"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>list<wbr/>Resources</span></a><a href="#processllmrequest" class="tsd-is-inherited"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>process<wbr/>Llm<wbr/>Request</span></a><a href="#readresource"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>read<wbr/>Resource</span></a></div></details></div></div>
 <div class="site-menu">
-<nav class="tsd-navigation"><a href="../index.html">ADK for TypeScript: API Reference - v2.6.0</a>
+<nav class="tsd-navigation"><a href="../index.html">ADK for TypeScript: API Reference - v2.7.0</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
 <li>Loading...</li></ul></nav></div></div></div>
 <div class="overlay"></div></body></html>
