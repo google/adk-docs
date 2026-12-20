@@ -58,6 +58,14 @@ snippets/graphs/routes/FunctionNode.kt
 snippets/graphs/routes/LoopEscalation.kt
 snippets/graphs/routes/NestedWorkflow.kt
 snippets/graphs/routes/Sequence.kt
+snippets/graphs/dynamic/CustomRunIds.kt
+snippets/graphs/dynamic/DataHandling.kt
+snippets/graphs/dynamic/GetStarted.kt
+snippets/graphs/dynamic/HumanInput.kt
+snippets/graphs/dynamic/LoopRoute.kt
+snippets/graphs/dynamic/Nodes.kt
+snippets/graphs/dynamic/ParallelRoute.kt
+snippets/graphs/dynamic/SequenceRoute.kt
 snippets/tools/built-in-tools/GoogleSearchAgentApp.kt
 snippets/tools/built-in-tools/CodeExecutionAgentApp.kt
 snippets/workflows/collaboration/CollaborationExample.kt

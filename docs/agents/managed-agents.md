@@ -7,8 +7,7 @@
 Managed agents let you use Google's first-party, out-of-the-box agents, backed
 by the Managed Agents API, from within your ADK flows. Managed agents are
 available through the [Gemini API](https://ai.google.dev/gemini-api/docs/agents)
-and [Agent
-Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents).
+and [Google Cloud](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents).
 The `ManagedAgent` class connects to a managed agent (such as the Antigravity
 agent) that runs in a specialized, server-side execution environment, so you get
 powerful built-in capabilities without managing sandboxes or writing client-side
@@ -67,16 +66,15 @@ you plan to use: obtain credentials and an `agent_id`.
     - Use an out-of-the-box agent ID, such as `antigravity-preview-09-2026`,
       which is used in the examples below.
 
-### Agent Platform backend
+### Google Cloud backend
 
-- **Authentication:** Agent Platform requires Google Cloud credentials. Follow
-  the [Agent Platform setup
+- **Authentication:** Google Cloud requires Google Cloud credentials. Follow
+  the [Google Cloud setup
   instructions](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents/create-manage#before-you-begin)
   to authenticate your local environment (for example, with `gcloud auth
   application-default login`).
 - **Location:** The Managed Agents API is served only from the `global`
-  location. `ManagedAgent` enforces a connection to `global` on the Agent
-  Platform backend.
+  location. `ManagedAgent` enforces a connection to `global` on the Google Cloud backend.
 - **Agent ID:** As with the Gemini API, you need an `agent_id`. Create one using
   the [Create and manage agents
   guide](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents/create-manage),
@@ -177,7 +175,7 @@ runs the tools remotely.
 - **Gemini API backend:** Server-side remote MCP requires the Gemini API
   backend with `GEMINI_API_KEY` configured (and without
   `GOOGLE_GENAI_USE_VERTEXAI` or `GOOGLE_GENAI_USE_ENTERPRISE` enabled). The
-  Agent Platform backend does not currently support server-side remote MCP.
+  Google Cloud backend does not currently support server-side remote MCP.
   Complete the [Gemini API backend](#gemini-api-backend) prerequisites before
   running the example below.
 - **Remotely reachable HTTPS endpoint:** The Managed Agents backend must reach
@@ -289,7 +287,7 @@ sample](https://github.com/google/adk-python/tree/main/contributing/samples/mana
 
 ## Limitations
 
-- **Location pinned (Agent Platform only):** For the Agent Platform backend, the
+- **Location pinned (Google Cloud only):** For the Google Cloud backend, the
   Managed Agents API is currently served only from the `global` location.
   Regional endpoints raise an error.
 - **Server-side tools only:** Client-executed tools (Python functions,
@@ -300,7 +298,7 @@ sample](https://github.com/google/adk-python/tree/main/contributing/samples/mana
 - **Streaming only:** The agent uses streaming interactions (`stream=True`).
   Background-polling execution and strictly non-streaming connections are not
   yet fully supported.
-- **Backend differences:** The Gemini API and Agent Platform backends currently
+- **Backend differences:** The Gemini API and Google Cloud backends currently
   exhibit slightly different behavioral patterns. Test against the specific
   backend you intend to use.
 
@@ -317,7 +315,7 @@ sample](https://github.com/google/adk-python/tree/main/contributing/samples/mana
   and [Managed Agent System
   Instruction](https://github.com/google/adk-python/tree/main/contributing/samples/managed_agent/system_instruction).
 - **Backend documentation:** [Gemini API
-  Agents](https://ai.google.dev/gemini-api/docs/agents) and [Agent Platform
+  Agents](https://ai.google.dev/gemini-api/docs/agents) and [Google Cloud
   Managed
   Agents](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents).
 - **Related ADK topics:** [Models for agents](/agents/models/), [Multi-agent
