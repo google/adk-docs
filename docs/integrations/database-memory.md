@@ -23,7 +23,7 @@ for production.
   past decisions across sessions so the agent can recall them on demand.
 - **Support and task agents**: Persist conversation history across tickets and
   devices, so context is available whenever the user returns.
-- **Self-hosted deployments**: When Vertex AI Memory Bank is not an option
+- **Self-hosted deployments**: When Agent Runtime Memory Bank is not an option
   (on-prem, air-gapped, non-GCP cloud), keep memory on the database you already
   use.
 - **Local development**: Drop in SQLite for zero-config persistent memory that
@@ -112,7 +112,7 @@ PostgreSQL, `LONGTEXT` on MySQL, and `TEXT` on SQLite.
 
 Retrieval uses the same keyword-extraction and matching approach as the
 in-memory and Firestore memory services in ADK. For embedding-based recall, pair
-this package with Vertex AI Memory Bank or a vector store.
+this package with Agent Runtime Memory Bank or a vector store.
 
 ## Resources
 

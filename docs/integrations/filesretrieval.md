@@ -21,7 +21,7 @@ to ground its answers in project-specific context.
 ## Use cases
 
 - **Codebase and Documentation Search**: Retrieve relevant functions, design notes and documentation from a local repository to answer technical questions.
-- **Local Knowledge Base Grounding**: Index internal markdown files, technical specifications, and guides straight from your own filesystem, without first loading them into a hosted document store. Document content is sent to the configured embedding model for indexing, so review the data handling terms for Google AI Studio or Agent Platform before indexing sensitive material.
+- **Local Knowledge Base Grounding**: Index internal markdown files, technical specifications, and guides straight from your own filesystem, without first loading them into a hosted document store. Document content is sent to the configured embedding model for indexing, so review the data handling terms for Google AI Studio or Google Cloud before indexing sensitive material.
 - **Context-Augmented Assistance**: Retrieve relevant domain-specific data from reports, logs, or text files to ground agent responses in verified source material.
 
 ## Prerequisites
@@ -32,7 +32,7 @@ The `FilesRetrieval` tool indexes documents with LlamaIndex, which ADK does not 
 pip install "google-adk[extensions]"
 ```
 
-Then configure credentials for either Google AI Studio or Agent Platform:
+Then configure credentials for either Google AI Studio or Google Cloud:
 
 === "Google AI Studio"
 
@@ -42,9 +42,9 @@ Then configure credentials for either Google AI Studio or Agent Platform:
     export GOOGLE_API_KEY="your-api-key"
     ```
 
-=== "Agent Platform"
+=== "Google Cloud"
 
-    Configure Agent Platform access with your Google Cloud credentials:
+    Configure Google Cloud access with your Google Cloud credentials:
 
     ```bash
     export GOOGLE_GENAI_USE_ENTERPRISE=TRUE

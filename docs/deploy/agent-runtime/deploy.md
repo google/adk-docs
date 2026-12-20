@@ -56,8 +56,8 @@ To deploy your agent to Agent Runtime, you need a Google Cloud project:
 
     <img src="/assets/project-id.png" alt="Google Cloud Project ID">
 
-4. **Enable Agent Platform in your project**
-    * To use Agent Runtime, you need to [enable the Agent Platform API](https://console.cloud.google.com/apis/library/aiplatform.googleapis.com). Click on the "Enable" button to enable the API. Once enabled, it
+4. **Enable the Gemini platform API in your project**
+    * To use Agent Runtime, you need to [enable the Gemini platform API](https://console.cloud.google.com/apis/library/aiplatform.googleapis.com). Click on the "Enable" button to enable the API. Once enabled, it
     should say "API Enabled".
 
 5. **Enable Cloud Resource Manager API in your project**
@@ -254,7 +254,7 @@ with the other values to use your agent on Agent Runtime.
 ## Using an agent on Agent Runtime
 
 Once you have completed deployment of your ADK project, you can query the agent
-using the Agent Platform SDK, Python requests library, or a REST API client. This
+using the Gemini platform SDK, Python requests library, or a REST API client. This
 section provides some information on what you need to interact with your agent
 and how to construct URLs to interact with your agent's REST API.
 
