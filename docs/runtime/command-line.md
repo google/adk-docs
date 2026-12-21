@@ -79,8 +79,8 @@ Use the following command to run your agent in the ADK command line interface:
     }
     ```
 
-    With your project `build.grade.kts` file configured like the
-    [Kotlin Quickstart](/get-started/kotlin.md#configure-project-and-dependencies),
+    With your project `build.gradle.kts` file configured like the
+    [Kotlin Quickstart](../get-started/kotlin.md#configure-project-and-dependencies),
     run the agent in interactive mode:
 
     ```shell
