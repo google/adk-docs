@@ -355,6 +355,24 @@ For Google MCP servers, authentication headers are automatically passed in.
     `https://*.googleapis.com` endpoint, the `Authorization` header that the
     registry client sets wins over one passed with `WithMCPHeaders`.
 
+    Since v2.12.0, `WithMCPToolNamePrefix(true)` exposes each tool as
+    `<prefix>_<tool>`. The prefix is the MCP server's display name, or its
+    resource name when the display name is empty, cleaned: each character other
+    than an ASCII letter, digit or underscore becomes `_`, runs of `_` collapse
+    to one, leading and trailing `_` are removed, and a leading digit gets a `_`
+    in front. A server named "Data MCP" exposes its `search` tool as
+    `Data_MCP_search`. Calls to the MCP server still use the original tool
+    name. The option applies to any registered MCP server, not only Google
+    ones. With the option on, a name that cleans to nothing makes `MCPToolset`
+    return an error. The prefix is off by default, so existing tool names don't
+    change. Python always adds it.
+
+    ```go
+    toolset, err := registry.MCPToolset(ctx, mcpServerName,
+    	agentregistry.WithMCPToolNamePrefix(true),
+    )
+    ```
+
 ## API Reference
 
 === "Python"
@@ -389,7 +407,9 @@ For Google MCP servers, authentication headers are automatically passed in.
     - `RemoteAgent(ctx, name, opts ...RemoteAgentOption)`: resolves a registered
       A2A agent into an `agent.Agent` usable as a sub-agent.
     - `MCPToolset(ctx, name, opts ...MCPToolsetOption)`: resolves a registered MCP
-      server into a `tool.Toolset`.
+      server into a `tool.Toolset`. Since v2.12.0, `WithMCPToolNamePrefix(true)`
+      prefixes its tool names with the server's cleaned display name (off by
+      default).
 
     The list options are `WithFilter`, `WithPageSize`, and `WithPageToken`. The
     `All*` iterators manage the page token themselves. A non-2xx response from the
@@ -440,6 +460,10 @@ For Google MCP servers, authentication headers are automatically passed in.
     Egress to the resolved endpoints is configured per call instead:
     `WithA2AHTTPClient` and `WithA2AHeaders` on `RemoteAgent`,
     `WithMCPHTTPClient` and `WithMCPHeaders` on `MCPToolset`.
+
+    Tool naming is also configured per call: since v2.12.0,
+    `WithMCPToolNamePrefix(on bool)` on `MCPToolset` chooses whether tool names
+    are prefixed. It is off by default, while Python always prefixes.
 
 ## Additional resources
 - [Sample Agent Code (Python)](https://github.com/google/adk-python/tree/main/contributing/samples/integrations/agent_registry_agent)
