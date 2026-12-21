@@ -7,8 +7,7 @@
 Managed agents let you use Google's first-party, out-of-the-box agents, backed
 by the Managed Agents API, from within your ADK flows. Managed agents are
 available through the [Gemini API](https://ai.google.dev/gemini-api/docs/agents)
-and [Agent
-Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents).
+and [Google Cloud](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents).
 The `ManagedAgent` class connects to a managed agent (such as the Antigravity
 agent) that runs in a specialized, server-side execution environment, so you get
 powerful built-in capabilities without managing sandboxes or writing client-side
@@ -64,19 +63,18 @@ you plan to use: obtain credentials and an `agent_id`.
 - **Agent ID:** You need an `agent_id` to connect to. You can either:
     - Create a new agent by following the [Gemini API Agents
       documentation](https://ai.google.dev/gemini-api/docs/agents).
-    - Use an out-of-the-box agent ID, such as `antigravity-preview-05-2026`,
+    - Use an out-of-the-box agent ID, such as `antigravity-preview-09-2026`,
       which is used in the examples below.
 
-### Agent Platform backend
+### Google Cloud backend
 
-- **Authentication:** Agent Platform requires Google Cloud credentials. Follow
-  the [Agent Platform setup
+- **Authentication:** Google Cloud requires Google Cloud credentials. Follow
+  the [Google Cloud setup
   instructions](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents/create-manage#before-you-begin)
   to authenticate your local environment (for example, with `gcloud auth
   application-default login`).
 - **Location:** The Managed Agents API is served only from the `global`
-  location. `ManagedAgent` enforces a connection to `global` on the Agent
-  Platform backend.
+  location. `ManagedAgent` enforces a connection to `global` on the Google Cloud backend.
 - **Agent ID:** As with the Gemini API, you need an `agent_id`. Create one using
   the [Create and manage agents
   guide](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents/create-manage),
@@ -98,7 +96,7 @@ server-side. Both run their tools in the managed environment
     from google.genai import types
 
     # Ensure you have the MANAGED_AGENT_ID and the proper environment config
-    _AGENT_ID = os.environ.get('MANAGED_AGENT_ID', 'antigravity-preview-05-2026')
+    _AGENT_ID = os.environ.get('MANAGED_AGENT_ID', 'antigravity-preview-09-2026')
 
     managed_search_agent = ManagedAgent(
         name='managed_search_agent',
@@ -154,9 +152,142 @@ Response text appears in both the local ADK events and the remote interaction
 history, but ADK stores only the IDs it needs to recover and reuse the remote
 state; it never re-sends prior turns.
 
+## Connect to a remote MCP server
+
+In ADK Python, you connect a `ManagedAgent` to a remote Model Context Protocol
+(MCP) server using the `RemoteMcpServer` class. Unlike `McpToolset` for
+standard ADK agents, which connect and execute tools from your local ADK process,
+`RemoteMcpServer` delegates execution to the Managed Agents backend. The ADK agent
+resolves any headers and sends the server URL, headers, and optional tool
+allowlist to the backend, which opens the MCP session over Streamable HTTP and
+runs the tools remotely.
+
+!!! note "When to use `RemoteMcpServer` vs. `McpToolset`"
+
+    Use `RemoteMcpServer` with `ManagedAgent` when you want the Managed Agents
+    backend to connect to and execute tools on a remotely hosted MCP server over
+    HTTPS. If you are using `LlmAgent`, or if you need to connect to a local MCP
+    server (such as `stdio` or `localhost`), use `LlmAgent` with `McpToolset`
+    instead.
+
+### Requirements
+
+- **Gemini API backend:** Server-side remote MCP requires the Gemini API
+  backend with `GEMINI_API_KEY` configured (and without
+  `GOOGLE_GENAI_USE_VERTEXAI` or `GOOGLE_GENAI_USE_ENTERPRISE` enabled). The
+  Google Cloud backend does not currently support server-side remote MCP.
+  Complete the [Gemini API backend](#gemini-api-backend) prerequisites before
+  running the example below.
+- **Remotely reachable HTTPS endpoint:** The Managed Agents backend must reach
+  your MCP server over HTTPS. The backend cannot connect to local `stdio`
+  commands, such as `npx` or `python3`, or to `localhost` URLs.
+
+### Configure `RemoteMcpServer` with dynamic headers
+
+Pass one or more `RemoteMcpServer` instances in the `tools` list of a
+`ManagedAgent`. Set `name` to a unique server label matching lowercase 
+alphanumeric characters, underscores, and hyphens, regular expression `^[a-z0-9_-]+$`
+(lowercase alphanumeric characters, underscores, and hyphens), as required by
+the Gemini API backend. Use `header_provider` to generate authentication
+headers at runtime rather than hardcoding credentials at startup.
+
+ADK invokes the `header_provider` callback once per turn during tool
+resolution. The callback accepts a `ReadonlyContext` object (for reading
+per-user credentials from `ctx.state`), and it can also read from environment
+variables or a secret manager before returning a dictionary of headers
+synchronously or asynchronously. This callback follows the same contract as
+`McpToolset.header_provider`.
+
+This example connects a `ManagedAgent` to Maps Experience agent tools, formerly
+Maps Grounding Lite, and injects an API key on every turn:
+
+=== "Python"
+
+    ```python
+    import os
+    from google.adk.agents import ManagedAgent
+    from google.adk.agents.readonly_context import ReadonlyContext
+    from google.adk.tools import RemoteMcpServer
+
+    MAPS_MCP_URL = 'https://mapstools.googleapis.com/mcp'
+
+
+    def get_maps_headers(ctx: ReadonlyContext) -> dict[str, str]:
+      """Mint authentication headers at request time."""
+      api_key = os.environ.get('GOOGLE_MAPS_API_KEY')
+      if not api_key:
+        raise ValueError('Set GOOGLE_MAPS_API_KEY before running the agent.')
+      return {'X-Goog-Api-Key': api_key}
+
+
+    root_agent = ManagedAgent(
+        name='managed_maps_agent',
+        agent_id=os.environ.get(
+            'MANAGED_AGENT_ID', 'antigravity-preview-09-2026'
+        ),
+        tools=[
+            RemoteMcpServer(
+                name='maps_grounding_lite',
+                url=MAPS_MCP_URL,
+                header_provider=get_maps_headers,
+                allowed_tools=['search_places', 'lookup_weather'],
+            )
+        ],
+    )
+    ```
+
+!!! tip "Static headers and tool scoping"
+
+    Set the `headers` field for static HTTP headers that do not rotate between
+    turns. If you configure both `headers` and `header_provider`, ADK
+    merges both dictionaries on every turn, and `header_provider` overrides
+    matching keys in `headers`. Set the `allowed_tools` field to expose only
+    specific tools from the remote server. For full field definitions, see the
+    [`RemoteMcpServer` API
+    reference](https://adk.dev/api-reference/python/google-adk.html#google.adk.tools.RemoteMcpServer).
+
+### Run the example
+
+These steps set up your API keys and start `managed_maps_agent` locally in ADK
+Web. When you finish, you can send location-based prompts to the agent and get
+answers from the Google Maps remote MCP server.
+
+1. Enable [Maps Experience agent
+   tools](https://developers.google.com/maps/ai/maps-experience-agent-tools)
+   (formerly Maps Grounding Lite) on your Google Cloud project and obtain an
+   API key.
+2. Save the code above in a new agent folder, such as
+   `./managed_maps_agent/agent.py`, alongside a
+   `./managed_maps_agent/__init__.py` file containing:
+
+    ```python
+    from . import agent
+    ```
+
+3. Export the required environment variables (optionally set
+   `MANAGED_AGENT_ID` to override the default `antigravity-preview-09-2026`
+   agent ID):
+
+    ```bash
+    export GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
+    export GOOGLE_MAPS_API_KEY="YOUR_MAPS_API_KEY"
+    ```
+
+4. From the parent directory of `managed_maps_agent/`, start ADK Web:
+
+    ```bash
+    adk web
+    ```
+
+5. Select `managed_maps_agent` and send a prompt that calls the remote MCP
+   server, such as *"Find a few coffee shops near Golden Gate Park."*
+
+For a complete runnable example, see the [Managed Agent Remote MCP
+sample](https://github.com/google/adk-python/tree/main/contributing/samples/managed_agent/remote_mcp).
+
 ## Limitations
 
-- **Location pinned (Agent Platform only):** For the Agent Platform backend, the
+- **Location pinned (Google Cloud only):** For the Google Cloud backend, the
   Managed Agents API is currently served only from the `global` location.
   Regional endpoints raise an error.
 - **Server-side tools only:** Client-executed tools (Python functions,
@@ -167,7 +298,7 @@ state; it never re-sends prior turns.
 - **Streaming only:** The agent uses streaming interactions (`stream=True`).
   Background-polling execution and strictly non-streaming connections are not
   yet fully supported.
-- **Backend differences:** The Gemini API and Agent Platform backends currently
+- **Backend differences:** The Gemini API and Google Cloud backends currently
   exhibit slightly different behavioral patterns. Test against the specific
   backend you intend to use.
 
@@ -184,7 +315,7 @@ state; it never re-sends prior turns.
   and [Managed Agent System
   Instruction](https://github.com/google/adk-python/tree/main/contributing/samples/managed_agent/system_instruction).
 - **Backend documentation:** [Gemini API
-  Agents](https://ai.google.dev/gemini-api/docs/agents) and [Agent Platform
+  Agents](https://ai.google.dev/gemini-api/docs/agents) and [Google Cloud
   Managed
   Agents](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents).
 - **Related ADK topics:** [Models for agents](/agents/models/), [Multi-agent

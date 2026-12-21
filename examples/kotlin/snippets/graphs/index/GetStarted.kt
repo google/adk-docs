@@ -19,13 +19,10 @@
 // a second agent reports it, and a final function appends a completion message.
 
 // --8<-- [start:get-started]
-@file:OptIn(ExperimentalWorkflowApi::class)
-
 package com.google.adk.kt.examples.graphs.getstarted
 
 import com.google.adk.kt.agents.Instruction
 import com.google.adk.kt.agents.LlmAgent
-import com.google.adk.kt.annotations.ExperimentalWorkflowApi
 import com.google.adk.kt.models.Gemini
 import com.google.adk.kt.types.Content
 import com.google.adk.kt.types.Role
