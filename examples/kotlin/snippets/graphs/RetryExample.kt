@@ -14,12 +14,9 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalWorkflowApi::class)
-
 package com.google.adk.kt.examples.graphs
 
 // --8<-- [start:get-started]
-import com.google.adk.kt.annotations.ExperimentalWorkflowApi
 import com.google.adk.kt.types.Content
 import com.google.adk.kt.types.Role
 import com.google.adk.kt.workflow.NodeConfig
