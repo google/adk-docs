@@ -1,19 +1,13 @@
 # Build a live streaming agent with Kotlin
 
 <div class="language-support-tag">
-    <span class="lst-supported">Supported in ADK</span><span class="lst-kotlin">Kotlin v1.6.0</span><span class="lst-preview">Experimental</span>
+    <span class="lst-supported">Supported in ADK</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 In this quickstart, you build a live streaming agent with ADK Kotlin and hold
 a real-time, bidirectional voice conversation with it. You set up a
 Gradle project, define a Google Search agent with `GoogleSearchTool`, and run
 the agent in the ADK web interface with `AdkDevServer`.
-
-!!! example "Experimental for Kotlin"
-
-    The live streaming API in ADK Kotlin is an experimental release. 
-    It may change in future releases and is not recommended for production
-    use.
 
 ## Supported models for voice streaming {#supported-models}
 
@@ -22,7 +16,7 @@ Find the supported **model IDs** in the documentation:
 
 - [Supported models for live agents](../models.md)
 - [Google AI Studio: Gemini Live API](https://ai.google.dev/gemini-api/docs/models#audio-models)
-- [Google Cloud Agent Platform: Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api)
+- [Google Cloud: Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api)
 
 ## Set up your environment and install ADK {#setup-environment-install-adk}
 
@@ -71,8 +65,8 @@ repositories {
 }
 
 dependencies {
-    implementation("com.google.adk:google-adk-kotlin-core:1.6.0")
-    implementation("com.google.adk:google-adk-kotlin-webserver:1.6.0")
+    implementation("com.google.adk:google-adk-kotlin-core:2.2.0")
+    implementation("com.google.adk:google-adk-kotlin-webserver:2.2.0")
 }
 
 kotlin {
@@ -162,7 +156,7 @@ fun main() {
 
 ## Set up the platform {#set-up-the-platform}
 
-Choose either Google AI Studio or Google Cloud Agent Platform to run the agent:
+Choose either Google AI Studio or Google Cloud to run the agent:
 
 === "Gemini - Google AI Studio"
     1. Get an API key from [Google AI Studio](https://aistudio.google.com/apikey).
@@ -188,7 +182,7 @@ Choose either Google AI Studio or Google Cloud Agent Platform to run the agent:
 
     3. Replace `PASTE_YOUR_ACTUAL_API_KEY_HERE` with your actual API key.
 
-=== "Gemini - Google Cloud Agent Platform"
+=== "Gemini - Google Cloud"
     1. Prepare a Google Cloud account and project. For details on connecting
        ADK agents with Google Cloud, see [Connect to Google Cloud](/get-started/google-cloud/).
     2. Open the **`.env`** file, or create **`.env.ps1`** on Windows
@@ -218,7 +212,7 @@ Choose either Google AI Studio or Google Cloud Agent Platform to run the agent:
         the `global` endpoint.
 
 For more information on connecting to Google Cloud from ADK agents, see
-[Connect to Google Cloud and Agent Platform](/get-started/google-cloud/).
+[Connect to Google Cloud](/get-started/google-cloud/).
 
 ## Run agent with ADK Web {#test-with-adk-web}
 
@@ -274,12 +268,11 @@ Stop the server by pressing `Ctrl-C` in the terminal.
 
 ## Next steps: build a custom streaming application
 
-To build a custom live streaming application in ADK Kotlin, opt in with
-`@OptIn(ExperimentalLiveApi::class)` and call `runner.runLive()` with a
-`LiveRequestQueue` and a `RunConfig` that carries your `LiveRunConfig`
-settings, such as `RunConfig(live = LiveRunConfig(...))`. For a complete Kotlin
-microphone and speaker example, see
-[`LiveAgentDemo.kt`](https://github.com/google/adk-kotlin/blob/v1.6.0/examples/src/main/kotlin/com/google/adk/kt/examples/live/LiveAgentDemo.kt)
+To build a custom live streaming application in ADK Kotlin, call
+`runner.runLive()` with a `LiveRequestQueue` and a `RunConfig` that carries
+your `LiveRunConfig` settings, such as `RunConfig(live = LiveRunConfig(...))`.
+For a complete Kotlin microphone and speaker example, see
+[`LiveAgentDemo.kt`](https://github.com/google/adk-kotlin/blob/main/examples/src/main/kotlin/com/google/adk/kt/examples/live/LiveAgentDemo.kt)
 in the `google/adk-kotlin` repository.
 
 To learn more about live agent concepts and server design, see the following
