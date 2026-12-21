@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalWorkflowApi::class)
-
 package com.google.adk.kt.examples.graphs.routes
 
 // A loop is a BACK-EDGE in the graph: a downstream node routes back to an
@@ -28,7 +26,6 @@ package com.google.adk.kt.examples.graphs.routes
 //                          critic --DONE--> finalize
 
 // --8<-- [start:loop-escalation]
-import com.google.adk.kt.annotations.ExperimentalWorkflowApi
 import com.google.adk.kt.workflow.Route
 import com.google.adk.kt.workflow.Start
 import com.google.adk.kt.workflow.node
