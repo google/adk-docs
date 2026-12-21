@@ -20,11 +20,8 @@
 // category, the router emits a list of routes, and every matching branch runs.
 
 // --8<-- [start:process-pipeline]
-@file:OptIn(ExperimentalWorkflowApi::class)
-
 package com.google.adk.kt.examples.graphs.index.processpipeline
 
-import com.google.adk.kt.annotations.ExperimentalWorkflowApi
 import com.google.adk.kt.agents.Instruction
 import com.google.adk.kt.agents.LlmAgent
 import com.google.adk.kt.models.Gemini
