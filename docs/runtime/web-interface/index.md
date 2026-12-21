@@ -213,7 +213,7 @@ web interface.
     | `host` | Host binding address (`AdkServerConfig.DEFAULT_HOST`) | `127.0.0.1` |
     | `sessionService` | Session storage implementation (for example, `InMemorySessionService`) | Required (`InMemorySessionService` via `inMemory()`) |
     | `artifactService` | Artifact storage implementation (for example, `InMemoryArtifactService`) | Required (`InMemoryArtifactService` via `inMemory()`) |
-    | `appLoader` | Loader supplying the `App` instances to serve (for example, `InMemoryAppLoader`) | Required (set one of `appLoader` or deprecated `agentLoader`) |
+    | `appLoader` | Loader supplying the `App` instances to serve (for example, `InMemoryAppLoader`) | Required (`InMemoryAppLoader` via `inMemory()`) |
     | `captureMessageContent` | Record prompt and response content in telemetry spans so the Dev UI trace view can display them (for local development only) | `false` |
     | `webUiEnabled` | Whether to mount the Development UI. Overridden by the `adk.web.ui.enabled` JVM system property (`true`/`false`) | `true` for `AdkDevServer` |
     | `allowOrigins` | Cross-origin browser origins allowed in addition to same-origin requests (literal origins, `"*"`, or `"regex:<pattern>"`). Avoid `"*"` outside trusted local development | `emptyList()` |
