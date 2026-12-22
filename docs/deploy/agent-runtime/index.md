@@ -4,7 +4,7 @@
     <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python</span><span class="lst-go">Go v1.2.0</span>
 </div>
 
-Google Cloud Agent Platform
+Google Cloud
 [Agent Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview)
 is a set of modular services that help developers scale and govern agents in
 production. Agent Runtime enables you to deploy agents in production
@@ -27,7 +27,7 @@ purposes:
     Follow this accelerated deployment path to set up a fully configured Google
     Cloud environment with CI/CD, infrastructure-as-code, and deployment pipelines
     for your ADK agent. You need a Google Cloud project with billing enabled.
-    Agents CLI in Agent Platform helps you deploy ADK projects quickly and it
+    Agents CLI in Google Cloud helps you deploy ADK projects quickly and it
     includes advanced service configurations that extend the core capabilities of
     Agent Runtime for more mature use cases.
 

@@ -1,7 +1,7 @@
 # Use the Command Line
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.1.0</span><span class="lst-java">Java v0.1.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
 ADK provides an interactive terminal interface for testing your agents. This is
@@ -63,6 +63,30 @@ Use the following command to run your agent in the ADK command line interface:
     mvn compile exec:java -Dexec.mainClass="com.example.agent.AgentCliRunner"
     ```
 
+=== "Kotlin"
+
+    In Kotlin, the command-line interface is not a standalone `adk` tool.
+    Instead, pass your agent to `ReplRunner` in your entry point:
+
+    ```kotlin title="Main.kt"
+    package com.example.agent
+
+    import com.google.adk.kt.runners.ReplRunner
+
+    fun main() {
+        // ... build your agent, rootAgent ...
+        ReplRunner(rootAgent).start()
+    }
+    ```
+
+    With your project `build.gradle.kts` file configured like the
+    [Kotlin Quickstart](../get-started/kotlin.md#configure-project-and-dependencies),
+    run the agent in interactive mode:
+
+    ```shell
+    gradle run -q --console=plain
+    ```
+
 This starts an interactive session where you can type queries and see agent
 responses directly in your terminal.
 
@@ -72,7 +96,6 @@ responses directly in your terminal.
     Running agent my_agent, type exit to exit.
     [user]: What's the weather in New York?
     [my_agent]: The weather in New York is sunny with a temperature of 25°C.
-    [user]: exit
     ```
 
 === "TypeScript"
@@ -81,7 +104,6 @@ responses directly in your terminal.
     Running agent my_agent, type exit to exit.
     [user]: What's the weather in New York?
     [my_agent]: The weather in New York is sunny with a temperature of 25°C.
-    [user]: exit
     ```
 
 === "Go"
@@ -90,11 +112,7 @@ responses directly in your terminal.
     User -> What's the weather in New York?
 
     Agent -> The weather in New York is sunny with a temperature of 25°C.
-
-    User ->
     ```
-
-    To exit, press **Ctrl+C** or send EOF (**Ctrl+D**).
 
 === "Java"
 
@@ -102,7 +120,16 @@ responses directly in your terminal.
     Running agent my_agent, type exit to exit.
     [user]: What's the weather in New York?
     [my_agent]: The weather in New York is sunny with a temperature of 25°C.
-    [user]: exit
+    ```
+
+=== "Kotlin"
+
+    ```shell
+    Agent my_agent is ready. Type 'exit' to quit.
+
+    You > What's the weather in New York?
+
+    my_agent > The weather in New York is sunny with a temperature of 25°C.
     ```
 
 ## Session options

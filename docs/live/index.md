@@ -1,7 +1,7 @@
 # Live and voice agents
 
 <div class="language-support-tag">
-    <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.5.0</span><span class="lst-java">Java v0.2.0</span><span class="lst-kotlin">Kotlin v1.6.0</span><span class="lst-preview">Experimental</span>
+    <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.5.0</span><span class="lst-java">Java v0.2.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 ADK is the framework for building live and voice agents. A live agent holds an open, two-way
@@ -41,6 +41,7 @@ model, or chain speech-to-text, any text LLM, and text-to-speech in a [cascaded 
 
     - [Start here](get-started/index.md) — pick a language and build one
     - Jump straight to [Python](get-started/streaming-python.md),
+      [Go](get-started/streaming-go.md),
       [Java](get-started/streaming-java.md), or
       [Kotlin](get-started/streaming-kotlin.md)
     - [Choose an architecture](architectures/index.md): [speech-to-speech](architectures/speech-to-speech.md) or [cascade](architectures/cascade.md)
@@ -107,7 +108,7 @@ write agent behavior instead of streaming infrastructure.
 | Reconnection | Manual | [Automatic session resumption](sessions.md#session-resumption) |
 | Events | Custom structures | [Unified event model](events.md) |
 | Async coordination | Manual | [`LiveRequestQueue` + `run_live()`](sessions.md) |
-| Session persistence | Manual | [SQL, Agent Platform, in-memory](../sessions/index.md) |
+| Session persistence | Manual | [SQL, Google Cloud, in-memory](../sessions/index.md) |
 | Multi-agent | Not available | [Workflows, sub-agents, transfer](workflows.md) |
 
 ## Demos and resources
