@@ -47,7 +47,7 @@
             </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
         </button>
         <div class="navigation-controls--break ui-kit_mobile-only"></div>
-        <div class="library-version" id="library-version">2.1.0
+        <div class="library-version" id="library-version">2.2.0
         </div>
         <div class="navigation-controls">
         <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
@@ -104,7 +104,7 @@
     <h1 class="cover"><span>Tool</span><wbr><span>Call</span><wbr><span><span>Run</span></span></h1>
     <div class="platform-hinted  with-platform-tabs" data-platform-hinted="data-platform-hinted">
       <div class="platform-bookmarks-row" data-toggle-list="data-toggle-list"><button class="platform-bookmark" data-filterable-current=":google-adk-kotlin-core/commonMain" data-filterable-set=":google-adk-kotlin-core/commonMain" data-active="" data-toggle=":google-adk-kotlin-core/commonMain">common</button></div>
-<div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-core/commonMain"><div class="symbol monospace"><span class="token keyword">class </span><a href="index.html">ToolCallRun</a></div><p class="paragraph">A node run that a tool call started outside a node activation. Its history leaves out the non-compaction events with no node path or at <a href="../../../google-adk-kotlin-core/com.google.adk.kt.agents/-tool-call-run/--root--.html">callerPath</a> recorded after <a href="../../../google-adk-kotlin-core/com.google.adk.kt.agents/-tool-call-run/--root--.html">cutoffEventId</a>, or all of them if it is <code class="lang-kotlin">null</code>, and likewise for each <a href="../../../google-adk-kotlin-core/com.google.adk.kt.agents/-tool-call-run/--root--.html">outer</a> run. The type is public only because it is a <a href="../-context-framework-data/index.html">ContextFrameworkData</a> property type; its constructor and members are non-public.</p></div>    </div>
+<div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-core/commonMain"><div class="symbol monospace"><span class="token keyword">class </span><a href="index.html">ToolCallRun</a></div><p class="paragraph">A node run that a tool call started, whose history leaves out what its caller recorded after <a href="../../../google-adk-kotlin-core/com.google.adk.kt.agents/-tool-call-run/--root--.html">cutoffEventId</a> (or all of it if <code class="lang-kotlin">null</code>): the unscoped or <a href="../../../google-adk-kotlin-core/com.google.adk.kt.agents/-tool-call-run/--root--.html">callerScope</a> events with no node path or at <a href="../../../google-adk-kotlin-core/com.google.adk.kt.agents/-tool-call-run/--root--.html">callerPath</a>, for each <a href="../../../google-adk-kotlin-core/com.google.adk.kt.agents/-tool-call-run/--root--.html">outer</a> run too, but not compaction summaries or the user's answers to the run's own calls. The type is public only because it is a <a href="../-context-framework-data/index.html">ContextFrameworkData</a> property type; its constructor and members are non-public.</p></div>    </div>
   </div>
   <div class="tabbedcontent">
     <div class="tabs-section" tabs-section="tabs-section"></div>
