@@ -14,8 +14,8 @@ catalog_tags: ["search"]
 The [TinyFish ADK package](https://pypi.org/project/tinyfish-adk/) gives your
 ADK agent web search and page fetching through [TinyFish](https://tinyfish.ai).
 Your agent can search the web for current information, then read the pages it
-finds as clean Markdown, HTML, or JSON. The same package also includes tools
-for running a TinyFish web agent in a remote browser when a task needs clicks,
+finds as clean Markdown or HTML. The same package also includes tools for
+running a TinyFish web agent in a remote browser when a task needs clicks,
 forms, or multi-step navigation.
 
 ADK wraps each of these functions as a
@@ -95,7 +95,7 @@ root_agent = Agent(
 Tool | Description
 ---- | -----------
 `tinyfish_search` | Search the web and return structured results, with optional location and language
-`tinyfish_fetch` | Fetch one to ten URLs and return clean content as Markdown, HTML, or JSON
+`tinyfish_fetch` | Fetch one to ten URLs and return clean content as Markdown or HTML
 `tinyfish_web_agent` | Run a web agent on a URL with a natural language goal and wait for the result
 `tinyfish_queue_run` | Start a web agent run in the background and return a run ID
 `tinyfish_get_run` | Get the status and result of a web agent run
@@ -113,7 +113,7 @@ Tool | Argument | Description
 ---- | -------- | -----------
 `tinyfish_search` | `location` | Country code to scope results to, such as `US`
 `tinyfish_search` | `language` | Language code for results, such as `en`
-`tinyfish_fetch` | `format` | Output format: `markdown` (default), `html`, or `json`
+`tinyfish_fetch` | `format` | Output format: `markdown` (default) or `html`
 `tinyfish_fetch` | `links` | Include links extracted from each page
 `tinyfish_fetch` | `image_links` | Include image links extracted from each page
 `tinyfish_web_agent`, `tinyfish_queue_run` | `browser_profile` | Browser profile: `lite` (default) or `stealth`
