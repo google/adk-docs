@@ -3,7 +3,7 @@
 <div class="language-support-tag">
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v1.14.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.3.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
-
+ 
 Some agent workflows require confirmation for decision making, verification,
 security, or general oversight. In these cases, you want to get a response from
 a human or supervising system before proceeding with a workflow. The *Tool
