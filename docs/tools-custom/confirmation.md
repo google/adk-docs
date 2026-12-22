@@ -242,6 +242,12 @@ confirmation is obtained. After confirmation is received, you can access the
 confirmation response in the `tool_confirmation.payload` object and then proceed
 with the execution of the workflow.
 
+In Python, calling `tool_context.request_confirmation()` does not suspend
+or exit the function. It records the confirmation request, and the code
+after it continues to run. Return immediately after calling it, before
+performing any external side effect, such as sending an email, making a
+payment, or writing to a database.
+
 The following code shows an example implementation for a tool that processes
 time off requests for an employee:
 
