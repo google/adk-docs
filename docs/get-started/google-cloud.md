@@ -1,15 +1,14 @@
-# Connect to Google Cloud and Agent Platform
+# Connect to Google Cloud
 
 This guide explains how to connect and authenticate your ADK agents with
-Google Cloud Platform (GCP) services, models running on Google Cloud Agent
-Platform, and Agent Platform services.
+Google Cloud Platform (GCP) services and models running on Google Cloud.
 
-## Setup Google Cloud Agent Platform
+## Setup Google Cloud
 
-Before attempting to connect an agent with Google Cloud or Agent Platform
+Before attempting to connect an agent with Google Cloud
 services, make sure you have completed the following prerequisites:
 
-*  Google Cloud Project with the **Agent Platform API** (`aiplatform.googleapis.com`) enabled.
+*  Google Cloud Project with the **Gemini platform API** (`aiplatform.googleapis.com`) enabled.
 *  Install the [gcloud CLI](https://cloud.google.com/sdk/docs/install) tool.
 
 ## Google Cloud authentication options
@@ -43,7 +42,7 @@ local development environments.
     ```bash
     gcloud auth application-default login
     ```
-2.  Set your environment variables to enable Agent Platform and specify your
+2.  Set your environment variables to enable Google Cloud and specify your
     project details:
 
     === ".env file"
@@ -67,7 +66,7 @@ local development environments.
 
     These variable names are equivalent and do the same thing.
     If you set `GOOGLE_GENAI_USE_ENTERPRISE` and your agent
-    does not connect to Agent Platform, you're on an older ADK version. Use
+    does not connect to Google Cloud, you're on an older ADK version. Use
     `GOOGLE_GENAI_USE_VERTEXAI` instead, or update to a newer version of ADK.
 
 ### Service account for production {#service-account}
@@ -95,7 +94,7 @@ connection authentication:
     Instead of the key file, you can also authenticate the service account using
     [Workload Identity](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/workload-identity).
 
-### Agent Platform express mode for testing {#express-mode}
+### Google Cloud express mode for testing {#express-mode}
 
 Express Mode offers a simplified, API-key-based setup for prototyping without full gcloud authentication.
 
@@ -119,20 +118,20 @@ Express Mode offers a simplified, API-key-based setup for prototyping without fu
 
 ## Google Cloud hosted models
 
-Google Cloud Agent Platform hosts a wide array of AI models you can connect to
+Google Cloud hosts a wide array of AI models you can connect to
 your ADK agents, including Gemini models, third-party AI models, open weight
 models, and models custom-tuned for your organization. Once you have connected
-your ADK agent to Google Cloud and Agent Platform, you have access to AI models
+your ADK agent to Google Cloud, you have access to AI models
 to fit your application requirements. Check out these resources to explore and
 find the model that's right for your project:
 
 *   Get more information about using [Gemini models](/agents/models/google-gemini/)
     with ADK agents.
 *   Explore third party and custom model options in
-    [Agent Platform hosted models](/agents/models/agent-platform/)
+    [Google Cloud hosted models](/agents/models/agent-platform/)
     for use with ADK agents.
 *   Find available models and model IDs from Google Cloud in the
-    [Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models)
+    [Google Cloud](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models)
     documentation.
 
 ## Additional Google Cloud services connections

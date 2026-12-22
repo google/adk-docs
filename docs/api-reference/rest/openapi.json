@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ADK REST API Reference",
-    "version": "2.16.0"
+    "version": "2.17.0"
   },
   "paths": {
     "/health": {
@@ -3722,7 +3722,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "FileSearch",
-        "description": "The FileSearch tool that retrieves knowledge from Semantic Retrieval corpora.\n\nFiles are imported to Semantic Retrieval corpora using the ImportFile API.\nThis data type is not supported in Vertex AI."
+        "description": "The FileSearch tool that retrieves knowledge from Semantic Retrieval corpora.\n\nFiles are imported to Semantic Retrieval corpora using the ImportFile API.\nThis data type is not supported in Gemini platform."
       },
       "FinalizeAgentIdentityCredentialsRequest": {
         "properties": {
@@ -3953,7 +3953,7 @@
               }
             ],
             "title": "Willcontinue",
-            "description": "Optional. Signals that function call continues, and more responses will be returned, turning the function call into a generator. Is only applicable to NON_BLOCKING function calls, is ignored otherwise. If set to false, future responses will not be considered. It is allowed to return empty `response` with `will_continue=False` to signal that the function call is finished. This may still trigger the model generation. To avoid triggering the generation and finish the function call, additionally set `scheduling` to `SILENT`. This field is not supported in Vertex AI."
+            "description": "Optional. Signals that function call continues, and more responses will be returned, turning the function call into a generator. Is only applicable to NON_BLOCKING function calls, is ignored otherwise. If set to false, future responses will not be considered. It is allowed to return empty `response` with `will_continue=False` to signal that the function call is finished. This may still trigger the model generation. To avoid triggering the generation and finish the function call, additionally set `scheduling` to `SILENT`. This field is not supported in Gemini platform."
           },
           "scheduling": {
             "anyOf": [
@@ -4147,7 +4147,7 @@
                 "type": "null"
               }
             ],
-            "description": "Optional. Processes this part's media for understanding. Only meaningful for video parts (`inline_data` or `file_data` with video mime). Non-video parts ignore this field."
+            "description": "Optional. The strategy used by the model to process this part's media. This field is only meaningful for video parts (`inline_data` or `file_data` with a video MIME type). Non-video parts ignore this field."
           },
           "mediaResolution": {
             "anyOf": [
@@ -4169,7 +4169,7 @@
                 "type": "null"
               }
             ],
-            "description": "Video metadata. The metadata should only be specified while the\n      video data is presented in inline_data or file_data."
+            "description": "Optional. Video metadata. The metadata should only be specified while the video data is presented in inline_data or file_data."
           },
           "documentMetadata": {
             "anyOf": [
@@ -4180,7 +4180,7 @@
                 "type": "null"
               }
             ],
-            "description": "Document metadata. The metadata should only be specified while the\n      document data is presented in inline_data or file_data."
+            "description": "Optional. Document metadata. The metadata should only be specified while the document data is presented in inline_data or file_data."
           },
           "spreadsheetMetadata": {
             "anyOf": [
@@ -4191,7 +4191,7 @@
                 "type": "null"
               }
             ],
-            "description": "Spreadsheet metadata. The metadata should only be specified while\n      the spreadsheet data is presented in inline_data or file_data."
+            "description": "Optional. Spreadsheet metadata. The metadata should only be specified while the spreadsheet data is presented in inline_data or file_data."
           },
           "audioMetadata": {
             "anyOf": [
@@ -4202,7 +4202,7 @@
                 "type": "null"
               }
             ],
-            "description": "Audio metadata. The metadata should only be specified while the\n      audio data is presented in inline_data or file_data."
+            "description": "Optional. Audio metadata. The metadata should only be specified while the audio data is presented in inline_data or file_data."
           }
         },
         "additionalProperties": false,
@@ -4365,12 +4365,23 @@
               }
             ],
             "description": "Output only. The traffic type for this request."
+          },
+          "serviceTier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ServiceTier-Output"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Output only. Service tier of the request."
           }
         },
         "additionalProperties": false,
         "type": "object",
         "title": "GenerateContentResponseUsageMetadata",
-        "description": "Usage metadata about the content generation request and response.\n\nThis message provides a detailed breakdown of token usage and other relevant\nmetrics. This data type is not supported in Gemini API."
+        "description": "Usage metadata about the content generation request and response."
       },
       "GoogleMaps": {
         "properties": {
@@ -4395,7 +4406,7 @@
               }
             ],
             "title": "Enablewidget",
-            "description": "Deprecated. The Google Maps contextual widget behavior in Grounding with Google Maps is being deprecated; this field is planned for removal and no longer has any effect once removed. Optional. Whether to return a widget context token in the GroundingMetadata of the response."
+            "description": "Optional. Deprecated: The Google Maps contextual widget behavior in Grounding with Google Maps is being deprecated; this field is planned for removal and no longer has any effect once removed. If true, include the widget context token in the response."
           },
           "groundingTypes": {
             "anyOf": [
@@ -4506,7 +4517,7 @@
                 "type": "null"
               }
             ],
-            "description": "Optional. Filter search results to a specific time range. If customers set a start time, they must set an end time (and vice versa). This field is not supported in Vertex AI."
+            "description": "Optional. Filter search results to a specific time range. If customers set a start time, they must set an end time (and vice versa). This field is not supported in Gemini platform."
           }
         },
         "additionalProperties": false,
@@ -4682,7 +4693,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "GroundingChunkCustomMetadata",
-        "description": "User provided metadata about the GroundingFact.\n\nThis data type is not supported in Vertex AI."
+        "description": "User provided metadata about the GroundingFact.\n\nThis data type is not supported in Gemini platform."
       },
       "GroundingChunkImage": {
         "properties": {
@@ -5121,7 +5132,7 @@
               }
             ],
             "title": "Custommetadata",
-            "description": "Optional. User-provided metadata about the retrieved context. This field is not supported in Vertex AI."
+            "description": "Optional. User-provided metadata about the retrieved context. This field is not supported in Gemini platform."
           },
           "fileSearchStore": {
             "anyOf": [
@@ -5133,7 +5144,7 @@
               }
             ],
             "title": "Filesearchstore",
-            "description": "Optional. Name of the `FileSearchStore` containing the document. Example: `fileSearchStores/123`. This field is not supported in Vertex AI."
+            "description": "Optional. Name of the `FileSearchStore` containing the document. Example: `fileSearchStores/123`. This field is not supported in Gemini platform."
           },
           "pageNumber": {
             "anyOf": [
@@ -5145,7 +5156,7 @@
               }
             ],
             "title": "Pagenumber",
-            "description": "Optional. Page number of the retrieved context, if applicable. This field is not supported in Vertex AI."
+            "description": "Optional. Page number of the retrieved context, if applicable. This field is not supported in Gemini platform."
           },
           "mediaId": {
             "anyOf": [
@@ -5157,7 +5168,7 @@
               }
             ],
             "title": "Mediaid",
-            "description": "Optional. The media blob resource name for multimodal file search results. Format: fileSearchStores/{file_search_store_id}/media/{blob_id}. This field is not supported in Vertex AI."
+            "description": "Optional. The media blob resource name for multimodal file search results. Format: fileSearchStores/{file_search_store_id}/media/{blob_id}. This field is not supported in Gemini platform."
           }
         },
         "additionalProperties": false,
@@ -5186,7 +5197,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "GroundingChunkStringList",
-        "description": "A list of string values. This data type is not supported in Vertex AI."
+        "description": "A list of string values.\n\nThis data type is not supported in Gemini platform."
       },
       "GroundingChunkWeb": {
         "properties": {
@@ -5288,7 +5299,7 @@
                 "type": "null"
               }
             ],
-            "description": "Metadata related to retrieval in the grounding flow."
+            "description": "Optional. Output only. Metadata related to the retrieval grounding source."
           },
           "searchEntryPoint": {
             "anyOf": [
@@ -5299,7 +5310,7 @@
                 "type": "null"
               }
             ],
-            "description": "Optional. Google search entry for the following-up web\n      searches."
+            "description": "Optional. A web search entry point that can be used to display search results. This field is populated only when the grounding source is Google Search."
           },
           "webSearchQueries": {
             "anyOf": [
@@ -5314,7 +5325,7 @@
               }
             ],
             "title": "Websearchqueries",
-            "description": "Web search queries for the following-up web search."
+            "description": "Optional. The web search queries that were used to generate the content. This field is populated only when the grounding source is Google Search."
           },
           "googleMapsWidgetContextToken": {
             "anyOf": [
@@ -5485,6 +5496,35 @@
         ],
         "title": "HttpElementLocation",
         "description": "The location of the API key. This enum is not supported in Gemini API."
+      },
+      "ImageMetadata": {
+        "properties": {
+          "referenceType": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImageReferenceType"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional. How the model uses this image."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ImageMetadata",
+        "description": "Metadata describing how the model uses an input image."
+      },
+      "ImageReferenceType": {
+        "type": "string",
+        "enum": [
+          "REFERENCE_TYPE_UNSPECIFIED",
+          "BASE_IMAGE",
+          "MASK"
+        ],
+        "title": "ImageReferenceType",
+        "description": "How the model uses this image."
       },
       "ImageSearch": {
         "properties": {},
@@ -5669,7 +5709,7 @@
               }
             ],
             "title": "Logprobabilitysum",
-            "description": "Sum of log probabilities for all tokens. This field is not supported in Vertex AI."
+            "description": "Sum of log probabilities for all tokens. This field is not supported in Gemini platform."
           }
         },
         "additionalProperties": false,
@@ -5773,7 +5813,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "McpServer",
-        "description": "A MCPServer is a server that can be called by the model to perform actions.\n\nIt is a server that implements the MCP protocol. This data type is not\nsupported in Vertex AI."
+        "description": "A MCPServer is a server that can be called by the model to perform actions.\n\nIt is a server that implements the MCP protocol. This data type is not\nsupported in Gemini platform."
       },
       "MediaModality": {
         "type": "string",
@@ -5793,10 +5833,11 @@
         "enum": [
           "MEDIA_PROCESSING_UNSPECIFIED",
           "STATIC",
-          "AGENTIC"
+          "AGENTIC",
+          "AUTO"
         ],
         "title": "MediaProcessing",
-        "description": "How the model processes this part's media for understanding.\n\nOnly meaningful for video parts (`inline_data` or `file_data` with video\nmime). Non-video parts ignore this field."
+        "description": "The strategy used by the model to process this part's media.\n\nThis field is only meaningful for video parts (`inline_data` or `file_data`\nwith a video MIME type). Non-video parts ignore this field."
       },
       "ModalityTokenCount": {
         "properties": {
@@ -6038,7 +6079,7 @@
               }
             ],
             "title": "Partmetadata",
-            "description": "Custom metadata associated with the Part. Agents using genai.Part as content representation may need to keep track of the additional information. For example it can be name of a file/source from which the Part originates or a way to multiplex multiple Part streams. This field is not supported in Vertex AI."
+            "description": "Custom metadata associated with the Part. Agents using genai.Part as content representation may need to keep track of the additional information. For example it can be name of a file/source from which the Part originates or a way to multiplex multiple Part streams. This field is not supported in Gemini platform."
           },
           "audioTranscription": {
             "anyOf": [
@@ -6060,7 +6101,7 @@
                 "type": "null"
               }
             ],
-            "description": "Optional. How the model processes this part's media for understanding. Only meaningful for video parts (`inline_data` or `file_data` with video mime). Non-video parts ignore this field."
+            "description": "Optional. The strategy used by the model to process this part's media. This field is only meaningful for video parts (`inline_data` or `file_data` with a video MIME type). Non-video parts ignore this field."
           },
           "speechMetadata": {
             "anyOf": [
@@ -6071,7 +6112,7 @@
                 "type": "null"
               }
             ],
-            "description": "Extra metadata associated with the part for speech synthesis, such\n      as speaker and style. Only valid when `Part.data` is set to `text`."
+            "description": "Optional. Turn-level metadata for speech generation, such as speaker and style. May be set alongside `text` to attach speaker and style information to a text part."
           },
           "documentMetadata": {
             "anyOf": [
@@ -6082,7 +6123,7 @@
                 "type": "null"
               }
             ],
-            "description": "Document metadata. The metadata should only be specified while the\n      document data is presented in inline_data or file_data."
+            "description": "Optional. Document metadata. The metadata should only be specified while the document data is presented in inline_data or file_data."
           },
           "spreadsheetMetadata": {
             "anyOf": [
@@ -6093,7 +6134,7 @@
                 "type": "null"
               }
             ],
-            "description": "Spreadsheet metadata. The metadata should only be specified while\n      the spreadsheet data is presented in inline_data or file_data."
+            "description": "Optional. Spreadsheet metadata. The metadata should only be specified while the spreadsheet data is presented in inline_data or file_data."
           },
           "audioMetadata": {
             "anyOf": [
@@ -6104,7 +6145,18 @@
                 "type": "null"
               }
             ],
-            "description": "Audio metadata. The metadata should only be specified while the\n      audio data is presented in inline_data or file_data."
+            "description": "Optional. Audio metadata. The metadata should only be specified while the audio data is presented in inline_data or file_data."
+          },
+          "imageMetadata": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImageMetadata"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional. Metadata describing how the model uses an input image. Only valid on parts that contain an image."
           }
         },
         "additionalProperties": false,
@@ -6696,7 +6748,7 @@
           "serviceTier": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/ServiceTier"
+                "$ref": "#/components/schemas/google__adk__models___service_tier__ServiceTier"
               },
               {
                 "type": "string"
@@ -7202,16 +7254,16 @@
         "title": "Segment",
         "description": "Segment of the content this support belongs to."
       },
-      "ServiceTier": {
+      "ServiceTier-Output": {
         "type": "string",
         "enum": [
+          "unspecified",
           "flex",
           "standard",
-          "priority",
-          "deferred"
+          "priority"
         ],
         "title": "ServiceTier",
-        "description": "Serving tiers the interactions API offers for a model call.\n\nMirrors `google.genai.interactions.ServiceTier` rather than importing it.\nThat type is a `Literal` union with no members to reference, and the module\nit lives in is not otherwise loaded by an ordinary agent, so importing it\nhere would add its cost to every ADK start for the sake of an annotation.\n\nSubclasses `str`, so a member compares and serializes exactly like the\nstring it carries and can be sent to the API as-is. Fields typed with this\nenum also accept a plain string, so a tier the backend adds before ADK\nlearns about it still works.\n\nKept in its own module, like `StreamingMode`, because the config, the\nrequest and the interactions transport are all typed with it."
+        "description": "Pricing and performance service tier."
       },
       "Session": {
         "properties": {
@@ -7349,7 +7401,7 @@
               }
             ],
             "title": "Contentlayers",
-            "description": "Content layers to return. If empty, defaults to [DATA, FORMULAS]\n      when SpreadsheetMetadata is set."
+            "description": "Optional. Content layers to return. If empty, defaults to [DATA, FORMULAS] when SpreadsheetMetadata is set."
           }
         },
         "additionalProperties": false,
@@ -7437,7 +7489,7 @@
         "additionalProperties": false,
         "type": "object",
         "title": "StreamableHttpTransport",
-        "description": "A transport that can stream HTTP requests and responses.\n\nThis data type is not supported in Vertex AI."
+        "description": "A transport that can stream HTTP requests and responses.\n\nThis data type is not supported in Gemini platform."
       },
       "Tool": {
         "properties": {
@@ -7472,7 +7524,7 @@
                 "type": "null"
               }
             ],
-            "description": "Optional. FileSearch tool type. Tool to retrieve knowledge from Semantic Retrieval corpora. This field is not supported in Vertex AI."
+            "description": "Optional. FileSearch tool type. Tool to retrieve knowledge from Semantic Retrieval corpora. This field is not supported in Gemini platform."
           },
           "googleSearch": {
             "anyOf": [
@@ -7579,7 +7631,7 @@
               }
             ],
             "title": "Mcpservers",
-            "description": "Optional. MCP Servers to connect to. This field is not supported in Vertex AI."
+            "description": "Optional. MCP Servers to connect to. This field is not supported in Gemini platform."
           },
           "exaAiSearch": {
             "anyOf": [
@@ -7646,7 +7698,7 @@
               }
             ],
             "title": "Toolname",
-            "description": "Optional. The name of the tool that was called. This field is not supported in Vertex AI."
+            "description": "Optional. The name of the tool that was called. This field is not supported in Gemini platform."
           }
         },
         "additionalProperties": false,
@@ -8369,7 +8421,7 @@
               }
             ],
             "title": "Contentlayers",
-            "description": "Content layers to return. If empty, defaults to [FRAMES, AUDIO]."
+            "description": "Optional. Content layers to return. If empty, defaults to [FRAMES, AUDIO]."
           }
         },
         "additionalProperties": false,
@@ -8479,6 +8531,28 @@
         "type": "object",
         "title": "WordInfo",
         "description": "Information about a single recognized word."
+      },
+      "google__adk__models___service_tier__ServiceTier": {
+        "type": "string",
+        "enum": [
+          "flex",
+          "standard",
+          "priority",
+          "deferred"
+        ],
+        "title": "ServiceTier",
+        "description": "Serving tiers the interactions API offers for a model call.\n\nMirrors `google.genai.interactions.ServiceTier` rather than importing it.\nThat type is a `Literal` union with no members to reference, and the module\nit lives in is not otherwise loaded by an ordinary agent, so importing it\nhere would add its cost to every ADK start for the sake of an annotation.\n\nSubclasses `str`, so a member compares and serializes exactly like the\nstring it carries and can be sent to the API as-is. Fields typed with this\nenum also accept a plain string, so a tier the backend adds before ADK\nlearns about it still works.\n\nKept in its own module, like `StreamingMode`, because the config, the\nrequest and the interactions transport are all typed with it."
+      },
+      "google__genai__types__ServiceTier": {
+        "type": "string",
+        "enum": [
+          "unspecified",
+          "flex",
+          "standard",
+          "priority"
+        ],
+        "title": "ServiceTier",
+        "description": "Pricing and performance service tier."
       }
     }
   }
