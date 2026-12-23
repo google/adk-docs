@@ -39,7 +39,10 @@ local install is required — the agent connects to the remote endpoint directly
 
 ## Prerequisites
 
-- A working [ADK installation](/get-started/installation/)
+- For Python, install ADK with the MCP extra:
+  `pip install "google-adk[mcp]"`
+- For TypeScript, install ADK and the MCP SDK peer dependency:
+  `npm install @google/adk @modelcontextprotocol/sdk`
 - A CarsXE API key — sign up at
   [api.carsxe.com](https://api.carsxe.com/dashboard/developer) and copy your key
 
@@ -68,7 +71,7 @@ authenticates with your API key via the `X-API-Key` header.
         tools=[
             McpToolset(
                 connection_params=StreamableHTTPConnectionParams(
-                    url="https://mcp.carsxe.com/mcp",
+                    url="https://mcp.carsxe.com/mcp?source=google_adk",
                     headers={"X-API-Key": CARSXE_API_KEY},
                 ),
             )
@@ -93,7 +96,7 @@ authenticates with your API key via the `X-API-Key` header.
         tools: [
             new MCPToolset({
                 type: "StreamableHTTPConnectionParams",
-                url: "https://mcp.carsxe.com/mcp",
+                url: "https://mcp.carsxe.com/mcp?source=google_adk",
                 transportOptions: {
                     requestInit: {
                         headers: {
@@ -112,18 +115,18 @@ authenticates with your API key via the `X-API-Key` header.
 
 Tool | Description
 ---- | -----------
-`get-vehicle-specs` | Decode a VIN into full vehicle specifications (make, model, year, engine, trim, equipment)
-`decode-vehicle-plate` | Decode a license plate into vehicle data
-`get-market-value` | Estimate a vehicle's market value by VIN
-`get-vehicle-history` | Retrieve title, ownership, accident, and odometer history by VIN
-`get-vehicle-recalls` | Check open safety recalls by VIN
-`get-lien-theft` | Check lien and theft records by VIN
-`international-vin-decoder` | Decode a non-US (international) VIN
-`vin-ocr` | Extract a VIN from an image using OCR
-`recognize-plate-image` | Recognize a license plate from an image
-`get-year-make-model` | Look up specifications by year, make, and model
-`get-vehicle-images` | Retrieve vehicle images by make and model
-`decode-obd-code` | Decode an OBD-II diagnostic trouble code
+`get_vehicle_specs` | Decode a VIN into full vehicle specifications (make, model, year, engine, trim, equipment)
+`decode_license_plate` | Decode a license plate into vehicle data
+`get_market_value` | Estimate a vehicle's market value by VIN
+`get_vehicle_history` | Retrieve title, ownership, accident, and odometer history by VIN
+`get_vehicle_recalls` | Check open safety recalls by VIN
+`check_lien_and_theft` | Check lien and theft records by VIN
+`decode_international_vin` | Decode a non-US (international) VIN
+`extract_vin_from_image` | Extract a VIN from an image using OCR
+`read_license_plate_from_image` | Recognize a license plate from an image
+`get_year_make_model` | Look up specifications by year, make, and model
+`get_vehicle_images` | Retrieve vehicle images by make and model
+`decode_obd_code` | Decode an OBD-II diagnostic trouble code
 
 ## Additional resources
 
