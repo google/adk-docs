@@ -41,7 +41,11 @@ and structured document retrieval.
 
 ## Prerequisites
 
-- Python 3.11 or later with ADK Python installed (`v1.16.0` or later; `v2.14.0` or later for all documented options such as `SearchResultMode`, `location`, `name`, `description`, and dictionary `data_store_specs`).
+- Python 3.11 or later with ADK Python installed (`v1.16.0` or later for basic
+  usage; `v2.14.0` or later for all documented options, including
+  `SearchResultMode` and `location` from `v1.28.0`, `name` and `description`
+  from `v2.13.0`, dictionary `data_store_specs`, and the ADK 2.x
+  `google-adk[gcp]` extra).
 - A Google Cloud project with the Discovery Engine API enabled and an existing
   data store or search engine. See
   [Get started with custom search](https://cloud.google.com/generative-ai-app-builder/docs/try-enterprise-search)
