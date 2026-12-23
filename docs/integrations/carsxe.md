@@ -43,7 +43,6 @@ local install is required — the agent connects to the remote endpoint directly
   `pip install "google-adk[mcp]"`
 - For TypeScript, install ADK and the MCP SDK peer dependency:
   `npm install @google/adk @modelcontextprotocol/sdk`
-
 - A CarsXE API key — sign up at
   [api.carsxe.com](https://api.carsxe.com/dashboard/developer) and copy your key
 
