@@ -60,7 +60,7 @@
                   <li role="presentation"><button type="button" role="option" aria-selected="false" data-qs-opt="ts" data-qs-cmd="npm install @google/adk" data-qs-kind="code"><img src="assets/icon-typescript.svg" width="14" height="14" alt="" aria-hidden="true"><span>TypeScript</span></button></li>
                   <li role="presentation"><button type="button" role="option" aria-selected="false" data-qs-opt="go" data-qs-cmd="go get google.golang.org/adk/v2" data-qs-kind="code"><img src="assets/icon-go.svg" width="14" height="14" alt="" aria-hidden="true"><span>Go</span></button></li>
                   <li role="presentation"><button type="button" role="option" aria-selected="false" data-qs-opt="java" data-qs-cmd="com.google.adk:google-adk:2.0.0" data-qs-kind="code"><img src="assets/icon-java.svg" width="14" height="14" alt="" aria-hidden="true"><span>Java</span></button></li>
-                  <li role="presentation"><button type="button" role="option" aria-selected="false" data-qs-opt="kotlin" data-qs-cmd="com.google.adk:google-adk-kotlin-core:2.0.0" data-qs-kind="code"><img src="assets/icon-kotlin.svg" width="14" height="14" alt="" aria-hidden="true"><span>Kotlin</span></button></li>
+                  <li role="presentation"><button type="button" role="option" aria-selected="false" data-qs-opt="kotlin" data-qs-cmd="com.google.adk:google-adk-kotlin-core:2.2.0" data-qs-kind="code"><img src="assets/icon-kotlin.svg" width="14" height="14" alt="" aria-hidden="true"><span>Kotlin</span></button></li>
                 </ul>
               </div>
               <span class="hs-bar-sep" aria-hidden="true"></span>

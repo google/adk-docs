@@ -465,7 +465,7 @@ Keep the following configuration behaviors in mind:
 The following limitations apply to `GeminiDecisionsClassifier`:
 
 *   **Gemini Developer API only:** Only the Gemini Developer API serves the
-    Decisions API, not Google Cloud Agent Platform. You must supply a Gemini
+    Decisions API, not Google Cloud. You must supply a Gemini
     API key.
 *   **Instructions are required:** Every question must specify `instructions`.
     Other classifiers in `google.adk.labs.classifiers` treat instructions as
