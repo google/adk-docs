@@ -12,12 +12,14 @@ catalog_tags: ["mcp"]
 </div>
 
 The [Firecrawl MCP Server](https://github.com/firecrawl/firecrawl-mcp-server)
-connects your ADK agent to [Firecrawl](https://www.firecrawl.dev/), the context
-API to search, scrape, and interact with the web at scale. Search finds
-sources, Scrape turns pages into clean markdown or JSON, and Interact reaches
-information behind dynamic page actions. Your agent can call these tools using
-natural language, for example "Find the three most recent posts about agent
-memory and summarize each one".
+connects your ADK agent to [Firecrawl](https://www.firecrawl.dev/). Firecrawl is
+a data connector for AI agents. One API key lets them search, scrape, and
+interact with the live web and reach data providers through
+[Firecrawl Alexandria](https://alexandria.firecrawl.dev/). Search finds sources,
+Scrape turns pages into clean markdown or JSON, and Interact reaches information
+behind dynamic page actions. Your agent can call these tools using natural
+language, for example "Find the three most recent posts about agent memory and
+summarize each one".
 
 The hosted server runs at `https://mcp.firecrawl.dev/v2/mcp` over streamable
 HTTP. You can also run the server locally with `npx`.
@@ -37,6 +39,10 @@ HTTP. You can also run the server locally with `npx`.
 
 - **Whole-site ingestion**: Map a site's URLs and crawl the pages you need
   into a knowledge base or retrieval index.
+
+- **Data from providers**: Find a data provider in Firecrawl Alexandria, read
+  its contract, and call it for structured records, for example company details
+  or public records.
 
 ## Prerequisites
 
@@ -219,10 +225,30 @@ at a self-hosted Firecrawl instance (`FIRECRAWL_API_URL`). For public document
 URLs, use `firecrawl_scrape` instead.
 
 The server also exposes tools for monitoring pages for changes, searching
-research papers, browsing data providers, checking credit usage, and sending
-feedback on results. See the
+research papers, checking credit usage, and sending feedback on results. See the
 [Firecrawl MCP tools reference](https://docs.firecrawl.dev/mcp-server/tools)
 for details on every tool.
+
+### Firecrawl Alexandria
+
+Firecrawl Alexandria is an API aggregator that puts data providers for AI agents
+behind one Firecrawl API key. Browse the catalog at
+[alexandria.firecrawl.dev](https://alexandria.firecrawl.dev/).
+
+1. Find a tool: call `firecrawl_search` with `sources: ["alexandria"]` and a
+   query for the data you need.
+2. Read its contract: call `alexandria_library_search` with a read-only command
+   such as `cat /library/<category>/<provider>/<capability>.md`.
+3. Call it: call `alexandria_library_read` with
+   `calls: [{provider, capability, options}]`.
+
+Tool | Description
+---- | -----------
+`alexandria_library_search` | Run a read-only command (`ls`, `cat`, `grep`) over the Firecrawl Alexandria catalog to find a provider and read its contract
+`alexandria_library_read` | Call one or more Firecrawl Alexandria provider capabilities and return structured records
+
+Firecrawl Alexandria tools need an API key and the Firecrawl cloud API. Keyless
+connections and self-hosted Firecrawl instances don't include them.
 
 ## Configuration
 
@@ -239,3 +265,4 @@ The local server reads these environment variables:
 - [Firecrawl MCP Server Documentation](https://docs.firecrawl.dev/mcp-server)
 - [Firecrawl MCP Server Repository](https://github.com/firecrawl/firecrawl-mcp-server)
 - [Firecrawl Documentation](https://docs.firecrawl.dev/)
+- [Firecrawl Alexandria](https://alexandria.firecrawl.dev/)
