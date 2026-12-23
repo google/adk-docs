@@ -3,7 +3,7 @@
 <div class="language-support-tag">
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v1.14.0</span><span class="lst-typescript">TypeScript v0.2.0</span><span class="lst-go">Go v0.3.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
-
+ 
 Some agent workflows require confirmation for decision making, verification,
 security, or general oversight. In these cases, you want to get a response from
 a human or supervising system before proceeding with a workflow. The *Tool
@@ -241,6 +241,12 @@ code sample. Keep in mind that the agent workflow tool execution pauses while a
 confirmation is obtained. After confirmation is received, you can access the
 confirmation response in the `tool_confirmation.payload` object and then proceed
 with the execution of the workflow.
+
+In Python, calling `tool_context.request_confirmation()` does not suspend
+or exit the function. It records the confirmation request, and the code
+after it continues to run. Return immediately after calling it, before
+performing any external side effect, such as sending an email, making a
+payment, or writing to a database.
 
 The following code shows an example implementation for a tool that processes
 time off requests for an employee:
