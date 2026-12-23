@@ -19,7 +19,7 @@ theft records, OBD-II code decoding, and image lookups — as MCP tools your age
 can call with natural language such as "Decode VIN 1HGBH41JXMN109186" or "Are
 there open recalls on this car?".
 
-The server is hosted at `https://mcp.carsxe.com/mcp?source=google_adk` over streamable HTTP, so no
+The server is hosted at `https://mcp.carsxe.com/mcp` over streamable HTTP, so no
 local install is required — the agent connects to the remote endpoint directly.
 
 ## Use cases
