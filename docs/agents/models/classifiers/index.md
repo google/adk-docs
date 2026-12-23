@@ -399,12 +399,13 @@ Key behaviors to plan around when adding classifier nodes to a workflow:
 -   **Pass-through output:** A classifier node emits its unchanged input as its
     output while attaching the selected route. Downstream agents or functions
     receive the original input data rather than the classification label.
--   **Build-time graph validation:** When you build a workflow that includes
-    routed edges from a classifier node, ADK checks that every outgoing route
-    matches a label in the `Choice` question or a boolean `true` or `false`
-    route for a `Binary` question. ADK also rejects workflows where a possible
-    answer has no matching edge unless you provide a default fallback route or
-    an unconditional edge.
+-   **Build-time graph validation:** For a classifier node with a single
+    routing question, ADK checks that every outgoing route matches a label in
+    the `Choice` question or a boolean `true` or `false` route for a `Binary`
+    question. ADK also rejects workflows where a possible answer has no matching
+    edge unless you provide a default fallback route or an unconditional edge.
+    In Python, custom routing can instead use
+    [multiple questions and declared routes](#ask-multiple-questions-in-a-classifier-node).
 -   **Binary thresholds and saved answers:** For a `Binary` question, the node
     routes to `true` when the probability is at or above the configured
     threshold, which defaults to `0.5`. Raise the threshold when false positives
@@ -808,9 +809,70 @@ schemas:
 | :--- | :--- | :--- | :--- |
 | `name` | String | Required | Unique identifier for the node within the workflow graph. |
 | `classifier` | Classifier instance | Required | Any classifier implementation that answers the node's question. |
-| `question` | `Choice` or `Binary` | Required | Single question whose answer selects the outgoing route. The classifier node rejects `Score` questions at construction time. |
+| `question` | `Choice` or `Binary` | Required unless Python `questions` is set | Single question whose answer selects the outgoing route. A single `Score` question cannot select a route. |
 | `threshold` | Number in `[0, 1]` | `0.5` | Probability cutoff at or above which a `Binary` question routes to `true`. Setting this option on a `Choice` question fails validation. |
 | `answer_key` | String or null | `None` / `null` | Session state key under which the node stores the full serialized answer map. When omitted, the node does not modify session state. |
+
+#### Ask multiple questions in a classifier node
+
+<div class="language-support-tag">
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.17.0</span>
+</div>
+
+Set `questions` instead of `question` to classify the input against multiple
+named questions in a single classifier call. For example, you can classify a
+support ticket's department and urgency together, route by department, and
+read the urgency probability from session state in a downstream node.
+
+```python
+from google.adk import Event, Workflow
+from google.adk.labs.classifiers import Binary, Choice, ClassifierNode, LlmClassifier
+
+classifier = LlmClassifier(model="gemini-flash-latest")
+questions = {
+    "department": Choice(
+        instructions="Which team should handle this ticket?",
+        criteria={"billing": "Payment questions", "technical": "Product bugs"},
+    ),
+    "urgent": Binary(instructions="Does this ticket describe an outage?"),
+}
+
+triage = ClassifierNode(
+    name="triage",
+    classifier=classifier,
+    questions=questions,
+    route_question="department",
+    answer_key="ticket_answers",
+)
+
+def billing(node_input: str):
+    yield Event(message=f"Billing: {node_input}")
+
+def technical(node_input: str):
+    yield Event(message=f"Technical: {node_input}")
+
+root_agent = Workflow(
+    name="ticket_workflow",
+    edges=[("START", triage), (triage, {"billing": billing, "technical": technical})],
+)
+```
+
+The workflow routes the original input to the chosen department. The full
+serialized answers are available under `ticket_answers` in session state;
+for example, `ctx.state["ticket_answers"]["urgent"]["probability"]` gives the
+urgency probability when the classifier returns a binary answer.
+
+| Option | Description |
+| :--- | :--- |
+| `questions` | A non-empty mapping of names to questions, or a sync or async callable that receives read-only node context and returns that mapping. Set exactly one of `question` and `questions`. |
+| `route_question` | The name of a `Choice` or `Binary` question that selects the route. A `Score` question may be included in the batch but cannot select a route directly. |
+| `route_fn` | A sync or async callable accepting a classifier response and read-only node context, returning one route, a list of routes, or `None` for a default or unrouted edge. Set at most one of `route_question` and `route_fn`. |
+| `routes` | For `route_fn` or a `route_question` with a callable `questions` provider, optionally declare the set of possible routes. With named outgoing edges, you must declare routes or provide a default or unrouted edge so graph validation can account for every route. A declared set constrains the routes emitted at runtime. |
+
+When using a binary `route_question`, `threshold` applies just as it does to a
+single binary question. If you omit both `route_question` and `route_fn`, the
+node emits no route; use an unrouted edge for the next node and `answer_key` to
+save the answers by question name. The pass-through output is unchanged.
 
 ## Advanced applications
 
@@ -994,10 +1056,11 @@ them.
     destructive or security-sensitive actions.
 -   **Structured JSON output required:** Underlying models that do not support
     JSON response schemas fail or produce output that `LlmClassifier` rejects.
--   **Single discrete question per classifier node:** Each classifier node asks
-    exactly one `Choice` or `Binary` question. To route on a numeric scale, use
-    a `Choice` question with labeled ranges, or call `classify` directly inside
-    a custom function node.
+-   **Discrete routes:** A single routing question must be a `Choice` or
+    `Binary` question. To route on a numeric scale, use a `Choice` with labeled
+    ranges, or call `classify` directly inside a custom function node. In
+    Python, you can also include a `Score` in `questions` and use
+    `route_fn` to convert its answer into a discrete route.
 -   **Experimental API stability:** Classifier APIs are experimental and may
     change between releases. Check the language tabs in
     [Get started](#get-started) for experimental package paths or opt-in
