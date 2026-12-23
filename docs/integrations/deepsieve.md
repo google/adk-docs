@@ -1,6 +1,6 @@
 ---
 catalog_title: DeepSieve
-catalog_description: Research the web into cited, verdict-scored datasets your agent can query
+catalog_description: Research the web into cited datasets your agent can query
 catalog_icon: /integrations/assets/deepsieve.png
 catalog_tags: ["data", "mcp", "search"]
 ---
@@ -30,9 +30,7 @@ you give it.
 
 ## Trust and data handling
 
-- **A verdict on every cell.** A second, independent AI scores each finding, and each value
-  carries a confidence verdict. Where a value could not be verified, its verdict says
-  "not checked".
+- **A Trust Verdict on Every Cell.** We recheck every cell for accuracy.
 - **Exports keep their citations** (NDJSON, JSON or CSV).
 - **Your data stays yours.** Blueprints, research and exports are never used to train
   models, and each workspace is its own Postgres schema.
