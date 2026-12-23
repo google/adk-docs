@@ -139,7 +139,7 @@ You can provide facts at three scopes depending on how long they apply:
 
 | Source | Checked against | Stored in |
 | :--- | :--- | :--- |
-| `facts=` in `GroundingPlugin(...)` | Every response in every session | Plugin memory |
+| `facts=` in `GroundingPlugin(...)` | Every response across all sessions and users (shared knowledge only) | Plugin memory |
 | `FactScope.SESSION` (default for `register_fact`) | Responses in one session | Session state, one entry per fact |
 | `FactScope.TURN` | Responses in one invocation | Temporary (`temp:`) session state, one entry per fact |
 
@@ -163,6 +163,7 @@ from google.adk.tools.tool_context import ToolContext
 def check_inventory(sku: str, tool_context: ToolContext) -> str:
     """Check current stock and ground only the current turn against it."""
     text = f"SKU {sku} has 2 units in stock."
+        # Reuses grounding_plugin from the example above.
     grounding_plugin.register_fact(
         Fact(text=text, title="Inventory"),
         scope=FactScope.TURN,
@@ -199,6 +200,8 @@ def enforce_grounding(
     llm_response: LlmResponse,
     grounding_result: GroundingResult,
 ) -> LlmResponse | None:
+    # Fails open on skipped or failed checks; also check grounding_result.status
+    # (for example, GroundingStatus.API_ERROR or REJECTED_TOO_LONG) to fail closed.
     score = grounding_result.support_score
     if grounding_result.num_claims and score is not None and score < 0.5:
         return LlmResponse(
@@ -308,7 +311,7 @@ All constructor arguments on `GroundingPlugin` are keyword-only:
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `client` | `GroundingClient \| None` | `None` | Grounding backend used for checks. When `None`, constructs a `CheckGroundingClient()` using `GOOGLE_CLOUD_PROJECT`. |
-| `facts` | `Sequence[Fact]` | `()` | Shared facts checked against every response across all sessions. Raises `ValueError` if total chunks exceed `limits.max_facts`. |
+| `facts` | `Sequence[Fact]` | `()` | Shared facts checked against every response across all sessions and users. Pass only knowledge shared by all users; use `register_fact` for user- or session-specific data. Raises `ValueError` if total chunks exceed `limits.max_facts`. |
 | `on_result` | `OnResult \| None` | `None` | Optional sync or async hook called after every grounding check with `callback_context`, `llm_response`, and `grounding_result`. |
 | `agent_names` | `Set[str] \| None` | `None` | Optional set of agent names whose responses are checked. Setting this option to `None` checks every agent, including sub-agents and `AgentTool` agents. |
 | `name` | `str` | `"grounding_plugin"` | Name of the plugin instance. |
@@ -332,11 +335,12 @@ All constructor arguments on `CheckGroundingClient` are keyword-only:
 - **Fact metadata**: When sending a `FactChunk`, `CheckGroundingClient` sets
   default `"title"` and `"source"` attributes from `title` and `link` without
   overwriting keys already present in `attributes`. Cited chunks map back into
-  `GroundingChunk.retrieved_context`. When routed through `GroundingPlugin`,
-  claims requiring a check that cite at least one chunk become
-  `GroundingSupport` entries with per-part byte offsets, while the plugin omits
-  unsupported claims from `grounding_supports` and still counts them in
-  `GroundingResult.num_claims`.
+  `GroundingChunk.retrieved_context`. The `CheckGroundingClient` class converts
+  claims requiring a check that cite at least one chunk into `GroundingSupport`
+  entries, omits unsupported claims from `grounding_supports`, and still counts
+  them in `GroundingResult.num_claims`. When routed through `GroundingPlugin`,
+  the plugin additionally rebases each support segment onto per-part byte
+  offsets.
 - **Error handling**: The `GroundingPlugin` class catches exceptions raised by
   the client and reports `GroundingStatus.API_ERROR` to `on_result`, while
   preserving `GroundingStatus.REJECTED_TOO_LONG` returned by
@@ -350,8 +354,8 @@ All constructor arguments on `CheckGroundingClient` are keyword-only:
 
 - **Experimental warning and feature flag**: First use emits a one-time
   `UserWarning`, which you can filter using Python's `warnings` module, and
-  construction raises `RuntimeError` if the experimental feature flag is
-  disabled.
+  construction raises `RuntimeError` if the `CHECK_GROUNDING` experimental
+  feature flag is disabled.
 - **API input limits**: The Discovery Engine CheckGrounding API supports up to
   200 fact chunks per request, up to 10,000 characters per chunk, and up to
   4,096 tokens per answer candidate. Answers exceeding the token limit return
