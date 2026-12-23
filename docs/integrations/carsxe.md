@@ -8,8 +8,8 @@ catalog_tags: ["mcp"]
 # CarsXE MCP tool for ADK
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python</span><span class="lst-typescript">TypeScript</span>
-</div>
+  <span class="lst-supported">Supported in ADK</span>span><span class="lst-python">Python</span>span><span class="lst-typescript">TypeScript</span>span>
+</div>div>
 
 The [CarsXE MCP server](https://github.com/carsxe/carsxe-mcp-server) connects your
 ADK agent to the [CarsXE](https://carsxe.com/) vehicle data platform. It
@@ -19,7 +19,7 @@ theft records, OBD-II code decoding, and image lookups — as MCP tools your age
 can call with natural language such as "Decode VIN 1HGBH41JXMN109186" or "Are
 there open recalls on this car?".
 
-The server is hosted at `https://mcp.carsxe.com/mcp` over streamable HTTP, so no
+The server is hosted at `https://mcp.carsxe.com/mcp?source=google_adk` over streamable HTTP, so no
 local install is required — the agent connects to the remote endpoint directly.
 
 ## Use cases
@@ -68,7 +68,7 @@ authenticates with your API key via the `X-API-Key` header.
         tools=[
             McpToolset(
                 connection_params=StreamableHTTPConnectionParams(
-                    url="https://mcp.carsxe.com/mcp",
+                    url="https://mcp.carsxe.com/mcp?source=google_adk",
                     headers={"X-API-Key": CARSXE_API_KEY},
                 ),
             )
@@ -93,7 +93,7 @@ authenticates with your API key via the `X-API-Key` header.
         tools: [
             new MCPToolset({
                 type: "StreamableHTTPConnectionParams",
-                url: "https://mcp.carsxe.com/mcp",
+                url: "https://mcp.carsxe.com/mcp?source=google_adk",
                 transportOptions: {
                     requestInit: {
                         headers: {
@@ -131,3 +131,110 @@ Tool | Description
 - [CarsXE API documentation](https://api.carsxe.com/docs)
 - [CarsXE homepage](https://carsxe.com/)
 - [Get a CarsXE API key](https://api.carsxe.com/dashboard/developer)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
