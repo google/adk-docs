@@ -29,8 +29,8 @@ and structured document retrieval.
 
 - **Multi-tool enterprise search**: Combine enterprise search with function
   tools, Model Context Protocol (MCP) tools, or other multi-tool-compatible
-  tools in a single agent without triggering Gemini's single-tool-per-agent
-  grounding limit.
+  tools in a single agent without triggering the single-tool-per-agent
+  grounding limit on Gemini models before 3.0.
 - **Structured and unstructured data stores**: Search both unstructured
   document collections for chunk excerpts and structured data stores for
   document fields, using automatic mode detection or explicit
@@ -41,7 +41,7 @@ and structured document retrieval.
 
 ## Prerequisites
 
-- Python 3.11 or later with ADK Python installed.
+- Python 3.11 or later with ADK Python installed (`v1.16.0` or later; `v2.14.0` or later for all documented options such as `SearchResultMode`, `location`, `name`, `description`, and dictionary `data_store_specs`).
 - A Google Cloud project with the Discovery Engine API enabled and an existing
   data store or search engine. See
   [Get started with custom search](https://cloud.google.com/generative-ai-app-builder/docs/try-enterprise-search)
@@ -241,7 +241,8 @@ The `DiscoveryEngineSearchTool` constructor accepts the following parameters:
   `event.grounding_metadata`.
 - **Default serving config and credentials**: The tool always queries the
   `default_config` serving configuration and authenticates using Application
-  Default Credentials rather than per-user OAuth tokens.
+  Default Credentials (resolved eagerly during tool instantiation, so missing
+  credentials fail at startup) rather than per-user OAuth tokens.
 
 ## Additional resources
 
