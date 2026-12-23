@@ -27,7 +27,8 @@ a matching stamp requires the secret key.
 !!! example "Experimental"
     The Tool Call Integrity plugin is an experimental feature. In ADK Go, it
     lives in the `exp/toolcallintegrity` package. Its API may change in future
-    releases and has known limitations. Review [Limitations](#limitations)
+    releases, and the plugin has known limitations. Review
+    [Limitations](#limitations) before using it in production.
     before using it in production.
 
 ## Use cases
