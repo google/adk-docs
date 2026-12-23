@@ -373,6 +373,14 @@ You can adjust how the underlying AI model generates responses using
   first three through the agent's `tools`, `instruction`, and `output_schema`
   fields instead, and set the base URL on the model or its client.
 
+In ADK Python 2.17.0 and later, `OpenAIResponsesLlm` logs a warning and
+ignores `GenerateContentConfig.stop_sequences` because the OpenAI Responses
+API has no stop parameter. If you use an OpenAI-compatible Responses backend
+that explicitly supports stop sequences, pass
+`extra_request_args={"extra_body": {"stop": ["<END>"]}}` when constructing
+the model instead. Do not use this override with the standard OpenAI
+Responses API.
+
 === "Python"
 
     ```python
