@@ -42,6 +42,10 @@ Criterion                 | What it reports                               | Unit
 
 The four are documented individually below, after the quality criteria.
 
+To run an eval case multiple times and measure capability (`pass@k`) and
+reliability (`pass^k`) across runs, see
+[Multi-run reliability criteria](#multi-run-reliability-criteria).
+
 ## tool_trajectory_avg_score
 
 This criterion compares the sequence of tools called by the agent against a list
@@ -1012,3 +1016,239 @@ To judge whether a change actually made the agent slower, read
 `inference_call_count_v1` and the token counts alongside it: those are
 deterministic for a given input and model, so a real change moves them,
 while wall-clock time moves on its own.
+
+## Multi-run reliability criteria
+
+Agent runs are non-deterministic, so a single run can pass or fail by chance.
+With `multi_run_config` in `EvalConfig`, `adk eval` runs each eval case
+multiple times in fresh sessions, saves every run, and evaluates the case on
+all of its runs together—including unbiased `pass@k` and `pass^k` estimators
+over the whole eval case.
+
+!!! note "Supported entry points"
+
+    Only `adk eval` reads `multi_run_config`. `AgentEvaluator` and `adk web` do
+    not read `multi_run_config` yet (`AgentEvaluator` accepts its own
+    `num_runs` and `parallelism` arguments directly).
+
+### Configuration (`EvalConfig.multi_run_config`)
+
+Add `multi_run_config` at the top level of your eval config JSON file (keys
+accept either `snake_case` or `camelCase`). The example below runs each case
+3 times, requires the worst `response_match_score` run to meet its threshold,
+and reports `pass@2` and `pass^2` alongside a gating `pass_rate` rule:
+
+```json
+{
+  "criteria": {
+    "tool_trajectory_avg_score": 1.0,
+    "response_match_score": 0.6
+  },
+  "multi_run_config": {
+    "num_runs": 3,
+    "max_crashed_runs": 0,
+    "cross_run_scoring": "mean_over_invocations",
+    "cross_run_scoring_by_metric": {
+      "response_match_score": "min_over_runs"
+    },
+    "cross_run_criteria": [
+      {"method": "pass_rate", "threshold": 0.6},
+      {"method": "pass_at_k", "k": 2},
+      {"method": "pass_hat_k", "k": 2}
+    ]
+  }
+}
+```
+
+| Field | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `num_runs` | `int \| null` | `null` | Number of times to run each eval case (`>= 1`), each in a fresh session. If unset, `adk eval` uses `--num_runs`, or `1`. Any `session_id` pinned in `session_input` is ignored (with a warning) when `num_runs > 1`. |
+| `max_crashed_runs` | `int` | `0` | Maximum crashed runs (`>= 0`) allowed before the eval case fails. A crashed run (inference failed without producing any metric results) is excluded from pass counts, and a case needs at least one non-crashed run to pass. A single-run eval without pass-count rules keeps that run's own verdict, so a crash fails it regardless of this setting. `adk eval` does not retry crashed runs. |
+| `cross_run_scoring` | `str \| object` | `"mean_over_invocations"` | Default rule combining each metric's runs unless overridden in `cross_run_scoring_by_metric`. Pass a method name string for score-combining methods, or a rule object `{"method": ..., "threshold": ...}` for pass-counting methods. |
+| `cross_run_scoring_by_metric` | `dict \| null` | `null` | Per-metric overrides in the same format as `cross_run_scoring`. Every key must also appear in `criteria`. |
+| `cross_run_criteria` | `list \| null` | `null` | Whole-case pass-counting rules evaluated across runs in addition to per-metric rules. The case fails if any thresholded entry fails. |
+| `custom_methods` | `dict \| null` | `null` | User-defined aggregation functions keyed by name (cannot reuse a built-in name), each specifying `code_config` (`{"name": "module.fn"}`) and `uses_scores` (`bool`). Functions are imported when the eval runs, not when the config JSON is parsed. |
+
+!!! warning "Strict nested validation vs. top-level typos"
+
+    `MultiRunConfig` (and nested criterion/custom-method models) sets
+    `extra="forbid"`, so a misspelled nested key such as `num_run` raises a
+    validation error when the config is loaded. `EvalConfig` itself does not
+    forbid extra keys, so misspelling the top-level `multi_run_config` key
+    silently drops the entire block and runs each case once.
+
+### Built-in aggregation methods
+
+Built-in methods fall into two categories:
+
+**Score-combining methods** (`uses_scores=True`) combine numeric scores and
+are compared against the metric's threshold in `criteria`. Write them as plain
+strings in `cross_run_scoring` or `cross_run_scoring_by_metric` (passing them
+as rule objects or inside `cross_run_criteria` fails validation):
+
+| Method | Behavior |
+| :--- | :--- |
+| `mean_over_invocations` | Default. Averages every non-`None` per-invocation score across all runs. A run with no per-invocation score (for example, a whole-conversation metric) counts once with its overall score. |
+| `mean_of_runs` | Averages the non-`None` overall scores of the runs, giving every run equal weight regardless of invocation count. |
+| `min_over_runs` | Uses the worst run's overall score (lowest for higher-is-better metrics; highest for lower-is-better metrics), so the metric passes only if every scored run met its threshold. |
+
+**Pass-counting methods** (`uses_scores=False`) count decided runs (`PASSED`
+or `FAILED`) and must be written as rule objects (passing them as bare strings
+fails validation):
+
+| Method | Allowed fields | `k` | `threshold` | Behavior |
+| :--- | :--- | :--- | :--- | :--- |
+| `pass_rate` | `cross_run_scoring`, `cross_run_scoring_by_metric`, `cross_run_criteria` | Disallowed | Required (`0.0` to `1.0`) | Fraction of decided runs that passed (`c / n`). |
+| `pass_at_k` | `cross_run_criteria` only | Required (`>= 1`, `<= num_runs`) | Optional (`0.0` to `1.0`) | Unbiased probability that at least one of `k` runs passes (displayed as `pass@{k}`). Status is `INFORMATIONAL` when `threshold` is omitted. |
+| `pass_hat_k` | `cross_run_criteria` only | Required (`>= 1`, `<= num_runs`) | Optional (`0.0` to `1.0`) | Unbiased probability that all `k` runs pass (displayed as `pass^{k}`). Status is `INFORMATIONAL` when `threshold` is omitted. |
+
+`adk eval` checks each `pass_at_k` and `pass_hat_k` criterion's `k` against
+the effective run count (after applying `--num_runs`) and raises a
+`ValueError` before running any inference if `k > num_runs`.
+
+### `pass@k` and `pass^k` formulas and worked examples
+
+For a single eval case with `n` decided runs (`PASSED` or `FAILED`), of which
+`c` passed, ADK computes the unbiased estimators over subsets of `k` runs drawn
+without replacement (`1 <= k <= n`):
+
+*   **`pass@k`** (Chen et al., 2021) measures *capability*—whether the agent
+    can solve the task at all:
+
+    ```text
+    pass@k = (comb(n, k) - comb(n - c, k)) / comb(n, k)
+    ```
+
+*   **`pass^k`** (Yao et al., 2024, tau-bench) measures *reliability*—whether
+    the agent solves the task consistently every time:
+
+    ```text
+    pass^k = comb(c, k) / comb(n, k)
+    ```
+
+At `k = 1`, both equal `pass_rate` (`c / n`). A `pass^k` well below `pass@k`
+highlights flaky behavior where the agent can pass but does not do so
+reliably.
+
+If fewer than `k` runs were decided (`n < k`)—for example, after crashes or
+judge outages—both methods return `None` (printed as `n/a`), **never `0`**.
+The criterion status is `NOT_EVALUATED` if a `threshold` is set, or
+`INFORMATIONAL` if no `threshold` is set, so missing evidence is never
+confused with a genuine failure.
+
+The table below shows all outcomes for `k = 2` across 3 total runs:
+
+| Run outcomes (3 runs) | Decided (`n`) | Passed (`c`) | `pass@2` | `pass^2` | Notes |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 3 pass, 0 fail | 3 | 3 | `1.00` | `1.00` | Consistently passes |
+| 2 pass, 1 fail | 3 | 2 | `1.00` | `0.33` (`1/3`) | Capable but flaky |
+| 1 pass, 2 fail | 3 | 1 | `0.67` (`2/3`) | `0.00` | Passes occasionally, never 2 of 2 |
+| 0 pass, 3 fail | 3 | 0 | `0.00` | `0.00` | Consistently fails |
+| 1 pass, 2 unscored (e.g., judge outage or crash) | 1 | 1 | `n/a` | `n/a` | `n < k`; unavailable, not `0.00` |
+
+On a single case, `pass_rate`, `pass@k`, and `pass^k` are functions of the same
+`c` and `n`. Averaged across an eval set in `Eval Run Summary`, they separate
+concentrated failures from widespread flakiness. Cases with `None` are excluded
+from the eval-set mean, and the summary prints how many cases contributed
+(for example, `pass^4: 0.41 (mean over 11 of 12 cases)`), or
+`n/a (no case had a value)` if none did.
+
+### Whole-run pass rule (`get_run_status`)
+
+When `cross_run_criteria` classifies each run as passed, failed, or undecided
+(`get_run_status`), the rule is stricter than a single run's
+`final_eval_status`:
+
+1.  **Crashed run** (`FAILED` with no metric results overall or per
+    invocation): `NOT_EVALUATED` (excluded from `n`).
+2.  **Any metric failed** (`final_eval_status == FAILED` with metric results):
+    `FAILED`.
+3.  **Any overall metric is `NOT_EVALUATED`**: `NOT_EVALUATED`, even if every
+    other metric passed—because the missing verdict could have been a failure.
+    (By contrast, single-run `final_eval_status` skips `NOT_EVALUATED` metrics
+    and reports such a run as `PASSED`.)
+4.  **`final_eval_status == PASSED`** (with no `NOT_EVALUATED` overall metric):
+    `PASSED`.
+5.  **No gating metric decided** (for example, only `INFORMATIONAL` metrics
+    ran): `NOT_EVALUATED`.
+
+The aggregated eval case passes when its combined metric status and every
+thresholded cross-run criterion pass (skipping `NOT_EVALUATED` rules and
+`INFORMATIONAL` criteria), unless more than `max_crashed_runs` runs crashed
+(which fails the case) or all runs crashed (which cannot report `PASSED`, and
+becomes `NOT_EVALUATED` if not already `FAILED`).
+
+### Running multi-run evaluations with `adk eval`
+
+```shell
+adk eval \
+    path/to/agent \
+    path/to/evalset.evalset.json \
+    --config_file_path=path/to/eval_config.json \
+    --num_runs=3 \
+    --parallelism=4 \
+    --print_detailed_results \
+    --eval_storage_uri=gs://my-bucket/adk-evals
+```
+
+*   `--config_file_path`: Path to the JSON `EvalConfig` file.
+*   `--num_runs`: Number of runs per eval case (`>= 1`). Overrides
+    `multi_run_config.num_runs` for this command.
+*   `--parallelism`: Maximum eval cases evaluated concurrently (`>= 1`).
+    Overrides `EvalConfig.parallelism` (default `4` when neither is set).
+*   `--print_detailed_results`: Prints the aggregated case verdict, each
+    metric's `MethodResult`, each cross-run criterion, and then every
+    individual run in order. (When any pass-count rule is configured, this
+    grouped layout is used even when `num_runs` is `1`.)
+*   `--eval_storage_uri`: Optional URI for reading/storing eval sets and
+    evaluation results (for example, a Cloud Storage bucket).
+
+### Inspecting multi-run results in Python
+
+Each individual run is stored in `EvalSetResult.eval_case_results` with a
+0-based `EvalCaseResult.repetition_index` (`0` for single-run evaluations, or
+`None` for older saved results). Aggregated summaries are stored in
+`EvalSetResult.multi_run_case_summaries`, where each `MultiRunCaseSummary`
+contains `num_runs`, `passed_runs`, `failed_runs`, `crashed_runs`,
+`not_evaluated_runs`, `pass_rate`, `metric_methods`, and `cross_run_results`
+(each entry is a `MethodResult` with `name`, `value`, `threshold`, `status`,
+and `note`):
+
+```python
+from pathlib import Path
+
+from google.adk.evaluation.eval_result import EvalSetResult
+
+result = EvalSetResult.model_validate_json(
+    Path("path/to/eval_set_result.json").read_text(encoding="utf-8")
+)
+
+for summary in result.multi_run_case_summaries or []:
+  print(
+      f"{summary.eval_id}: {summary.final_eval_status.name}"
+      f" ({summary.passed_runs}/{summary.passed_runs + summary.failed_runs}"
+      f" decided, {summary.crashed_runs} crashed,"
+      f" {summary.not_evaluated_runs} not evaluated)"
+  )
+  for metric_name, method_result in summary.metric_methods.items():
+    print(
+        f"  {metric_name} [{method_result.name}]:"
+        f" {method_result.value} ({method_result.status.name})"
+    )
+  for criterion_result in summary.cross_run_results:
+    value = (
+        f"{criterion_result.value:.2f}"
+        if criterion_result.value is not None
+        else "n/a"
+    )
+    print(
+        f"  {criterion_result.name}: {value}"
+        f" ({criterion_result.status.name})"
+    )
+
+for case_result in result.eval_case_results:
+  print(
+      f"run repetition_index={case_result.repetition_index}:"
+      f" {case_result.eval_id} -> {case_result.final_eval_status.name}"
+  )
+```
