@@ -49,9 +49,8 @@ Depending on what programming language you use, additional libraries may be incl
 
 === "Python"
 
-    The deployment with Python *does not* include the ADK API server or the ADK web user
-    interface libraries. The Agent Runtime service provides the libraries for ADK API
-    server functionality.
+    The deployment with Python includes the ADK API server, which
+    serves the Agent Runtime `:query` and `:streamQuery` methods.
 
 === "Go"
 
