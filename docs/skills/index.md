@@ -151,7 +151,8 @@ three levels:
     -   `assets/`: Resource materials such as database schemas, API
         documentation, templates, or examples.
     -   `scripts/`: Executable scripts supported by the agent runtime.
-
+    
+> **Note:** Either `SKILL.md` or lowercase `skill.md` can be used as the skill manifest file. The framework checks for `SKILL.md` first, then `skill.md`.
 ### System instructions for using skills
 
 The `SkillToolset` provides a default system instruction to the agent that
