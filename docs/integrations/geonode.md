@@ -12,7 +12,7 @@ catalog_tags: ["mcp", "data", "search"]
 </div>
 
 The [Geonode MCP Server](https://docs.geonode.com/docs/scraper-api/guides/mcp/00_overview)
-connects your ADK agent to the [Geonode](https://geonode.com) Scraper API. Your
+connects your ADK agent to the [Geonode](https://geonode.com/integrations/google-adk) Scraper API. Your
 agent can read a web page as Markdown or HTML, crawl or map a whole site, run a
 web search, and batch many URLs into one job. For example, ask "Read the pricing
 page of example.com and list each plan with its monthly price".
@@ -42,6 +42,12 @@ It reads your API key from the `X-Api-Key` header.
   `npm install @google/adk @modelcontextprotocol/sdk`
 - Create a [Geonode account](https://geonode.com) and get an API key. See
   [Before You Start](https://docs.geonode.com/docs/scraper-api/guides/mcp/01_before-you-start).
+
+The hosted server also accepts connections without an API key. In that mode
+only `extract` runs, synchronously and with usage limits, and the other tools
+return `FORBIDDEN`. To try it without a key, remove `headers` (Python) or
+`transportOptions` (TypeScript) from the Remote MCP Server sample. Add your
+Geonode API key to use every tool under your plan's limits.
 
 ## Use with agent
 
@@ -149,11 +155,14 @@ Tool | Description
 
 A wrong key does not raise an exception. The tool call returns an
 `UNAUTHORIZED` error, and the model can still write an answer. Check the tool
-result in your code. Without a key, only `extract` works, with usage limits,
-and the other tools return `FORBIDDEN`.
+result in your code.
+
+On the free plan, Geonode runs one tool call at a time per account. If the
+model calls several tools at once, the extra calls return `RATE_LIMITED` with
+`retry_after_seconds`. Paid plans allow more parallel calls.
 
 ## Additional resources
 
 - [Geonode MCP Server Documentation](https://docs.geonode.com/docs/scraper-api/guides/mcp/00_overview)
-- [Geonode MCP Server Repository](https://github.com/geonodecom/mcp)
+- [Geonode ADK recipe](https://docs.geonode.com/docs/scraper-api/guides/mcp/10_code-recipes#google-adk)
 - [Geonode Scraper API Documentation](https://docs.geonode.com/docs/scraper-api)
