@@ -10,6 +10,7 @@ performance, including tool use trajectory, response quality, and safety.
 Criterion                                | Description                                               | Reference-Based | Requires Rubrics | LLM-as-a-Judge | Supports [User Simulation](./user-sim.md)
 :--------------------------------------- | :-------------------------------------------------------- | :-------------- | :--------------- | :------------- | :----------------------------------------
 `tool_trajectory_avg_score`              | Exact match of tool call trajectory                       | Yes             | No               | No             | No
+`tool_trajectory_f1`                     | Partial credit for matching expected tool calls           | Yes             | No               | No             | No
 `response_match_score`                   | ROUGE-1 similarity to reference response                  | Yes             | No               | No             | No
 `response_evaluation_score`              | Google Cloud coherence score for the agent response       | Yes             | No               | Yes            | No
 `final_response_match_v2`                | LLM-judged semantic match to reference response           | Yes             | No               | Yes            | No
@@ -167,6 +168,53 @@ between actual and expected tool trajectories for all invocations, and 0.0
 indicates a complete mismatch for all invocations. Higher scores are better. A
 score below 1.0 means that for at least one invocation, the agent's tool call
 trajectory deviated from the expected one.
+
+## tool_trajectory_f1
+
+Use `tool_trajectory_f1` to give partial credit when the agent makes some of
+the expected tool calls. Both extra and missing calls lower the score.
+
+For example, suppose you expect the agent to call `search` and then `book`.
+If it calls `search`, `search`, and `book`, two of the three calls match.
+The F1 score for that turn is `2 × 2 / (3 + 2) = 0.8`.
+
+### Configure matching
+
+This `EvalConfig` sets a minimum score of 0.8 and allows extra arguments.
+
+```json
+{
+  "criteria": {
+    "tool_trajectory_f1": {
+      "threshold": 0.8,
+      "matchMode": "name_and_required_args",
+      "ordered": true
+    }
+  }
+}
+```
+
+Use `matchMode` to choose how ADK compares calls with the same tool name.
+
+*   `name_only` (default) ignores arguments.
+*   `name_and_args` requires all arguments to match exactly.
+*   `name_and_required_args` requires each top-level argument in the
+    reference call to have the same value in the actual call. The agent can
+    supply extra arguments. For example, `book(city="Rome", rooms=2)` matches
+    a reference call of `book(city="Rome")`.
+
+ADK finds the largest number of matching pairs, counting each call at most
+once. With `ordered` set to `true` (the default), matches must follow the
+reference order, with gaps allowed. Set `ordered` to `false` when calls can
+occur in any order.
+
+### Interpret the score
+
+For each turn, ADK computes `2 × matches / (actual calls + expected calls)`.
+If both lists are empty, the score is 1.0. If only one is empty, the score
+is 0.0. The eval case passes when the mean of the turn scores meets or
+exceeds `threshold`. Without a reference conversation, the criterion returns
+`NOT_EVALUATED` and no score.
 
 ## response_match_score
 
