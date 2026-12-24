@@ -317,6 +317,16 @@ are *not compatible* with the following ADK features:
     `workflow.BoolRoute` matched against `event.Routes`. Fan-in is handled by
     `workflow.NewJoinNode`.
 
+    To reuse an existing function tool as a graph step, wrap it with
+    `workflow.NewToolNode(tool, config)` and connect the returned node with
+    `workflow.Chain`. The tool runs when the workflow reaches that node,
+    without waiting for a model to select it.
+
+    Use `workflow.NewToolNodeTyped[Input, Output]` to infer input and output
+    schemas from Go types, `workflow.NewToolNodeWithSchemas` to supply JSON
+    schemas explicitly, or `workflow.NewNamedToolNode` to give the node a
+    name different from the tool's name.
+
 ## Next steps
 
 For advanced routing patterns and fan-out/join examples, see
