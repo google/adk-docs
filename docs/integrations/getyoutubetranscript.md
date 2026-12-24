@@ -44,7 +44,7 @@ remote endpoint directly.
 - A working [ADK installation](/get-started/installation/)
 - A GetYouTubeTranscript API key — create one at
   [getyoutubetranscript.com/developers](https://getyoutubetranscript.com/developers)
-  (a new account gets 100 credits, no card required)
+  (100 free credits to start, then paid plans)
 
 ## Use with agent
 
