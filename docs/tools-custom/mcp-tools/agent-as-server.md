@@ -12,9 +12,9 @@ There are two primary ways to achieve this:
   the agent's reasoning loop.
 
 ## Get started
-The most powerful approach is to expose an entire `LlmAgent`. By using the 
-`to_mcp_server()` utility, you can convert your agent into a standard FastMCP 
-server. This allows external clients to interact with the agent's full cognitive 
+The most powerful approach is to expose an entire `LlmAgent` or `App`. By using
+the `to_mcp_server()` utility, you can convert your agent into a standard FastMCP
+server. This allows external clients to interact with the agent's full cognitive
 capabilities and its internal toolkit.
 
 ```python
@@ -31,11 +31,30 @@ agent = LlmAgent(
 )
 
 # 2. Convert the agent into an MCP server
-app = to_mcp_server(agent)
+mcp_server = to_mcp_server(agent)
 
 if __name__ == "__main__":
     # Runs the agent as a standard stdio MCP server
-    app.run()
+    mcp_server.run()
+```
+
+### Preserve application configuration with App
+
+You can also pass an ADK `App` to `to_mcp_server()`. When using the default
+runner, this preserves application-level configuration and plugins, such as
+`LoggingPlugin`, when serving the agent through MCP.
+
+```python
+from google.adk.apps import App
+from google.adk.plugins import LoggingPlugin
+
+adk_app = App(
+    name="web_reader_app",
+    root_agent=agent,
+    plugins=[LoggingPlugin()],
+)
+
+mcp_server = to_mcp_server(adk_app)
 ```
 
 ## Expose individual ADK Tools
