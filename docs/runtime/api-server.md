@@ -49,7 +49,7 @@ Use the following command to run your agent in an ADK API server:
     the command line:
 
     ```shell
-    go run agent.go web -port 8000 api
+    go run main.go web -port 8000 api
     ```
 
 === "Java"
