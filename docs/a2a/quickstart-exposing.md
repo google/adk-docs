@@ -117,7 +117,7 @@ When you call `to_a2a()`, ADK automatically handles several setup steps to expos
 * **A2aAgentExecutor setup:** An `A2aAgentExecutor` acts as the bridge between the A2A protocol and your ADK agent. If you don't provide a custom `Runner`, it automatically creates a default one backed by in-memory services (for artifacts, sessions, memory, and credentials).
 * **State Management:** Creates an `InMemoryTaskStore` to track A2A tasks and an `InMemoryPushNotificationConfigStore` for handling push notifications.
 * **Request Handling:** Creates a `DefaultRequestHandler` to route incoming A2A HTTP requests to the `A2aAgentExecutor` and the state stores.
-* **Starlette App & Agent Card:** Creates a Starlette application. During the startup phase, it either loads your provided Agent Card or automatically builds one from your agent's configuration using an `AgentCardBuilder`. It then mounts all the necessary A2A API routes.
+* **Starlette App & Agent Card:** Creates a Starlette application. During the startup phase, it either loads your provided Agent Card or automatically builds one from your agent's configuration using an `AgentCardBuilder`. It then mounts the A2A API routes: JSON-RPC and, with `a2a-sdk` 1.x, HTTP+JSON if the card lists an `HTTP+JSON` interface, as the generated card does.
 
 #### Parameters
 * **`agent` (required):** The primary ADK agent instance you want to expose via the A2A protocol.
@@ -125,7 +125,7 @@ When you call `to_a2a()`, ADK automatically handles several setup steps to expos
 * **`protocol` (optional):** The protocol used in that same URL. Defaults to `"http"`.
 * **`port` (optional):** The port used in that same URL. Defaults to `8000`. `to_a2a()` does not bind a port itself, so this must match the port you actually serve on (see the `uvicorn --port` flag below), or the advertised card will point somewhere unreachable.
 * **`push_config_store` (optional):** A custom store implementation for managing A2A push notifications. If not provided, the system defaults to an in-memory store (`InMemoryPushNotificationConfigStore`).
-* **`agent_card` (optional):** An `AgentCard` object or a path to a JSON file. If omitted, ADK automatically generates an agent card from your agent's code.
+* **`agent_card` (optional):** An `AgentCard` object or a path to a JSON file. If omitted, ADK automatically generates an agent card from your agent's code. ADK does not change a card you provide, so to serve HTTP+JSON, add an `HTTP+JSON` entry to its `supportedInterfaces`.
 * **`runner` (optional):** A pre-built `Runner`. If omitted, a default runner backed by in-memory services is created.
 * **`lifespan` (optional):** An async context manager for Starlette lifespan events, used to run startup and shutdown logic. See [Manage the application lifecycle](#manage-the-application-lifecycle).
 
