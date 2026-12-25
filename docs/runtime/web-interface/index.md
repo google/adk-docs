@@ -67,7 +67,7 @@ Use the following command to start the ADK web interface:
     subcommands on the command line:
 
     ```shell
-    go run agent.go web api webui
+    go run main.go web api webui
     ```
 
 === "Java"
