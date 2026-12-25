@@ -47,7 +47,7 @@ Add Dokimos and JUnit to the test dependencies of your ADK project:
     <dependency>
         <groupId>dev.dokimos</groupId>
         <artifactId>dokimos-adk-java</artifactId>
-        <version>1.1.0</version>
+        <version>1.1.1</version>
         <scope>test</scope>
     </dependency>
     <dependency>
@@ -62,7 +62,7 @@ Add Dokimos and JUnit to the test dependencies of your ADK project:
 
     ```kotlin title="build.gradle.kts"
     dependencies {
-        testImplementation("dev.dokimos:dokimos-adk-kotlin:1.1.0")
+        testImplementation("dev.dokimos:dokimos-adk-kotlin:1.1.1")
         testImplementation("org.junit.jupiter:junit-jupiter:6.0.1")
         testRuntimeOnly("org.junit.platform:junit-platform-launcher")
         // Only needed if you declare tools with @Tool in your tests
