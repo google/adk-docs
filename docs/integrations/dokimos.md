@@ -47,7 +47,7 @@ Add Dokimos and JUnit to the test dependencies of your ADK project:
     <dependency>
         <groupId>dev.dokimos</groupId>
         <artifactId>dokimos-adk-java</artifactId>
-        <version>1.1.1</version>
+        <version>1.1.2</version>
         <scope>test</scope>
     </dependency>
     <dependency>
@@ -62,7 +62,7 @@ Add Dokimos and JUnit to the test dependencies of your ADK project:
 
     ```kotlin title="build.gradle.kts"
     dependencies {
-        testImplementation("dev.dokimos:dokimos-adk-kotlin:1.1.1")
+        testImplementation("dev.dokimos:dokimos-adk-kotlin:1.1.2")
         testImplementation("org.junit.jupiter:junit-jupiter:6.0.1")
         testRuntimeOnly("org.junit.platform:junit-platform-launcher")
         // Only needed if you declare tools with @Tool in your tests
@@ -211,6 +211,7 @@ Evaluator | Description | Judge
 `ToolCallValidityEvaluator` | Checks that the arguments match the schema of the tool | No
 `ToolCorrectnessEvaluator` | Compares the called tools with the expected ones | No
 `ToolTrajectoryEvaluator` | Compares the tool calls, their arguments, and their order with the expected ones | No
+`ToolErrorEvaluator` | Finds tool calls that failed | No
 `ToolEfficiencyEvaluator` | Finds repeated tool calls | No
 `TaskCompletionEvaluator` | Scores the share of the listed tasks that the agent completed | Yes
 `ToolArgumentHallucinationEvaluator` | Finds arguments that the user input and earlier tool results do not support | Yes
