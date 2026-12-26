@@ -17,7 +17,7 @@ for X, LinkedIn, Threads, Bluesky, Instagram and TikTok. The agent works on your
 own SupaBird account: it reads your calendar, drafts and reports, writes in your
 style, and schedules posts.
 
-Needs a SupaBird Pro or trial account. SupaBird is a paid service, and some
+SupaBird is a paid app with a free trial; there is no free plan. Some
 actions use credits from your SupaBird wallet.
 
 ## Use cases
@@ -33,8 +33,8 @@ actions use credits from your SupaBird wallet.
 
 - Python 3.11 or later and a configured model provider. Follow the
   [Python quickstart](/get-started/python/) to set up Gemini access.
-- A [SupaBird](https://supabird.io) Pro or trial account with your social
-  accounts connected.
+- A paid [SupaBird](https://supabird.io) account (or its free trial) with your
+  social accounts connected.
 - A browser on the same machine, and local port 3030 free for the sign-in
   redirect.
 
