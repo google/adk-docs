@@ -199,3 +199,43 @@ the
 class. You can review the code for the
 [LocalEnvironment](https://github.com/google/adk-python/blob/main/src/google/adk/environment/_local_environment.py)
 implementation to help you get started.
+
+### Environment lifecycle (Python)
+
+When implementing a custom `BaseEnvironment`, choose an
+`EnvironmentScope` by overriding its `scope` property. The scope must stay
+the same throughout the lifetime of the environment:
+
+-   `SHARED` (default): All runs using the environment instance share a
+    resource.
+-   `USER`: All sessions belonging to the same user share a resource.
+-   `SESSION`: Each session has its own resource.
+
+Implement the following asynchronous lifecycle methods to manage those
+resources:
+
+-   `initialize(*, ctx=None)`: Create or reconnect to the resource.
+    ADK calls this method before each tool call that uses the environment,
+    passing the current agent context (`ctx` is `None` outside an agent run).
+    Make it idempotent and let it return quickly if the resource is already
+    set up. For a user- or session-scoped resource, look up its ID in context
+    state and create a replacement if the resource no longer exists. The
+    `is_initialized` property describes the
+    environment instance, not a particular user's or session's resource.
+-   `close()`: Clean up resources when the environment is no longer needed.
+    Make this method idempotent. With `USER` or `SESSION` scope, do not destroy
+    a resource that another agent instance can reconnect to through state.
+-   `release(ctx)` (added in ADK Python v2.17.0): Explicitly destroy the
+    resource for the user's or session's context and clear the resource ID
+    and any associated resource-specific entries in `ctx.state`. Releasing
+    a `USER` resource affects all of that user's sessions. For `SHARED` scope, `release()` does nothing; use `close()` instead. Make
+    repeated releases, including those of already-removed resources, safe.
+
+The environment and skill toolsets serialize initialization calls for a given
+scope within one process and wait for initialization to finish before closing.
+Different users or sessions can initialize concurrently, and calls in different processes are not serialized. Design
+your environment accordingly.
+
+If an application calls `release(ctx)` outside an agent run, such as when
+deleting a session, the context's state changes are not persisted. Ensure
+`initialize()` can replace a stale resource ID on the next use.
