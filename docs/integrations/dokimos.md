@@ -39,7 +39,9 @@ them in a JUnit test. The library runs locally and needs no account or server.
 
 ## Installation
 
-Add Dokimos and JUnit to the test dependencies of your ADK project:
+Add Dokimos and JUnit to the test dependencies of your ADK project. Check
+[Maven Central](https://central.sonatype.com/namespace/dev.dokimos) for the latest
+Dokimos version:
 
 === "Java"
 
@@ -65,7 +67,8 @@ Add Dokimos and JUnit to the test dependencies of your ADK project:
         testImplementation("dev.dokimos:dokimos-adk-kotlin:1.1.2")
         testImplementation("org.junit.jupiter:junit-jupiter:6.0.1")
         testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-        // Only needed if you declare tools with @Tool in your tests
+        // Only needed if you declare tools with @Tool in your tests.
+        // Use the same version as your other ADK dependencies.
         kspTest("com.google.adk:google-adk-kotlin-processor:2.2.0")
     }
 
