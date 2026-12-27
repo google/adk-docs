@@ -9,14 +9,13 @@ databases, or third-party services — running those tools live during testing c
 be slow, costly, or unreliable. The **Environment Simulator** lets you safely
 intercept these tool calls during agent execution and replace them with
 controlled, deterministic responses, without modifying the agent itself. This
-approach can fill a critical gap in the agent improvement loop, allowing you to
-create hermetic, offline test runs that isolate your agent logic for reliable
-scoring.
+approach isolates selected tool dependencies for more repeatable
+evaluations. It does not, by itself, make an agent run offline.
 
 Overall, this feature lets you:
 
 *   Test how an agent handles API errors or edge-case responses.
-*   Run evaluations offline, without access to live backends.
+*   Evaluate agents without access to the backends of simulated tools.
 *   Generate realistic mock responses automatically using an LLM.
 *   Produce reproducible test runs by seeding probabilistic injections.
 
@@ -24,6 +23,18 @@ The Environment Simulation integrates with ADK's tool execution pipeline via the
 [`before_tool_callback`](/callbacks/types-of-callbacks/#tool-execution-callbacks)
 hook or the [plugin system](/plugins/), so no
 changes to your agent code are required.
+
+!!! note "Model calls and unsimulated tools"
+
+    Environment Simulation intercepts tool calls, not the agent's model calls.
+    LLM-generated mocks and semantic argument matching can also call a model.
+    Tools with no matching injection and no mock strategy run normally, as do
+    unconfigured tools. If you need a credential-free test, use fixed
+    model responses (for example, returning an `LlmResponse` from a
+    [before-model callback](../callbacks/types-of-callbacks.md#before-model-callback)).
+    Use deterministic injections instead of model-backed mock strategies or
+    semantic matching, and replace or intercept all other external dependencies.
+    Such a test checks integration behavior, not live model quality.
 
 ## How it works
 
@@ -42,8 +53,9 @@ The decision logic follows this order for each configured tool:
 2.  **Mock strategy** is used as a fallback if no injection config applies. The
     simulator calls an LLM to generate a realistic response based on the tool's
     schema and any stateful context.
-3.  **No-op** is returned (`None`) if the tool is not in the simulator config,
-    allowing the real tool to execute normally.
+3.  **No-op** is returned (`None`) if the tool is not in the simulator config
+    or no injection matches and no mock strategy is configured. The real tool
+    executes normally.
 
 ## Integration
 
