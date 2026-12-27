@@ -826,7 +826,11 @@ decision model or your own custom classifier implementation without changing
 downstream code or workflow nodes. Dedicated decision models return
 classification answers without generating free-form text; built-in dedicated
 decision model implementations vary by language SDK, or you can implement the
-shared classifier interface directly.
+shared classifier interface directly. For example, the
+[Gemini Decisions API classifier](/agents/models/classifiers/gemini-decisions/)
+and the
+[TypeSafe Jev classifier model](/agents/models/classifiers/typesafe-jev/)
+are dedicated decision models available for use with ADK agents.
 
 ### Classify structured inputs and tune generation settings
 
@@ -1001,6 +1005,8 @@ them.
 
 ## Next steps
 
+-   [Gemini Decisions API classifier for ADK](/agents/models/classifiers/gemini-decisions/)
+-   [TypeSafe Jev classifier model for ADK](/agents/models/classifiers/typesafe-jev/)
 -   [Build graph routes for agent workflows](/graphs/routes/)
 -   [AI Models for ADK agents](/agents/models/)
 -   [Data handling with workflow nodes and agents](/graphs/data-handling/)

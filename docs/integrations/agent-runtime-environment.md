@@ -14,7 +14,7 @@ catalog_tags: ["code", "google"]
 The Agent Runtime Environment integration (`google.adk.integrations.vmaas`)
 connects your Agent Development Kit (ADK) agent to managed sandboxes hosted in
 [Agent Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview)
-on Google Cloud Agent Platform.
+on Google Cloud.
 You can use this integration to give an agent either a persistent remote Linux
 shell workspace or a remote Chromium browser without running untrusted code or
 browser automation on your local machine. See [Limitations](#limitations) for
@@ -27,7 +27,7 @@ option that matches your agent task:
 | :--- | :--- | :--- |
 | Run shell commands and manage files in a persistent Linux container | `AgentEngineEnvironment` | [Environment Toolset](/integrations/environment-toolset/) (`EnvironmentToolset`) |
 | Automate a hosted Chromium browser with clicks, typing, and screenshots | `AgentEngineSandboxComputer` | [Computer Use](/integrations/computer-use/) (`ComputerUseToolset`) |
-| Send raw Chrome DevTools Protocol (CDP) commands to a browser sandbox | `SandboxClient` | Custom client code using the Agent Platform SDK |
+| Send raw Chrome DevTools Protocol (CDP) commands to a browser sandbox | `SandboxClient` | Custom client code using the Gemini platform SDK |
 
 If you only need inline execution of model-generated code blocks rather than
 shell tools or remote browser automation, use the
@@ -60,14 +60,14 @@ shell tools or remote browser automation, use the
 - Python 3.11 or later with ADK Python `v2.13.0` or later installed for
   `AgentEngineEnvironment`, or `v2.15.0` or later to pickle an environment
   after use.
-- A Google Cloud project with the Agent Platform API
+- A Google Cloud project with the Gemini platform API
   (`aiplatform.googleapis.com`) enabled.
 - Authentication configured with
   [Application Default Credentials](https://cloud.google.com/docs/authentication/provide-credentials-adc)
   (`gcloud auth application-default login`) or a service account that has
   permissions to create and manage Agent Runtime resources and sandboxes, such
   as `roles/aiplatform.user`. See
-  [Connect to Google Cloud and Agent Platform](/get-started/google-cloud/).
+  [Connect to Google Cloud](/get-started/google-cloud/).
 - For `AgentEngineSandboxComputer`: a service account with the
   `roles/iam.serviceAccountTokenCreator` role (scoped to that service account
   rather than the entire project) to generate sandbox access tokens,
@@ -75,7 +75,7 @@ shell tools or remote browser automation, use the
 
 ## Installation
 
-Install ADK with the `gcp` extra, which installs the Agent Platform SDK
+Install ADK with the `gcp` extra, which installs the Gemini platform SDK
 (`google-cloud-agentplatform[agent_engines]`):
 
 ```bash
@@ -246,8 +246,8 @@ fresh sandbox if appropriate.
 For custom browser automation outside `ComputerUseToolset`, import
 `SandboxClient` from `google.adk.integrations.vmaas` and instantiate
 `SandboxClient(vertexai_client, sandbox, access_token)` directly to send
-browser helper calls or raw Chrome DevTools Protocol (CDP) requests. Pass an
-Agent Platform SDK `SandboxEnvironment` object for `sandbox` rather than a
+browser helper calls or raw Chrome DevTools Protocol (CDP) requests. Pass a
+Gemini platform SDK `SandboxEnvironment` object for `sandbox` rather than a
 string resource name. See the
 [`google.adk.integrations.vmaas` API reference](/api-reference/python/google-adk.html#module-google.adk.integrations.vmaas)
 for available methods.
@@ -266,7 +266,7 @@ Configure `AgentEngineEnvironment` with the following keyword-only parameters:
 | `sandbox_name` | `str \| None` | `None` | Existing shell sandbox resource name (`projects/{project}/locations/{location}/reasoningEngines/{id}/sandboxEnvironments/{id}`) to attach to instead of creating one. |
 | `sandbox_template_name` | `str \| None` | `None` | Shell sandbox template resource name (`projects/{project}/locations/{location}/reasoningEngines/{id}/sandboxEnvironmentTemplates/{id}`) to create the sandbox from. The template's parent Agent Runtime takes precedence over `agent_engine_name`. |
 | `sandbox_ttl_seconds` | `int \| None` | `None` | Time to live in seconds for a created sandbox, including paused time. Uses the service default when `None`. |
-| `vertexai_client` | `agentplatform.Client \| None` | `None` | Preconfigured Agent Platform client to reuse across environments. ADK creates a client lazily from `project_id` and `location` when `None`. |
+| `vertexai_client` | `agentplatform.Client \| None` | `None` | Preconfigured Gemini platform client to reuse across environments. ADK creates a client lazily from `project_id` and `location` when `None`. |
 
 Passing a custom `vertexai_client` prevents `AgentEngineEnvironment` from being
 pickled, such as when deploying an agent. Pass `project_id` and `location`
@@ -287,7 +287,7 @@ parameters:
 | `sandbox_snapshot_name` | `str \| None` | `None` | Sandbox snapshot resource name (`projects/{project}/locations/{location}/reasoningEngines/{id}/sandboxEnvironmentSnapshots/{id}`) for restoring saved browser sandbox state. Extracts the parent Agent Runtime automatically. |
 | `sandbox_ttl_seconds` | `int` | `3600` | Configured TTL value stored on the instance in seconds. As of ADK Python `v2.16.0`, `AgentEngineSandboxComputer` does not forward this parameter during sandbox creation, so the service default TTL applies. |
 | `search_engine_url` | `str` | `"https://www.google.com"` | URL opened when the agent invokes the `search` tool. |
-| `vertexai_client` | `agentplatform.Client \| None` | `None` | Preconfigured Agent Platform client. ADK creates a client lazily from `project_id` and `location` when `None`. |
+| `vertexai_client` | `agentplatform.Client \| None` | `None` | Preconfigured Gemini platform client. ADK creates a client lazily from `project_id` and `location` when `None`. |
 
 ## Limitations
 

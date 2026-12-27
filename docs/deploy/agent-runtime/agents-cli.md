@@ -5,7 +5,7 @@
 </div>
 
 This deployment procedure describes how to perform a deployment using
-[Agents CLI in Agent Platform](https://google.github.io/agents-cli/)
+[Agents CLI in Google Cloud](https://google.github.io/agents-cli/)
 and the ADK. Deploying to Agent Runtime via Agents CLI provides an accelerated path to a production-ready environment. Agents CLI automatically configures Google Cloud resources, CI/CD pipelines, and Infrastructure-as-Code (Terraform) to support the entire development lifecycle. As a best practice, always ensure you review the generated configurations to align with your organization’s security and compliance standards before production deployment.
 
 This deployment guide uses Agents CLI to apply a project template to your

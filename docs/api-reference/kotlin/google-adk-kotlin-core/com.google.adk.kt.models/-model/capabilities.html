@@ -47,7 +47,7 @@
             </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
         </button>
         <div class="navigation-controls--break ui-kit_mobile-only"></div>
-        <div class="library-version" id="library-version">2.0.0
+        <div class="library-version" id="library-version">2.2.0
         </div>
         <div class="navigation-controls">
         <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
@@ -105,7 +105,7 @@
   </div>
   <div class="platform-hinted  with-platform-tabs" data-platform-hinted="data-platform-hinted">
     <div class="platform-bookmarks-row" data-toggle-list="data-toggle-list"><button class="platform-bookmark" data-filterable-current=":google-adk-kotlin-core/commonMain" data-filterable-set=":google-adk-kotlin-core/commonMain" data-active="" data-toggle=":google-adk-kotlin-core/commonMain">common</button></div>
-<div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-core/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">val </span><a href="capabilities.html">capabilities</a><span class="token operator">: </span><a href="../-llm-capabilities/index.html">LlmCapabilities</a></div><p class="paragraph">The optional features this model supports, which change how ADK builds its requests. By default only a model whose <a href="name.html">name</a> is a <code class="lang-kotlin">gemini-2.*</code> name lacks <a href="../-llm-capabilities/output-schema-and-tools.html">LlmCapabilities.outputSchemaAndTools</a>. Override this to choose, for example <code class="lang-kotlin">LlmCapabilities(outputSchemaAndTools = false)</code> to get the final answer through <code class="lang-kotlin">set_model_response</code> beside tools.</p></div>  </div>
+<div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-core/commonMain"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">val </span><a href="capabilities.html">capabilities</a><span class="token operator">: </span><a href="../-llm-capabilities/index.html">LlmCapabilities</a></div><p class="paragraph">The optional features this model supports, which change how ADK builds requests and drives live connections. By default ADK derives them from <a href="name.html">name</a>. To change some, override this with a copy of the default, such as <code class="lang-kotlin">delegate.capabilities.copy(liveFinalInputTranscription = true)</code>, so the rest keep their derived values.</p></div>  </div>
 </div>
     <div class="footer">
         <div class="footer--container">

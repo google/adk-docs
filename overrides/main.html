@@ -36,6 +36,125 @@
   <meta name="twitter:description" content="Build powerful multi-agent systems with Agent Development Kit (ADK)">
   <meta name="twitter:image" content="https://adk.dev/assets/adk-social-card.png">
 
+  <!-- Cross-document view transition keeps the previous page painted until the
+       next document's <head> styles are ready, eliminating dark-OS blank frames. -->
+  <style>
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 110ms; }
+    html[data-adk-home="1"] .md-tabs,
+    html[data-adk-home="1"] .md-top { display: none !important; }
+  </style>
+
+  <!-- Sync saved Material palette onto <html> before first paint so light/dark
+       navigations never flash black/white, and bypass navigation.instant when
+       returning to the homepage so homepage.css loads cleanly without a double reload. -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      {% if page and page.is_homepage %}
+      d.dataset.adkHome = "1";
+      d.dataset.heroOpt = "stage-1";
+      d.dataset.teamsOpt = "1";
+      d.dataset.usesOpt = "1";
+      d.dataset.footerOpt = "2";
+      d.dataset.look = "draft";
+      d.dataset.lookFamily = "gen";
+      if (!location.hash || location.hash === "#hero") d.dataset.top = "1";
+      try {
+        if (sessionStorage.getItem("adk:home-seen") === "1") {
+          d.dataset.homeSeen = "1";
+          d.classList.add("draft-hero-armed");
+        }
+      } catch (e) {}
+      {% endif %}
+      var apply = function (dark) {
+        d.dataset.theme = dark ? "dark" : "light";
+        d.style.backgroundColor = dark ? "#000000" : "#ffffff";
+        d.style.colorScheme = dark ? "dark" : "light";
+        if (dark) d.setAttribute("data-pf-theme", "dark");
+        else d.removeAttribute("data-pf-theme");
+      };
+      try {
+        var raw = localStorage.getItem("/.__palette");
+        if (!raw) {
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (k && k.endsWith(".__palette")) { raw = localStorage.getItem(k); break; }
+          }
+        }
+        var pal = raw ? JSON.parse(raw) : null;
+        var scheme = pal && pal.color && pal.color.scheme;
+        apply(scheme === "slate");
+      } catch (e) {
+        apply(false);
+      }
+
+      // Links to the homepage always perform a full load so Material's instant
+      // navigation never swaps raw homepage HTML before homepage.css is loaded.
+      var homeUrl = new URL("{{ nav.homepage.url | url }}", location.href);
+      var normPath = function (p) { return p.replace(/index\.html$/, "").replace(/\/?$/, "/"); };
+      var homePath = normPath(homeUrl.pathname);
+      document.addEventListener("click", function (e) {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var a = e.target instanceof Element ? e.target.closest("a[href]") : null;
+        if (!a || a.target || a.hasAttribute("download")) return;
+        var u = new URL(a.href, location.href);
+        if (u.origin !== location.origin) return;
+        if (normPath(u.pathname) === homePath && normPath(location.pathname) !== homePath) {
+          a.target = "_self";
+        }
+      }, true);
+    })();
+  </script>
+
+  {% if page and page.is_homepage %}
+  <!-- Load homepage stylesheet in <head> (render-blocking) so first paint is fully styled -->
+  <!-- ?v= busts browser and CDN caches of the previous homepage.css; bump it when the file changes. -->
+  <link rel="stylesheet" type="text/css" href="{{ 'stylesheets/homepage.css' | url }}?v=2798" id="u1-styles">
+  {% endif %}
+
+  <!-- Geist & Geist Mono across homepage, top bar, and docs -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..500&display=swap">
+
+  <!-- Prevent dismissed announcement banner from flashing on reload (Material's
+       navigation.instant mutates link hrefs after parse, breaking its inline innerHTML hash) -->
+  <style>html[data-adk-announce-hidden="1"] [data-md-component="announce"] { display: none !important; }</style>
+  <script>
+    (function () {
+      var KEY = "adk:announce-dismissed";
+      var norm = function (el) { return (el.textContent || "").replace(/\s+/g, " ").trim(); };
+      try {
+        var saved = localStorage.getItem(KEY);
+        if (saved) document.documentElement.dataset.adkAnnounceHidden = "1";
+        document.addEventListener("DOMContentLoaded", function () {
+          var box = document.querySelector("[data-md-component=announce]");
+          var body = box && box.querySelector(".md-typeset");
+          if (!box || !body) return;
+          var txt = norm(body);
+          if (saved && saved !== txt) {
+            delete document.documentElement.dataset.adkAnnounceHidden;
+            localStorage.removeItem(KEY);
+            localStorage.removeItem("/.__announce");
+            box.hidden = false;
+            window.dispatchEvent(new Event("resize"));
+          } else if (saved === txt) {
+            box.hidden = true;
+          }
+          var btn = box.querySelector(".md-banner__button");
+          if (btn) {
+            btn.addEventListener("click", function () {
+              try { localStorage.setItem(KEY, txt); } catch (e) {}
+              document.documentElement.dataset.adkAnnounceHidden = "1";
+              box.hidden = true;
+            });
+          }
+        });
+      } catch (e) {}
+    })();
+  </script>
+
   <!-- Pagefind search UI. hooks/pagefind.py builds the index and guards both
        filenames, so a third asset added here needs adding there too. -->
   <link rel="stylesheet" href="{{ 'pagefind/pagefind-component-ui.css' | url }}">
@@ -54,13 +173,16 @@
       .pagefindOptions.ranking = { termSimilarity: 2.0 };
   </script>
 
-  <!-- Mirror Material's data-md-color-scheme onto data-pf-theme, the only
-       thing that switches Pagefind's dark palette. -->
+  <!-- Mirror Material's data-md-color-scheme onto <html> theme, ground, and Pagefind. -->
   <script>
     (function () {
       var sync = function () {
         var root = document.documentElement;
-        if (document.body.getAttribute("data-md-color-scheme") === "slate") {
+        var dark = document.body.getAttribute("data-md-color-scheme") === "slate";
+        root.dataset.theme = dark ? "dark" : "light";
+        root.style.backgroundColor = dark ? "#000000" : "#ffffff";
+        root.style.colorScheme = dark ? "dark" : "light";
+        if (dark) {
           root.setAttribute("data-pf-theme", "dark");
         } else {
           root.removeAttribute("data-pf-theme");
@@ -161,9 +283,12 @@
 {% block announce %}
 <span class="announce-item">
   <strong>Released!</strong>
+  <a href="/2.0/adk-java/">
+    <b>ADK Java 2.0</b>
+  </a> and
   <a href="/2.0/adk-kotlin/">
     <b>ADK Kotlin 2.0</b>
   </a>
-  is now available with <a href="/graphs/#kotlin">graph workflows</a> and <a href="/live/get-started/streaming-kotlin/">live streaming</a>
+  both available with <a href="/graphs/">graph workflow</a> support.
 </span>
 {% endblock %}

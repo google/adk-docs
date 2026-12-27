@@ -13,7 +13,7 @@ Live agents run in one of two [voice architectures](architectures/index.md) unde
 
 Native audio models take audio in and produce audio out end to end, with no intermediate text-to-speech stage. That gives them natural prosody over a single bidirectional connection.
 
-| Model | AI Studio | Agent Platform |
+| Model | AI Studio | Google Cloud |
 |-------|-----------|----------------|
 | Gemini 2.5 Flash Live | `gemini-2.5-flash-native-audio-preview-12-2025` (Preview) | `gemini-live-2.5-flash-native-audio` (GA) |
 | Gemini 3.1 Flash Live | `gemini-3.1-flash-live-preview` (Preview) | Not available |
@@ -36,7 +36,7 @@ your agent, which are listed in
 [Per-model feature support](#per-model-feature-support). To compare the two
 models, see the Gemini 3.8 Live model page for
 [AI Studio](https://ai.google.dev/gemini-api/docs/models/gemini-3.8-live) or
-[Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-live),
+[Google Cloud](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-live),
 and the
 [Gemini 3.8 Live Extended Thinking model page](https://ai.google.dev/gemini-api/docs/models/gemini-3.8-live-extended-thinking).
 
@@ -65,7 +65,7 @@ upstream
 
 Each model's page in the [AI Studio](https://ai.google.dev/gemini-api/docs/models)
 and
-[Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models)
+[Google Cloud](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models)
 documentation covers model-level behavior, such as supported thinking levels. In
 ADK, you set thinking through the agent's
 `generate_content_config.thinking_config`.
@@ -98,24 +98,24 @@ In a [cascaded architecture](architectures/cascade.md), the reasoning stage acce
 Gemini models are reached through one of two backends. ADK talks to both with the same code;
 you switch with environment variables, so you can develop on one and deploy on the other.
 
-| | AI Studio | Agent Platform |
+| | AI Studio | Google Cloud |
 |---|---|---|
-| **Full name** | Google AI Studio | Gemini Enterprise Agent Platform |
+| **Full name** | Google AI Studio | Google Cloud |
 | **Best for** | Prototyping, development | Production, enterprise |
 | **Auth** | API key (`GOOGLE_API_KEY`) | Cloud credentials (`GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`) |
 | **Setup** | API key only | Cloud project setup |
 | **Limits** | [Session duration and concurrency](#platform-limits-and-quotas) | [Session duration and concurrency](#platform-limits-and-quotas) |
 
 Switch with the `GOOGLE_GENAI_USE_ENTERPRISE` environment variable (`FALSE` for AI Studio,
-`TRUE` for Agent Platform); no code changes. See the
+`TRUE` for Google Cloud); no code changes. See the
 [quickstarts](get-started/index.md) for setup.
 
-!!! note "Agent Platform: the `global` location is not supported for Live API models"
+!!! note "Google Cloud: the `global` location is not supported for Live API models"
 
     Live API models are not available at `GOOGLE_CLOUD_LOCATION=global`. Use a regional
     endpoint such as `us-central1`, `us-east1`, or `asia-northeast1`, and check it against
     the endpoint-locations table in
-    [Agent Platform locations](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations)
+    [Google Cloud locations](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations)
     before deploying.
 
 ## Platform limits and quotas
@@ -124,29 +124,29 @@ Both backends cap how long a connection and a session can run and how many sessi
 once. These numbers change, so treat the upstream documentation as authoritative and verify
 before you rely on a limit in production.
 
-| Limit | AI Studio | Agent Platform |
+| Limit | AI Studio | Google Cloud |
 |---|---|---|
 | Session duration, audio-only | 15 min | 15 min |
 | Session duration, audio + video | 2 min | 2 min |
 | Connection lifetime | ~10 min | ~10 min |
 | Concurrent sessions | See [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) | Up to 1,000 per project on pay-as-you-go; no limit with Provisioned Throughput |
 
-Agent Platform additionally caps a conversation session at 10 minutes by default, separately
+Google Cloud additionally caps a conversation session at 10 minutes by default, separately
 from the audio-only limit above.
 
 Enabling [context window compression](sessions.md#context-window-compression) lets a session
-be extended past the duration limits. On Agent Platform, request concurrent-session
+be extended past the duration limits. On Google Cloud, request concurrent-session
 increases from the [Cloud Console Quotas page](https://console.cloud.google.com/iam-admin/quotas)
 under **"Bidi generate content concurrent requests"**. Verify the current numbers against the
 [AI Studio](https://ai.google.dev/gemini-api/docs/live-api/capabilities),
 [Gemini API rate limits](https://ai.google.dev/gemini-api/docs/rate-limits), and
-[Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session)
+[Google Cloud](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session)
 documentation.
 
 ## How to handle model names
 
 Read the model name from an environment variable rather than hard-coding it. The same model
-has a different ID on AI Studio and Agent Platform, so an `.env` var is what lets one codebase
+has a different ID on AI Studio and Google Cloud, so an `.env` var is what lets one codebase
 target both backends, and it insulates you from model deprecations.
 
 **Recommended Pattern:**
@@ -166,7 +166,7 @@ agent = Agent(
 
 **Why use environment variables:**
 
-- **Backend-specific IDs**: The same model is named differently on AI Studio and Agent Platform, so moving between them means changing the model ID. An env var keeps that out of your code
+- **Backend-specific IDs**: The same model is named differently on AI Studio and Google Cloud, so moving between them means changing the model ID. An env var keeps that out of your code
 - **Model availability changes**: Models are released and deprecated regularly. A live agent written a year ago should not be pinned in code to a model that no longer exists
 - **Environment-specific configuration**: Use different models for development, staging, and production
 
@@ -217,7 +217,7 @@ DEMO_AGENT_MODEL=gemini-2.5-flash-native-audio-preview-12-2025
 
 **Selecting the right model:**
 
-1. **Choose a backend**: AI Studio for prototyping, Agent Platform for production. This picks the ID column in the table above, and on Agent Platform it narrows the choice to Gemini 2.5 Flash Live and Gemini 3.8 Live
+1. **Choose a backend**: AI Studio for prototyping, Google Cloud for production. This picks the ID column in the table above, and on Google Cloud it narrows the choice to Gemini 2.5 Flash Live and Gemini 3.8 Live
 2. **Check current availability**: Refer to the model table above and the official documentation
 3. **Configure environment variable**: Set the model name in your `.env` file and read it from there when constructing the agent
 
@@ -226,7 +226,7 @@ DEMO_AGENT_MODEL=gemini-2.5-flash-native-audio-preview-12-2025
 For the latest information on model compatibility and availability:
 
 - **AI Studio**: See the [Gemini models documentation](https://ai.google.dev/gemini-api/docs/models) and the [Live API capabilities guide](https://ai.google.dev/gemini-api/docs/live-api/capabilities)
-- **Agent Platform**: See the [Live API overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api) and the [Agent Platform model documentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models)
+- **Google Cloud**: See the [Live API overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api) and the [Google Cloud model documentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models)
 
 Always verify model availability and feature support in the official documentation before deploying to production.
 

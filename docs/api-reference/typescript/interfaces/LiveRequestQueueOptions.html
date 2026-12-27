@@ -1,4 +1,4 @@
-<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>LiveRequestQueueOptions | ADK for TypeScript: API Reference - v2.6.0</title><meta name="description" content="Documentation for ADK for TypeScript: API Reference"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script><style type="text/css">
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>LiveRequestQueueOptions | ADK for TypeScript: API Reference - v2.7.0</title><meta name="description" content="Documentation for ADK for TypeScript: API Reference"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script><script async src="../assets/hierarchy.js" id="tsd-hierarchy-script"></script><style type="text/css">
 /* typedoc-theme-fresh */
 
 /* @view-transition {
@@ -377,7 +377,7 @@ code.tsd-tag {
 </div></section>
 <div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">LiveRequestQueueOptions</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#highwaterbytes">highWaterBytes</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#highwatermark">highWaterMark</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#lowwaterbytes">lowWaterBytes</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#lowwatermark">lowWaterMark</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#maxbytes">maxBytes</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#maxsize">maxSize</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#onpause">onPause</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">()</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#onresume">onResume</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">()</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/agents/live_request_queue.ts#L26">core/src/agents/live_request_queue.ts:26</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/agents/live_request_queue.ts#L26">core/src/agents/live_request_queue.ts:26</a></li></ul></aside>
 <div style="margin-top: 64px"></div>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="properties">Properties<a href="#properties" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
@@ -385,66 +385,66 @@ code.tsd-tag {
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="highwaterbytes"><code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>high<wbr/>Water<wbr/>Bytes</span><a href="#highwaterbytes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">highWaterBytes</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
-<div class="tsd-comment tsd-typography"><p>Buffered byte count at or above which <code>onPause</code> is invoked.</p>
+<div class="tsd-comment tsd-typography"><p>Buffered plus reserved byte count at or above which <code>onPause</code> is invoked.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/agents/live_request_queue.ts#L36">core/src/agents/live_request_queue.ts:36</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/agents/live_request_queue.ts#L36">core/src/agents/live_request_queue.ts:36</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="highwatermark"><code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>high<wbr/>Water<wbr/>Mark</span><a href="#highwatermark" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">highWaterMark</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
-<div class="tsd-comment tsd-typography"><p>Buffered request count at or above which <code>onPause</code> is invoked.</p>
+<div class="tsd-comment tsd-typography"><p>Buffered plus reserved request count at or above which <code>onPause</code> is invoked.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/agents/live_request_queue.ts#L32">core/src/agents/live_request_queue.ts:32</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/agents/live_request_queue.ts#L32">core/src/agents/live_request_queue.ts:32</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="lowwaterbytes"><code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>low<wbr/>Water<wbr/>Bytes</span><a href="#lowwaterbytes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">lowWaterBytes</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
-<div class="tsd-comment tsd-typography"><p>Buffered byte count at or below which <code>onResume</code> is invoked; defaults to half of <code>highWaterBytes</code>.</p>
+<div class="tsd-comment tsd-typography"><p>Buffered plus reserved byte count at or below which <code>onResume</code> is invoked; defaults to half of <code>highWaterBytes</code>.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/agents/live_request_queue.ts#L38">core/src/agents/live_request_queue.ts:38</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/agents/live_request_queue.ts#L38">core/src/agents/live_request_queue.ts:38</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="lowwatermark"><code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>low<wbr/>Water<wbr/>Mark</span><a href="#lowwatermark" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">lowWaterMark</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
-<div class="tsd-comment tsd-typography"><p>Buffered request count at or below which <code>onResume</code> is invoked; defaults to half of <code>highWaterMark</code>.</p>
+<div class="tsd-comment tsd-typography"><p>Buffered plus reserved request count at or below which <code>onResume</code> is invoked; defaults to half of <code>highWaterMark</code>.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/agents/live_request_queue.ts#L34">core/src/agents/live_request_queue.ts:34</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/agents/live_request_queue.ts#L34">core/src/agents/live_request_queue.ts:34</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="maxbytes"><code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>max<wbr/>Bytes</span><a href="#maxbytes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">maxBytes</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
-<div class="tsd-comment tsd-typography"><p>Maximum total serialized bytes of buffered requests accepted by <a href="../classes/LiveRequestQueue.html#trysend" class="tsd-kind-method">LiveRequestQueue.trySend</a>.</p>
+<div class="tsd-comment tsd-typography"><p>Maximum total serialized bytes of buffered and reserved requests accepted by <a href="../classes/LiveRequestQueue.html#trysend" class="tsd-kind-method">LiveRequestQueue.trySend</a> and <a href="../classes/LiveRequestQueue.html#tryreserve" class="tsd-kind-method">LiveRequestQueue.tryReserve</a>.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/agents/live_request_queue.ts#L30">core/src/agents/live_request_queue.ts:30</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/agents/live_request_queue.ts#L30">core/src/agents/live_request_queue.ts:30</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="maxsize"><code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>max<wbr/>Size</span><a href="#maxsize" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">maxSize</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div>
-<div class="tsd-comment tsd-typography"><p>Maximum number of buffered requests accepted by <a href="../classes/LiveRequestQueue.html#trysend" class="tsd-kind-method">LiveRequestQueue.trySend</a>.</p>
+<div class="tsd-comment tsd-typography"><p>Maximum number of buffered and reserved requests accepted by <a href="../classes/LiveRequestQueue.html#trysend" class="tsd-kind-method">LiveRequestQueue.trySend</a> and <a href="../classes/LiveRequestQueue.html#tryreserve" class="tsd-kind-method">LiveRequestQueue.tryReserve</a>.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/agents/live_request_queue.ts#L28">core/src/agents/live_request_queue.ts:28</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/agents/live_request_queue.ts#L28">core/src/agents/live_request_queue.ts:28</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="onpause"><code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>on<wbr/>Pause</span><a href="#onpause" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">onPause</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">()</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">void</span></div>
-<div class="tsd-comment tsd-typography"><p>Callback invoked when buffered requests reach a configured high-water threshold.</p>
+<div class="tsd-comment tsd-typography"><p>Callback invoked when buffered and reserved requests reach a configured high-water threshold.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/agents/live_request_queue.ts#L40">core/src/agents/live_request_queue.ts:40</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/agents/live_request_queue.ts#L40">core/src/agents/live_request_queue.ts:40</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="onresume"><code class="tsd-tag">Optional</code> <code class="tsd-tag">Readonly</code><span>on<wbr/>Resume</span><a href="#onresume" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">onResume</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-symbol">()</span> <span class="tsd-signature-symbol">=&gt;</span> <span class="tsd-signature-type">void</span></div>
-<div class="tsd-comment tsd-typography"><p>Callback invoked when buffered requests drain to or below configured low-water thresholds.</p>
+<div class="tsd-comment tsd-typography"><p>Callback invoked when buffered and reserved requests drain to or below configured low-water thresholds.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/google/adk-js/blob/3e2374106b687ed16bc5c1cc8d322e29c8c56fc8/core/src/agents/live_request_queue.ts#L42">core/src/agents/live_request_queue.ts:42</a></li></ul></aside></section></section></details></div>
+<li>Defined in <a href="https://github.com/google/adk-js/blob/4b9b233b5d2d2daeb39cecdffde41be4aa817744/core/src/agents/live_request_queue.ts#L42">core/src/agents/live_request_queue.ts:42</a></li></ul></aside></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-page-navigation">
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Properties</summary>
 <div><a href="#highwaterbytes"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>high<wbr/>Water<wbr/>Bytes</span></a><a href="#highwatermark"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>high<wbr/>Water<wbr/>Mark</span></a><a href="#lowwaterbytes"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>low<wbr/>Water<wbr/>Bytes</span></a><a href="#lowwatermark"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>low<wbr/>Water<wbr/>Mark</span></a><a href="#maxbytes"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>max<wbr/>Bytes</span></a><a href="#maxsize"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>max<wbr/>Size</span></a><a href="#onpause"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>on<wbr/>Pause</span></a><a href="#onresume"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>on<wbr/>Resume</span></a></div></details></div></div>
 <div class="site-menu">
-<nav class="tsd-navigation"><a href="../index.html">ADK for TypeScript: API Reference - v2.6.0</a>
+<nav class="tsd-navigation"><a href="../index.html">ADK for TypeScript: API Reference - v2.7.0</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
 <li>Loading...</li></ul></nav></div></div></div>
 <div class="overlay"></div></body></html>
