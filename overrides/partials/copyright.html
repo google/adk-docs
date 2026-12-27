@@ -1,0 +1,16 @@
+{#-
+  Overrides Material's partials/copyright.html: the "Made with Material for
+  MkDocs" notice follows the copyright line (mkdocs.yml `copyright`) on the
+  same line, after the same dot separator, instead of on a line of its own.
+  Each separator is "&nbsp;&nbsp;·&nbsp; " (the last space a normal one): no line starts with a dot, and narrow
+  screens can break the line after one.
+-#}
+<div class="md-copyright">
+  <div class="md-copyright__highlight">
+    {%- if config.copyright %}{{ config.copyright }}{% endif -%}
+    {%- if not config.extra.generator == false -%}
+      {%- if config.copyright %}&nbsp;&nbsp;<span class="tg-quote-sep" aria-hidden="true">·</span>&nbsp; {% endif -%}
+      Made with <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">Material for MkDocs</a>
+    {%- endif %}
+  </div>
+</div>

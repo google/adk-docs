@@ -47,7 +47,7 @@
             </a>        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle" type="button">Toggle table of contents
         </button>
         <div class="navigation-controls--break ui-kit_mobile-only"></div>
-        <div class="library-version" id="library-version">2.0.0
+        <div class="library-version" id="library-version">2.2.0
         </div>
         <div class="navigation-controls">
         <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
@@ -104,7 +104,7 @@
     <h1 class="cover"><span>Base</span><wbr><span>Future</span><wbr><span>Artifact</span><wbr><span><span>Service</span></span></h1>
     <div class="platform-hinted  with-platform-tabs" data-platform-hinted="data-platform-hinted">
       <div class="platform-bookmarks-row" data-toggle-list="data-toggle-list"><button class="platform-bookmark" data-filterable-current=":google-adk-kotlin-core/commonJvmAndroidMain" data-filterable-set=":google-adk-kotlin-core/commonJvmAndroidMain" data-active="" data-toggle=":google-adk-kotlin-core/commonJvmAndroidMain">commonJvmAndroid</button></div>
-<div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-core/commonJvmAndroidMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="index.html">BaseFutureArtifactService</a> : <a href="../../com.google.adk.kt.artifacts/-artifact-service/index.html">ArtifactService</a></div><p class="paragraph">Java-friendly base for implementing an <a href="../../com.google.adk.kt.artifacts/-artifact-service/index.html">ArtifactService</a>. The engine's methods are <code class="lang-kotlin">suspend</code>; a Java subclass returns <a href="https://developer.android.com/reference/kotlin/java/util/concurrent/CompletableFuture.html">CompletableFuture</a>s instead. Return each future promptly and do any blocking work inside it, not before returning it.</p></div>    </div>
+<div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-core/commonJvmAndroidMain"><div class="symbol monospace"><span class="token keyword">abstract </span><span class="token keyword">class </span><a href="index.html">BaseFutureArtifactService</a> : <a href="../../com.google.adk.kt.artifacts/-artifact-service/index.html">ArtifactService</a></div><p class="paragraph">Java-friendly base for implementing an <a href="../../com.google.adk.kt.artifacts/-artifact-service/index.html">ArtifactService</a>: the engine's methods are <code class="lang-kotlin">suspend</code>, and a Java subclass returns <a href="https://developer.android.com/reference/kotlin/java/util/concurrent/CompletableFuture.html">CompletableFuture</a>s instead. <a href="../../../google-adk-kotlin-core/com.google.adk.kt.interop/-base-future-artifact-service/list-artifact-versions-async.html">listArtifactVersionsAsync</a> returns a failed future unless overridden; <a href="../../../google-adk-kotlin-core/com.google.adk.kt.interop/-base-future-artifact-service/get-artifact-version-async.html">getArtifactVersionAsync</a> defaults to deriving from it. Return each future promptly and do any blocking work inside it, not before returning it.</p></div>    </div>
   </div>
   <div class="tabbedcontent">
     <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button></div>
@@ -149,6 +149,23 @@
               </div>
             </div>
           </div>
+<a data-name="-348297434%2FFunctions%2F419297065" anchor-label="getArtifactVersion" id="-348297434%2FFunctions%2F419297065" data-filterable-set=":google-adk-kotlin-core/commonJvmAndroidMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":google-adk-kotlin-core/commonJvmAndroidMain" data-filterable-set=":google-adk-kotlin-core/commonJvmAndroidMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="get-artifact-version.html"><span>get</span><wbr><span>Artifact</span><wbr><span><span>Version</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-348297434%2FFunctions%2F419297065"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted  with-platform-tabs" data-platform-hinted="data-platform-hinted">
+                    <div class="platform-bookmarks-row" data-toggle-list="data-toggle-list"><button class="platform-bookmark" data-filterable-current=":google-adk-kotlin-core/commonJvmAndroidMain" data-filterable-set=":google-adk-kotlin-core/commonJvmAndroidMain" data-active="" data-toggle=":google-adk-kotlin-core/commonJvmAndroidMain">commonJvmAndroid</button></div>
+<div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-core/commonJvmAndroidMain"><div class="symbol monospace"><span class="token keyword">suspend override </span><span class="token keyword">fun </span><a href="get-artifact-version.html"><span class="token function">getArtifactVersion</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">sessionKey<span class="token operator">: </span><a href="../../com.google.adk.kt.sessions/-session-key/index.html">SessionKey</a><span class="token punctuation">, </span></span><span class="parameter ">filename<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token punctuation">, </span></span><span class="parameter ">version<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-int/index.html">Int</a><span class="token operator">?</span><span class="token operator"> = </span>null</span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="../../com.google.adk.kt.artifacts/-artifact-version/index.html">ArtifactVersion</a><span class="token operator">?</span></div><div class="brief "><p class="paragraph">Gets the metadata of one version of an artifact.</p></div></div>                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
 <a data-name="1835265487%2FFunctions%2F419297065" anchor-label="listArtifactKeys" id="1835265487%2FFunctions%2F419297065" data-filterable-set=":google-adk-kotlin-core/commonJvmAndroidMain"></a>
           <div class="table-row table-row_content" data-filterable-current=":google-adk-kotlin-core/commonJvmAndroidMain" data-filterable-set=":google-adk-kotlin-core/commonJvmAndroidMain">
             <div class="main-subrow keyValue ">
@@ -162,6 +179,23 @@
                   <div class="platform-hinted  with-platform-tabs" data-platform-hinted="data-platform-hinted">
                     <div class="platform-bookmarks-row" data-toggle-list="data-toggle-list"><button class="platform-bookmark" data-filterable-current=":google-adk-kotlin-core/commonJvmAndroidMain" data-filterable-set=":google-adk-kotlin-core/commonJvmAndroidMain" data-active="" data-toggle=":google-adk-kotlin-core/commonJvmAndroidMain">commonJvmAndroid</button></div>
 <div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-core/commonJvmAndroidMain"><div class="symbol monospace"><span class="token keyword">suspend override </span><span class="token keyword">fun </span><a href="list-artifact-keys.html"><span class="token function">listArtifactKeys</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">sessionKey<span class="token operator">: </span><a href="../../com.google.adk.kt.sessions/-session-key/index.html">SessionKey</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Lists the filenames visible to a session: its own artifacts plus the user's <code class="lang-kotlin">user:</code> ones.</p></div></div>                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-308049381%2FFunctions%2F419297065" anchor-label="listArtifactVersions" id="-308049381%2FFunctions%2F419297065" data-filterable-set=":google-adk-kotlin-core/commonJvmAndroidMain"></a>
+          <div class="table-row table-row_content" data-filterable-current=":google-adk-kotlin-core/commonJvmAndroidMain" data-filterable-set=":google-adk-kotlin-core/commonJvmAndroidMain">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="list-artifact-versions.html"><span>list</span><wbr><span>Artifact</span><wbr><span><span>Versions</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-308049381%2FFunctions%2F419297065"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted  with-platform-tabs" data-platform-hinted="data-platform-hinted">
+                    <div class="platform-bookmarks-row" data-toggle-list="data-toggle-list"><button class="platform-bookmark" data-filterable-current=":google-adk-kotlin-core/commonJvmAndroidMain" data-filterable-set=":google-adk-kotlin-core/commonJvmAndroidMain" data-active="" data-toggle=":google-adk-kotlin-core/commonJvmAndroidMain">commonJvmAndroid</button></div>
+<div class="content sourceset-dependent-content" data-active="" data-togglable=":google-adk-kotlin-core/commonJvmAndroidMain"><div class="symbol monospace"><span class="token keyword">suspend override </span><span class="token keyword">fun </span><a href="list-artifact-versions.html"><span class="token function">listArtifactVersions</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">sessionKey<span class="token operator">: </span><a href="../../com.google.adk.kt.sessions/-session-key/index.html">SessionKey</a><span class="token punctuation">, </span></span><span class="parameter ">filename<span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-string/index.html">String</a></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-list/index.html">List</a><span class="token operator">&lt;</span><a href="../../com.google.adk.kt.artifacts/-artifact-version/index.html">ArtifactVersion</a><span class="token operator">&gt;</span></div><div class="brief "><p class="paragraph">Lists the metadata of every version of an artifact, ascending by version.</p></div></div>                  </div>
                 </div>
               </div>
             </div>
