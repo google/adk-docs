@@ -493,6 +493,13 @@ schema definitions.
     - `dict`
     - `google.genai.types.Schema`
 
+!!! note "Python task mode"
+
+    If you set `output_schema` on an `LlmAgent` with `mode="task"`, pass a Python
+    type such as the `CapitalOutput` class shown below. Passing a JSON schema
+    dictionary (for example, `CapitalOutput.model_json_schema()`) or a
+    `google.genai.types.Schema` instance raises `TypeError` when you create the agent.
+
 !!! note "Using `output_schema` with `tools`"
 
     In Python, ADK supports `output_schema` and `tools` on the same agent: the
