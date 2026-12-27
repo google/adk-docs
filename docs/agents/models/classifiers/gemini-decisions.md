@@ -31,7 +31,8 @@ classifiers without changing the surrounding code.
 
 ## Get started
 
-Set your Gemini API key in the environment before running a classifier:
+To use the Gemini Developer API, set your Gemini API key in the environment
+before running a classifier:
 
 ```bash
 export GOOGLE_API_KEY="your-api-key"
@@ -86,10 +87,37 @@ the keys in `criteria` are the labels the model can select. Every question
 requires `instructions`, because the Decisions model does not see the question
 names.
 
+### Use Vertex AI
+
+Starting with ADK Python v2.17.0, you can also call the Decisions API on
+Vertex AI. Set up [Application Default Credentials (ADC)](https://cloud.google.com/docs/authentication/provide-credentials-adc)
+for your Google Cloud project, and replace the classifier initialization in
+the example above with the following:
+
+=== "Python"
+
+    ```python
+    classifier = GeminiDecisionsClassifier(
+        vertexai=True,
+        project='my-project',
+    )
+    ```
+
+Replace `my-project` with your Google Cloud project ID. No Gemini API key is
+needed for Vertex AI; do not pass `api_key` together with `vertexai=True`.
+The default location is `global`.
+
+When `vertexai` is omitted, ADK selects Vertex AI only if
+`GOOGLE_GENAI_USE_ENTERPRISE=true` (or the deprecated
+`GOOGLE_GENAI_USE_VERTEXAI=true`) is set and no Gemini API key is configured.
+An existing API key keeps the classifier on the Gemini Developer API. Set
+`vertexai=True` explicitly to select Vertex AI regardless of those environment
+variables.
+
 ## Design questions and evaluate answers
 
 When you call `classify()`, the classifier sends your input and all questions to
-the `gemini-decision-1` model in a single request and validates every returned
+the configured Decisions model in a single request and validates every returned
 answer against its question schema. The Decisions API evaluates all questions in
 a single request and returns calibrated probability distributions instead of
 generated text. Three design decisions determine how reliably the classifier
@@ -162,9 +190,11 @@ For invalid inputs, API failures, or mismatched responses, `classify()` raises
 an exception rather than returning an untrusted answer:
 
 *   **Invalid input or configuration:** The classifier raises `ValueError`
-    before sending a request if no API key is configured, `questions` is empty,
-    a question omits `instructions`, or a multimodal input includes an
-    unsupported part or a media part without a MIME type.
+    before sending a request if the Gemini Developer API has no API key, Vertex AI
+    has no project ID, `questions` is empty, a question omits `instructions`,
+    or a multimodal input includes an unsupported part or a media part without
+    a MIME type. Vertex AI credential discovery or refresh can also raise
+    `google.auth.exceptions.GoogleAuthError`.
 *   **API errors:** The classifier raises `RuntimeError` when the Decisions API
     returns an HTTP error other than a blocked-input code. The error message
     includes the HTTP status code and the start of the response body, which
@@ -427,9 +457,14 @@ Configure `GeminiDecisionsClassifier` using the following fields:
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `model` | `str` | `'gemini-decision-1'` | The Decisions model identifier. |
-| `api_key` | `str \| None` | `None` | The Gemini API key. When unset, reads `GOOGLE_API_KEY`, then `GEMINI_API_KEY` on each call. |
-| `base_url` | `str \| None` | `None` | The API base URL. Defaults to the base URL of `http_client` if set, then `https://generativelanguage.googleapis.com`. |
+| `model` | `str` | `'gemini-decision-2'` (v2.17.0) | The Decisions model identifier. |
+| `vertexai` | `bool \| None` | `None` | Select Vertex AI (`True`) or the Gemini Developer API (`False`). When unset, use the environment-based selection described above. |
+| `api_key` | `str \| None` | `None` | Gemini Developer API only. When unset, reads `GOOGLE_API_KEY`, then `GEMINI_API_KEY` on each call. |
+| `project` | `str \| None` | `None` | Vertex AI only. When unset, uses `GOOGLE_CLOUD_PROJECT`, the ADC project, or the project of the Google Cloud environment, in that order. |
+| `location` | `str \| None` | `None` | Vertex AI only. Defaults to `global`. Does not read `GOOGLE_CLOUD_LOCATION`. |
+| `credentials` | `google.auth.credentials.Credentials \| None` | `None` | Vertex AI only. Uses ADC when unset, loading credentials on the first request. |
+| `api_version` | `str \| None` | `None` | Defaults to `v1beta` on the Gemini Developer API and `v1beta1` on Vertex AI. |
+| `base_url` | `str \| None` | `None` | The API base URL. Defaults to the base URL of `http_client` if set, then the Gemini Developer API host or the Vertex AI host for the selected location. |
 | `timeout` | `float \| None` | `None` | Seconds to wait for each request. Defaults to the timeout of `http_client`, or `30.0` seconds without one. |
 | `http_client` | `httpx.AsyncClient \| None` | `None` | A custom `httpx.AsyncClient` for sending requests, such as one configured with a proxy or custom transport. |
 
@@ -464,9 +499,6 @@ Keep the following configuration behaviors in mind:
 
 The following limitations apply to `GeminiDecisionsClassifier`:
 
-*   **Gemini Developer API only:** Only the Gemini Developer API serves the
-    Decisions API, not Google Cloud. You must supply a Gemini
-    API key.
 *   **Instructions are required:** Every question must specify `instructions`.
     Other classifiers in `google.adk.labs.classifiers` treat instructions as
     optional.
