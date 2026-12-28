@@ -22,8 +22,8 @@ available for collaboration modes:
     (default, current behavior)
 -   ***Task***: User interaction for clarifications with automatic return to
     parent agent
--   ***Single-turn:*** No user interaction with automatic return and can be
-    run in parallel
+-   ***Single-turn***: No direct user interaction with automatic return and can
+    be run in parallel. Tools can still pause for user confirmation or input.
 
 This guide covers how to use modes for your subagents and how these modes impact
 agent behavior.
@@ -40,7 +40,7 @@ a small team of subagents and assign them to a coordinator agent:
 
     weather_agent = Agent(
         name="weather_checker",
-        mode="single_turn",         # no user interaction
+        mode="single_turn",         # no direct user interaction
         tools=[get_weather, user_info, geocode_address],
     )
     flight_agent = Agent(
@@ -118,13 +118,13 @@ each mode:
       <td><strong>Human in the Loop</strong></td>
       <td>Full interaction</td>
       <td>For clarification only</td>
-      <td>Disallowed</td>
+      <td>Tool confirmation or input only</td>
     </tr>
     <tr>
       <td><strong>User interaction</strong></td>
       <td>User chats freely with agent</td>
       <td>Agent asks questions as needed</td>
-      <td>No user interaction</td>
+      <td>No direct user interaction</td>
     </tr>
     <tr>
       <td><strong>Control flow</strong></td>
@@ -161,8 +161,8 @@ limitations.
 
 ## Operating considerations
 
-When using collaboration agent modes, there are a few control transfer and
-context management considerations to consider, as described in the following
+When using collaboration agent modes, there are a few control transfer,
+context management, and human-in-the-loop considerations in the following
 sections.
 
 ### Workflow Node and Agent transfers
@@ -216,6 +216,14 @@ session branch. When these agents operate in parallel, each agent only sees
 events from its own branch when building context for AI model calls, and cannot
 see what its peer agents are doing. Once all parallel branches complete, the
 parent agent receives the collected results and can proceed.
+
+### Human in the loop with single-turn agents
+
+A ***single-turn*** mode agent does not interact with the user directly.
+However, its tools can still pause execution for human confirmation or input,
+such as [tool confirmation](/tools-custom/confirmation/) or a long-running
+tool. After the user responds, the agent resumes and returns its result to the
+parent agent or next workflow node.
 
 ## Known limitations
 
