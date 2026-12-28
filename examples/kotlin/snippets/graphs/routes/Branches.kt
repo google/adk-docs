@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalWorkflowApi::class)
-
 package com.google.adk.kt.examples.graphs.routes
 
 // Branching is a node that selects a route, plus a routing map from each route
@@ -25,7 +23,6 @@ package com.google.adk.kt.examples.graphs.routes
 // --8<-- [start:branches]
 import com.google.adk.kt.agents.Instruction
 import com.google.adk.kt.agents.LlmAgent
-import com.google.adk.kt.annotations.ExperimentalWorkflowApi
 import com.google.adk.kt.models.Gemini
 import com.google.adk.kt.workflow.Route
 import com.google.adk.kt.workflow.Start

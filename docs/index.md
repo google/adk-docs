@@ -4,102 +4,122 @@ hide:
   - navigation
   - toc
 ---
-<link rel="stylesheet" type="text/css" href="stylesheets/homepage.css" />
-<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/asciinema-player@3.9.0/dist/bundle/asciinema-player.css" />
-<script src="https://cdn.jsdelivr.net/npm/asciinema-player@3.9.0/dist/bundle/asciinema-player.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@600;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script>document.body.classList.add('adk-landing-page');</script>
+<!-- Homepage: sections live in _includes/homepage/u1/; styles live in stylesheets/homepage.css
+     (scoped to #adk-home). Material header stays. -->
+<!-- Homepage stylesheets and initial <html> boot attributes are loaded in
+     overrides/main.html <head> so first paint is fully styled with zero flash. -->
+{{% include '_includes/homepage/u1/_jsonld.md' %}}
 
-<div class="adk-landing">
+<script>
+(function () {
+  var d = document.documentElement;
+  // The homepage scripts are ES modules that run once per document and keep
+  // listeners, WebGL loops and floating layers alive. Material's instant
+  // navigation swaps page content without a reload, so arriving here from another
+  // page, or leaving for one, loads that page in full instead.
+  var entry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (entry && new URL(entry.name).pathname !== location.pathname) { location.reload(); return; }
+  // Material also swaps in this page when it is already showing (the logo, site
+  // name and Home tab all link here). The modules do not run again for the new
+  // markup, so that swap leaves the page without its effects.
+  if (window.__adkHomeBooted) { location.reload(); return; }
+  window.__adkHomeBooted = true;
+  // Avoid those swaps in the first place: links clicked on this page load the
+  // next page in full. Material's instant navigation ignores links that have a
+  // target, so same-site links get target="_self" just before the click lands.
+  // In-page anchors, new tabs and modified clicks are left alone.
+  document.addEventListener('click', function (e) {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target instanceof Element ? e.target.closest('a[href]') : null;
+    if (!a || a.target || a.hasAttribute('download')) return;
+    var url = new URL(a.href, location.href);
+    if (url.origin !== location.origin) return;
+    if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
+    a.target = '_self';
+  }, true);
+  var home = location.pathname;
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!window.document$) return;
+    window.document$.subscribe(function () {
+      if (location.pathname !== home) location.reload();
+    });
+  });
 
-<!-- Ambient Glows -->
-<div class="glow glow-tl"></div>
-<div class="glow glow-tr"></div>
-<div class="glow glow-mr"></div>
+  // The theme follows Material's palette toggle.
+  var syncTheme = function () {
+    var dark = document.body.getAttribute('data-md-color-scheme') === 'slate';
+    var next = dark ? 'dark' : 'light';
+    if (d.dataset.theme === next) return;
+    d.setAttribute('data-theme-switching', '');
+    d.dataset.theme = next;
+    d.style.backgroundColor = dark ? '#000000' : '#ffffff';
+    d.style.colorScheme = next;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { d.removeAttribute('data-theme-switching'); });
+    });
+  };
+  syncTheme();
+  new MutationObserver(syncTheme).observe(document.body, { attributes: true, attributeFilter: ['data-md-color-scheme'] });
 
-<!-- Hero Section -->
-{{% include '_includes/homepage/_hero.md' %}}
+  // Drop Material's typeset styles from the page body, and reserve the Material
+  // header and tabs above the full-height hero.
+  var article = document.querySelector('.md-content__inner');
+  if (article) article.classList.remove('md-typeset');
+  var chrome = function () {
+    var main = document.querySelector('.md-main');
+    var top = main ? main.getBoundingClientRect().top + window.scrollY : 0;
+    d.style.setProperty('--adk-chrome-h', Math.max(0, Math.round(top)) + 'px');
+  };
+  chrome();
+  addEventListener('resize', chrome, { passive: true });
+  document.addEventListener('DOMContentLoaded', chrome);
+  var hdr = document.querySelector('.md-header');
+  if (hdr && typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(chrome).observe(hdr);
+  }
+  var announce = document.querySelector('[data-md-component="announce"]');
+  if (announce) new MutationObserver(chrome).observe(announce, { attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
+})();
+</script>
 
-<!-- Agent CLI -->
-{{% include '_includes/homepage/_agent-cli.md' %}}
+<div id="adk-home" class="no-copy no-select">
+<div class="u1-main" id="main">
 
-<!-- Graphs -->
-{{% include '_includes/homepage/_graphs.md' %}}
+{{% include '_includes/homepage/u1/_hero.md' %}}
 
-<!-- Framework -->
-{{% include '_includes/homepage/_framework.md' %}}
+{{% include '_includes/homepage/u1/_how.md' %}}
 
-<!-- Ecosystem -->
-{{% include '_includes/homepage/_ecosystem.md' %}}
+{{% include '_includes/homepage/u1/_teams.md' %}}
 
-<!-- Ready to Build CTA Section -->
-{{% include '_includes/homepage/_build-cta.md' %}}
+{{% include '_includes/homepage/u1/_control.md' %}}
 
-<!-- Community Section -->
-{{% include '_includes/homepage/_community.md' %}}
+{{% include '_includes/homepage/u1/_deploy.md' %}}
 
-<!-- FAQ Section -->
-{{% include '_includes/homepage/_faq.md' %}}
+{{% include '_includes/homepage/u1/_models.md' %}}
+
+{{% include '_includes/homepage/u1/_standards.md' %}}
+
+{{% include '_includes/homepage/u1/_languages.md' %}}
+
+{{% include '_includes/homepage/u1/_uses.md' %}}
+
+{{% include '_includes/homepage/u1/_faq.md' %}}
 
 </div>
 
+{{% include '_includes/homepage/u1/_footer.md' %}}
+
+<p class="sr-only" role="status" aria-live="polite" data-announce></p>
+</div>
+
 <script>
-function initHomepage() {
-  // Asciinema player (for _agent-cli.md)
-  var playerEl = document.getElementById('asciinema-demo');
-  if (playerEl && !playerEl.hasChildNodes() && typeof AsciinemaPlayer !== 'undefined') {
-    AsciinemaPlayer.create('assets/adk-demo.cast', playerEl, {
-      theme: 'monokai',
-      fit: 'width',
-      autoPlay: true,
-      loop: true,
-      speed: 1,
-      idleTimeLimit: 2,
-      cols: 85,
-      rows: 24,
-      poster: 'npt:0:18'
-    });
-  }
-}
-
-// Event delegation for tab switching and copy buttons.
-// Attaching to `document` means these handlers survive DOM replacement
-// during MkDocs Material instant (SPA) navigation.
-document.addEventListener('click', function(e) {
-  // Tab switching
-  var tab = e.target.closest('.iterm-tab');
-  if (tab) {
-    var lang = tab.getAttribute('data-lang');
-    var allTabs = document.querySelectorAll('.iterm-tab');
-    var langs = ['python', 'go', 'java', 'typescript', 'kotlin'];
-    allTabs.forEach(function(t) { t.classList.remove('active'); });
-    tab.classList.add('active');
-    langs.forEach(function(l) {
-      var codeEl = document.getElementById('code-' + l);
-      var installEl = document.getElementById('install-' + l);
-      if (codeEl) codeEl.style.display = l === lang ? 'block' : 'none';
-      if (installEl) installEl.style.display = l === lang ? 'flex' : 'none';
-    });
-    return;
-  }
-
-  // Copy-to-clipboard buttons
-  var btn = e.target.closest('.copy-btn');
-  if (btn) {
-    var text = btn.getAttribute('data-copy');
-    navigator.clipboard.writeText(text).then(function() {
-      var orig = btn.textContent;
-      btn.textContent = '✅';
-      setTimeout(function() { btn.textContent = orig; }, 1500);
-    });
-  }
-});
-
-// Initialize on first load
-document.addEventListener('DOMContentLoaded', initHomepage);
-
-// Re-initialize after MkDocs Material instant navigation
-if (typeof document$ !== 'undefined') {
-  document$.subscribe(function() { initHomepage(); });
-}
+  // Floating layers (the Get ADK card, section rail, Draft overlays) attach here,
+  // a direct child of <body>, so the scoped homepage styles reach them.
+  (function () {
+    if (document.getElementById('adk-home-portal')) return;
+    var portal = document.createElement('div');
+    portal.id = 'adk-home-portal';
+    document.body.appendChild(portal);
+  })();
 </script>
+{{% include '_includes/homepage/u1/_modules.md' %}}
