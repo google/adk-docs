@@ -70,6 +70,17 @@ To enable tracing and export spans to an OpenTelemetry Collector programmaticall
     maybe_set_otel_providers()
     ```
 
+    > **Note:** If you set
+    > `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` to `SPAN_ONLY` or
+    > `SPAN_AND_EVENT` in ADK Python v1.27.0 or later, exported spans for OTLP
+    > and Google Cloud Trace can include prompt and response content, which
+    > might contain sensitive data or personally identifiable information.
+    > Values of `true`, `1`, and `EVENT_ONLY` record content on log events
+    > only. Set `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false` to disable
+    > default-on content capture on live `send_data` spans, legacy schema v1
+    > spans, and releases before v2.13.0. For details, see
+    > [Capture prompt content](/observability/logging/#capture-prompt-content-in-adk-web).
+
 === "Go"
 
     If you run your agent with the ADK Go launcher, skip this setup. The
@@ -86,6 +97,7 @@ To enable tracing and export spans to an OpenTelemetry Collector programmaticall
     	"context"
     	"log"
     	"os"
+    	"time"
 
     	"google.golang.org/adk/v2/telemetry"
     )
@@ -101,12 +113,27 @@ To enable tracing and export spans to an OpenTelemetry Collector programmaticall
     	if err != nil {
     		log.Fatal(err)
     	}
-    	defer providers.Shutdown(ctx)
+    	defer func() {
+    		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+    		defer cancel()
+    		if err := providers.Shutdown(shutdownCtx); err != nil {
+    			log.Printf("failed to shut down telemetry: %v", err)
+    		}
+    	}()
     	providers.SetGlobalOtelProviders()
 
     	// Create and run your agent here.
     }
     ```
+
+    > **Note:** If you set
+    > `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` to `SPAN_ONLY` or
+    > `SPAN_AND_EVENT` in ADK Go v2.3.0 or later, exported spans for OTLP and
+    > Google Cloud Trace can include prompt and response content, which might
+    > contain sensitive data or personally identifiable information. Values
+    > of `true`, `1`, and `EVENT_ONLY` record content on log events only. For
+    > details, see
+    > [Capture prompt content](/observability/logging/#capture-prompt-content-in-adk-web).
 
 === "Java"
 
@@ -155,11 +182,7 @@ To export traces to Google Cloud Trace programmatically:
 
 === "Go"
 
-    Pass `telemetry.WithOtelToCloud(true)` to `telemetry.New`. For a complete
-    example, see [Cloud Trace](/integrations/cloud-trace/).
-
-> **Note:** In Python and Go, if you enable
-> `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` for OTLP or Google Cloud
-> Trace export, exported spans can include prompt and response content, which
-> may contain sensitive data or PII. For details, see
-> [Capture prompt content](/observability/logging/#capture-prompt-content-in-adk-web).
+    Pass `telemetry.WithOtelToCloud(true)` to `telemetry.New`. This option also
+    enables metric export to Google Cloud and requires Google Cloud credentials
+    and a project ID. For a complete example, see
+    [Cloud Trace](/integrations/cloud-trace/#use-telemetry-modules).
