@@ -33,7 +33,7 @@ decision is written to a hash-chained audit log that verifies offline.
   raised as a hard stop with `raise_on_deny=True`.
 - **Cascade revocation and an auditable record**: revoke any agent's guard and
   every descendant is denied immediately; `attenu-guard verify` checks the
-  audit log's integrity and the parent ⊆ child relation from the exported
+  audit log's integrity and the child ⊆ parent relation from the exported
   bundle alone, with no service in the path.
 
 ## Prerequisites
@@ -128,6 +128,7 @@ verifying offline, plus a live variant:
 
 ```bash
 pip install 'attenu-guard[google-adk]'
+git clone https://github.com/attenu-io/attenu-guard && cd attenu-guard
 python examples/integrations/google_adk/peer_transfer/demo.py
 # RUN_LIVE=1 GOOGLE_API_KEY=... python examples/integrations/google_adk/peer_transfer/live_smoke.py
 ```
