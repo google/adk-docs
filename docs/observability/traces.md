@@ -42,7 +42,7 @@ adk web path/to/your/agents_dir
 > **Note:**  You can also set the general `OTEL_EXPORTER_OTLP_ENDPOINT` environment variable if you would like to send metrics and logs to the same endpoint in addition to traces.
 
 
-### Google Cloud export setup
+### Google Cloud export
 
 To enable trace export to Google Cloud Trace, use the `--otel_to_cloud` flag:
 
@@ -50,7 +50,7 @@ To enable trace export to Google Cloud Trace, use the `--otel_to_cloud` flag:
 adk web --otel_to_cloud path/to/your/agents_dir
 ```
 
-## Export traces with ADK Python
+## Programmatic setup
 
 You can also configure trace export programmatically in your application code.
 
@@ -70,13 +70,75 @@ To enable tracing and export spans to an OpenTelemetry Collector programmaticall
     maybe_set_otel_providers()
     ```
 
-#### GCP export setup
+=== "Go"
+
+    If you run your agent with the ADK Go launcher, skip this setup. The
+    launcher registers the providers from the same environment variables, and
+    its `-otel_to_cloud` flag enables Google Cloud export.
+
+    Otherwise, set the standard OpenTelemetry environment variables before you
+    call `telemetry.New` in ADK Go v2:
+
+    ```go
+    package main
+
+    import (
+    	"context"
+    	"log"
+    	"os"
+
+    	"google.golang.org/adk/v2/telemetry"
+    )
+
+    func main() {
+    	ctx := context.Background()
+
+    	os.Setenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", "http://your-collector:4318/v1/traces")
+    	os.Setenv("OTEL_SERVICE_NAME", "your-adk-agent")
+    	os.Setenv("OTEL_RESOURCE_ATTRIBUTES", "key1=value1,key2=value2")
+
+    	providers, err := telemetry.New(ctx)
+    	if err != nil {
+    		log.Fatal(err)
+    	}
+    	defer providers.Shutdown(ctx)
+    	providers.SetGlobalOtelProviders()
+
+    	// Create and run your agent here.
+    }
+    ```
+
+=== "Java"
+
+    ADK uses the `GlobalOpenTelemetry` instance to export traces. Configure and
+    register the OpenTelemetry SDK globally before starting the agent:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/observability/SetupExample.java:full_example"
+    ```
+
+    > **Note:** Starting in ADK Java v1.14.0, capturing full message content in
+    > traces is disabled by default; set
+    > `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=true` before starting your
+    > application to enable it (use with caution in production). In ADK Java
+    > v0.6.0–v1.13.0, message content capture is enabled by default, so
+    > explicitly set `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false` in production
+    > to avoid exporting sensitive data.
+
+=== "Kotlin"
+
+    ADK uses the `GlobalOpenTelemetry` instance to export traces. Configure and
+    register the OpenTelemetry SDK globally before starting the agent:
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/observability/SetupExample.kt:full_example"
+    ```
+
+### Google Cloud export setup
 
 To export traces to Google Cloud Trace programmatically:
 
 === "Python"
-
-    Use the OpenTelemetry Google Cloud exporter. Here is an example in Python:
 
     ```python
     from google.adk.telemetry.google_cloud import get_gcp_exporters
@@ -91,14 +153,13 @@ To export traces to Google Cloud Trace programmatically:
     maybe_set_otel_providers([gcp_exporters])
     ```
 
-### Kotlin programmatic setup
+=== "Go"
 
-In Kotlin, ADK automatically uses the `GlobalOpenTelemetry` instance to export traces. You should configure your OpenTelemetry SDK before starting the agent.
+    Pass `telemetry.WithOtelToCloud(true)` to `telemetry.New`. For a complete
+    example, see [Cloud Trace](/integrations/cloud-trace/).
 
-#### OTLP export setup
-
-To enable tracing and export spans to an OpenTelemetry Collector, configure the OpenTelemetry SDK and register it globally:
-
-```kotlin
---8<-- "examples/kotlin/snippets/observability/SetupExample.kt:full_example"
-```
+> **Note:** In Python and Go, if you enable
+> `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` for OTLP or Google Cloud
+> Trace export, exported spans can include prompt and response content, which
+> may contain sensitive data or PII. For details, see
+> [Capture prompt content](/observability/logging/#capture-prompt-content-in-adk-web).
