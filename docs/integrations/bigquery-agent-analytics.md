@@ -4134,8 +4134,10 @@ marketplace, make sure that:
 2. Google Cloud Application Default Credentials are configured
    (`gcloud auth application-default login`).
 
-Install the plugin, then run `/reload-plugins` or start a new Claude Code
-session:
+Install the mod from the `bqaa-tracing` marketplace, then run `/reload-plugins`
+or start a new Claude Code session. Run `/bqaa-mod-setup` after installing to
+print the ready-to-run `setup.sh` command for creating the dataset or adding
+missing columns without cloning the repository:
 
 ```bash
 claude plugin marketplace add GoogleCloudPlatform/BigQuery-Agent-Analytics-Plugins
