@@ -223,7 +223,7 @@ finally:
 For transient errors under a second, do not notify the user. For `RESOURCE_EXHAUSTED`, back
 off and cap retries so you do not loop forever. Error codes come from the Gemini API; see
 [FinishReason](https://ai.google.dev/api/python/google/ai/generativelanguage/Candidate/FinishReason)
-and the [Agent Platform reference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference).
+and the [Google Cloud reference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference).
 
 ## Sending events to a client
 

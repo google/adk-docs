@@ -8,7 +8,7 @@ catalog_tags: ["code", "google"]
 # Gemini API Code Execution tool for ADK
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-java">Java v0.2.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-java">Java v0.2.0</span><span class="lst-kotlin">Kotlin v1.7.0</span>
 </div>
 
 The Code execution functionality in the Gemini API allows the model to perform
@@ -36,4 +36,10 @@ in an ADK agent:
 
     ```java
     --8<-- "examples/java/snippets/src/main/java/tools/CodeExecutionAgentApp.java:full_code"
+    ```
+
+=== "Kotlin"
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/tools/built-in-tools/CodeExecutionAgentApp.kt:full_code"
     ```

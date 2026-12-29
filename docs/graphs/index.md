@@ -1,7 +1,7 @@
 # Graph-based agent workflows
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v1.5.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-java">Java v1.15.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 Graph-based agent workflows in ADK let you build agents with more precise control,
@@ -15,10 +15,6 @@ deterministic tools and code.
 **Figure 1.** A graph-based agent design for flight upgrades, combining workflow
 nodes of different types, including Functions, human input, Tools, and LLM
 capabilities.
-
-!!! example "Experimental in Kotlin"
-
-    The Graph-based agent workflow feature is experimental in ADK Kotlin. It may have limitations and its behavior may change.
 
 Prebuilt ADK [template workflows](/agents/workflow-agents/),
 such as [Sequential Agents](/agents/workflow-agents/sequential-agents/),
@@ -129,6 +125,20 @@ function, and the final agent reports the information.
 
     ```go
     --8<-- "examples/go/snippets/graphs/index/main.go:sequential-get-started"
+    ```
+
+=== "Java"
+
+    In ADK Java, `Workflow.builder()` builds the graph using an `EdgesBuilder`
+    lambda where `fromStart().chain(...)` connects the nodes in order. An
+    `LlmAgent` with `.mode(AgentMode.SINGLE_TURN)` can be used directly the graph.
+    The previous node's output becomes its user turn and its reply becomes the
+    node output, with no session state writes needed. `FunctionNodes.of(...)`
+    wraps each code step as a typed node and converts records such as
+    `CityTime` to JSON for the next node.
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/index/GetStarted.java:get-started"
     ```
 
 === "Kotlin"
@@ -245,6 +255,19 @@ translated into a graph-based agent:
 
     ```go
     --8<-- "examples/go/snippets/graphs/index/main.go:process-pipeline"
+    ```
+
+=== "Java"
+
+    In ADK Java, a `FunctionNodes.of(...)` router node selects outgoing
+    branches by calling `Context.routes(...)` with a list of `Route.Tag`
+    values, and `route(r -> ...)` on `EdgesBuilder` maps each route value to
+    its handler node with `r.on(...).then(...)`. Selecting more than one route
+    dispatches to every matching branch, which lets the `SINGLE_TURN`
+    classifier return multiple categories.
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/index/ProcessPipeline.java:process-pipeline"
     ```
 
 === "Kotlin"

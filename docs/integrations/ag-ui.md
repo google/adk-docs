@@ -133,7 +133,7 @@ Learn more about shared state
 To see what other features you can build into your UI with AG-UI, refer to the
 CopilotKit docs:
 
-- [Agentic Generative UI](https://docs.copilotkit.ai/adk/generative-ui/agentic)
+- [Display Components](https://docs.copilotkit.ai/google-adk/generative-ui/display)
 - [Human in the Loop](https://docs.copilotkit.ai/adk/human-in-the-loop)
 - [Frontend Actions](https://docs.copilotkit.ai/adk/frontend-actions)
 

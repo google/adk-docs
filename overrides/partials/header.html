@@ -52,12 +52,13 @@
         <div class="md-header__topic">
           <span class="md-ellipsis">
             <a
-      href="{{ config.extra.homepage | d(nav.homepage.url, true) | url }}"
-      title="{{ config.site_name | e }}"
-      aria-label="{{ config.site_name }}"
-      data-md-component="logo"
-    >
-            {{ config.site_name }}
+              href="{{ config.extra.homepage | d(nav.homepage.url, true) | url }}"
+              title="{{ config.site_name | e }}"
+              class="adk-brand-link"
+              aria-label="{{ config.site_name }}"
+              data-md-component="logo"
+            >
+              <span class="adk-brand-word adk-brand-word--full">Agent Development Kit</span><span class="adk-brand-word adk-brand-word--short" aria-hidden="true">ADK</span>
             </a>
           </span>
         </div>
@@ -68,7 +69,6 @@
             {% else %}
               {{ page.title }}
             {% endif %}
-            </a>
           </span>
         </div>
       </div>

@@ -1,7 +1,7 @@
 # Handle node failures with retries and timeouts
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-java">Java v1.14.0</span><span class="lst-kotlin">Kotlin v1.2.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-java">Java v1.14.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 Nodes in a graph-based workflow often call services that fail intermittently
@@ -22,8 +22,8 @@ A node that has a retry policy runs again when it fails, until an attempt
 succeeds or the node reaches its maximum attempts. Only then does the failure reach the
 rest of the workflow. Nodes without a retry policy are not retried.
 
-!!! example "Experimental in TypeScript, Java, and Kotlin"
-    In ADK TypeScript, ADK Java, and ADK Kotlin, the workflow APIs that node
+!!! example "Experimental in TypeScript and Java"
+    In ADK TypeScript and ADK Java, the workflow APIs that node
     retries and timeouts depend on are experimental releases. These APIs may have
     limitations and are not recommended for production use in those
     languages.
@@ -171,8 +171,6 @@ result.
 
 === "Kotlin"
 
-    Pass a `NodeConfig` to `node()`. The workflow APIs require an opt-in to
-    `ExperimentalWorkflowApi`.
 
     ```kotlin
     --8<-- "examples/kotlin/snippets/graphs/RetryExample.kt:get-started"

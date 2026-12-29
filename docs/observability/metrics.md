@@ -56,7 +56,7 @@ run_config = RunConfig(
 
 When neither is set, none of the metrics below are recorded.
 
-The eight `invoke_workflow` rows need one more thing: telemetry schema v2, which is the default on Vertex AI Agent Engine and off everywhere else. Set `ADK_TELEMETRY_SCHEMA_VERSION_OPT_IN=2` anywhere else, or those rows stay empty. The `invoke_agent` rows are unaffected, and an app built on the `Workflow` engine records per-node datapoints under either version.
+The eight `invoke_workflow` rows need one more thing: telemetry schema v2, which is the default on Agent Runtime and off everywhere else. Set `ADK_TELEMETRY_SCHEMA_VERSION_OPT_IN=2` anywhere else, or those rows stay empty. The `invoke_agent` rows are unaffected, and an app built on the `Workflow` engine records per-node datapoints under either version.
 
 | Metric Name | Type | Description | Key Attributes (Dimensions) |
 | :--- | :--- | :--- | :--- |
