@@ -243,7 +243,7 @@ the hosting platform's request timeout the effective limit on a deferred run:
     still runs and still consumes billed usage, and you lose its output.
 
 For deferred workloads that may wait a long time, deploy to
-[Agent Runtime](/deploy/agent-runtime/) on Google Cloud Agent Platform instead.
+[Agent Runtime](/deploy/agent-runtime/) on Google Cloud instead.
 Agent Runtime runs the invocation in a managed container and does not hold an
 HTTP connection open for it.
 
