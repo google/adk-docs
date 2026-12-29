@@ -78,7 +78,10 @@ To enable tracing and export spans to an OpenTelemetry Collector programmaticall
     > Values of `true`, `1`, and `EVENT_ONLY` record content on log events
     > only. Set `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false` to disable
     > default-on content capture on live `send_data` spans, legacy schema v1
-    > spans, and releases before v2.13.0. For details, see
+    > only for OpenTelemetry semantic conventions; to also disable default-on
+    > content capture on live `send_data` spans, legacy schema v1 spans, and
+    > releases before v2.13.0, set `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false`.
+    > For details, see
     > [Capture prompt content](/observability/logging/#capture-prompt-content-in-adk-web).
 
 === "Go"
