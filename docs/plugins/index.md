@@ -83,7 +83,7 @@ immediately:
 *   [**Reflect and Retry Model**](https://github.com/google/adk-python/blob/main/src/google/adk/plugins/_reflect_retry_model_plugin.py):
     Asks the model to try again when a response ends with an error, such as a
     malformed function call.
-*   [**Tool Call Integrity**](https://github.com/google/adk-python/blob/main/src/google/adk/plugins/_tool_call_integrity_plugin.py):
+*   [**Tool Call Integrity**](/integrations/tool-call-integrity/):
     Signs each function call stored in the session with a secret key, and runs
     a tool only when its call's signature verifies. Tools that run as workflow
     nodes are not checked.

@@ -65,7 +65,7 @@ You can use the LiteLLM library to access remote or locally hosted AI models:
         export OPENAI_API_KEY="YOUR_OPENAI_API_KEY"
         ```
 
-    * *Example for Anthropic (non-Agent Platform):*
+    * *Example for Anthropic (non-Google Cloud):*
 
         ```shell
         export ANTHROPIC_API_KEY="YOUR_ANTHROPIC_API_KEY"
