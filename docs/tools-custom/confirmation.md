@@ -267,6 +267,9 @@ time off requests for an employee:
             # a confirmation response:
             return {'status': 'Manager approval is required.'}
 
+        if not tool_confirmation.confirmed:
+            return {'status': 'The time off request is rejected.', 'approved_days': 0}
+
         approved_days = tool_confirmation.payload['approved_days']
         approved_days = min(approved_days, days)
         if approved_days == 0:
@@ -296,6 +299,10 @@ time off requests for an employee:
                 map[string]any{"approved_days": 0},
             )
             return map[string]any{"status": "Manager approval is required."}, nil
+        }
+
+        if !confirmation.Confirmed {
+            return map[string]any{"status": "The time off request is rejected.", "approved_days": 0}, nil
         }
 
         payload := confirmation.Payload.(map[string]any)
@@ -333,6 +340,10 @@ time off requests for an employee:
             // Return intermediate status indicating that the tool is waiting for
             // a confirmation response:
             return Map.of("status", "Manager approval is required.");
+        }
+
+        if (!toolConfirmation.get().confirmed()) {
+            return Map.of("status", "The time off request is rejected.", "approved_days", 0);
         }
 
         Map<String, Object> payload = (Map<String, Object>) toolConfirmation.get().payload();
