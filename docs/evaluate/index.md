@@ -489,6 +489,10 @@ The affected criteria include `tool_trajectory_avg_score`, `response_match_score
 and `final_response_match_v2`. Support for user simulation is listed per
 criterion in the support column of [Evaluation Criteria](./criteria.md).
 
+To run each eval case multiple times and evaluate capability (`pass@k`) and
+reliability (`pass^k`) across runs with `adk eval`, see
+[Multi-run reliability criteria](./criteria.md#multi-run-reliability-criteria).
+
 ### User simulation
 
 When evaluating conversational agents, it is not always practical to use a fixed
