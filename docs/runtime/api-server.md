@@ -20,6 +20,14 @@ Use the following command to run your agent in an ADK API server:
     adk api_server
     ```
 
+    To keep sessions in memory, use
+    `adk api_server --session_service_uri=memory://`. In ADK Python v2.12.0
+    or later, `sqlite://` selects the same service, and `sqlite:///:memory:`
+    uses an in-memory SQLite database. With `sqlite:///`, SQLite can write
+    session data to a temporary file. All four options discard sessions
+    when the server exits. To keep sessions across restarts, use
+    `adk api_server --session_service_uri=sqlite:///sessions.db`.
+
 === "TypeScript"
 
     ```shell
