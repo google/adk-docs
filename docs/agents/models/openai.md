@@ -16,7 +16,7 @@ You can use OpenAI models with ADK. How you connect depends on the language:
 
 ## Get started
 
-The `openaimodel` package provides a client for interacting with OpenAI's API. It implements the `model.LLM` interface and uses the OpenAI Responses API by default, or the [Chat Completions API](#chat-completions-api) when `ClientConfig.API` selects it.
+ADK Python provides `OpenAIResponsesLlm` (Responses API) and `OpenAILlm` ([Chat Completions API](#chat-completions-api)). In Go, the `openaimodel` package implements the `model.LLM` interface and uses the OpenAI Responses API by default, or the [Chat Completions API](#chat-completions-api) when `ClientConfig.API` selects it.
 The following code example shows a basic implementation for using OpenAI models in your agents:
 
 === "Python"
