@@ -290,9 +290,12 @@ For more information, see the live agent docs:
 - **[Configuration: proactivity and affective dialog](../live/configuration.md#proactivity-and-affective-dialog)**:
   native-audio conversational features and the models that support them.
 
-The `tool_thread_pool_config` setting is an exception: it is a runtime concern rather than a
-Live API one, so it stays here. It runs tool executions in a background thread
-pool so the event loop keeps responding to user interruptions.
+The `tool_thread_pool_config` setting is a runtime concern rather than a
+Live API one. In live mode, it runs tool executions in a background thread
+pool so the event loop keeps responding to user interruptions. In Python, it
+also moves synchronous `FunctionTool` and `FunctionNode` callables off the
+event loop outside live mode. Outside live mode, asynchronous callables stay
+on the event loop.
 Not all parameters are available in every language. See the
 [API reference](#api-reference) for language-specific details.
 
@@ -306,6 +309,12 @@ Not all parameters are available in every language. See the
         tool_thread_pool_config=ToolThreadPoolConfig(max_workers=8),
     )
     ```
+
+    In ADK Python v2.17.0 and later, synchronous functions in the Google
+    Cloud toolsets (BigQuery, Bigtable, Data Agent, Pub/Sub, Spanner, and
+    Cloud Storage) run on a shared pool of four workers per event loop even
+    when `tool_thread_pool_config` is not set. Specify `max_workers` to
+    increase the worker limit for your run, as in the example above.
 
     !!! note "Thread pool and the GIL"
         Thread pools help with blocking I/O and C extensions that release the
