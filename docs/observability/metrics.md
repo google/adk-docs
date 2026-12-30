@@ -23,11 +23,11 @@ When metrics are enabled, ADK automatically instruments the agent's lifecycle, w
 
 | Metric Name | Type | Description | Key Attributes (Dimensions) |
 | :--- | :--- | :--- | :--- |
-| **`gen_ai.invoke_agent.duration`** | Histogram (seconds) | The total time taken for an agent to process a prompt and return a response. | `gen_ai.agent.name`, `error.type` |
+| **`gen_ai.invoke_agent.duration`** | Histogram (seconds) | The total time taken for an agent to process a prompt and return a response. | `gen_ai.operation.name`, `gen_ai.agent.name`, `error.type` |
 | **`gen_ai.invoke_workflow.duration`** | Histogram (seconds) | The time taken to run a workflow. | `gen_ai.operation.name`, `gen_ai.workflow.name`, `gen_ai.workflow.nested` (nested workflows only), `error.type` |
 | **`gen_ai.execute_tool.duration`** | Histogram (seconds) | The execution latency of individual tools called by the agent. Useful for spotting slow external APIs. | `gen_ai.agent.name`, `gen_ai.tool.name`, `gen_ai.tool.type`, `error.type` |
-| **`gen_ai.invoke_agent.inference_calls`** | Histogram (count) | The number of inference (model) calls made during one agent invocation. | `gen_ai.agent.name` |
-| **`gen_ai.invoke_agent.tool_calls`** | Histogram (count) | The number of tool calls made during one agent invocation. | `gen_ai.agent.name` |
+| **`gen_ai.invoke_agent.inference_calls`** | Histogram (count) | The number of inference (model) calls made during one agent invocation. | `gen_ai.operation.name`, `gen_ai.agent.name` |
+| **`gen_ai.invoke_agent.tool_calls`** | Histogram (count) | The number of tool calls made during one agent invocation. | `gen_ai.operation.name`, `gen_ai.agent.name` |
 | **`gen_ai.client.operation.duration`** | Histogram (seconds) | The latency of a single model `generate_content` call. | `gen_ai.agent.name`, `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`, `error.type` |
 | **`gen_ai.client.token.usage`** | Histogram (tokens) | Token consumption per model call, split into input and output by `gen_ai.token.type`. | `gen_ai.agent.name`, `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`, `gen_ai.token.type` |
 
