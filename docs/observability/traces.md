@@ -42,7 +42,7 @@ adk web path/to/your/agents_dir
 > **Note:**  You can also set the general `OTEL_EXPORTER_OTLP_ENDPOINT` environment variable if you would like to send metrics and logs to the same endpoint in addition to traces.
 
 
-### Google Cloud export setup
+### Google Cloud export
 
 To enable trace export to Google Cloud Trace, use the `--otel_to_cloud` flag:
 
@@ -50,7 +50,7 @@ To enable trace export to Google Cloud Trace, use the `--otel_to_cloud` flag:
 adk web --otel_to_cloud path/to/your/agents_dir
 ```
 
-## Export traces with ADK Python
+## Programmatic setup
 
 You can also configure trace export programmatically in your application code.
 
@@ -58,55 +58,134 @@ You can also configure trace export programmatically in your application code.
 
 To enable tracing and export spans to an OpenTelemetry Collector programmatically:
 
-```python
-from google.adk.telemetry.setup import maybe_set_otel_providers
-import os
+=== "Python"
 
-os.environ["OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"] = "http://your-collector:4318/v1/traces"
-os.environ["OTEL_SERVICE_NAME"] = "your-adk-agent"
-os.environ["OTEL_RESOURCE_ATTRIBUTES"] = "key1=value1,key2=value2"
-maybe_set_otel_providers()
-```
+    ```python
+    from google.adk.telemetry.setup import maybe_set_otel_providers
+    import os
+
+    os.environ["OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"] = "http://your-collector:4318/v1/traces"
+    os.environ["OTEL_SERVICE_NAME"] = "your-adk-agent"
+    os.environ["OTEL_RESOURCE_ATTRIBUTES"] = "key1=value1,key2=value2"
+    maybe_set_otel_providers()
+    ```
+
+    > **Note:** If you set
+    > `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` to `SPAN_ONLY` or
+    > `SPAN_AND_EVENT` in ADK Python v1.27.0 or later, exported spans for OTLP
+    > and Google Cloud Trace can include prompt and response content, which
+    > might contain sensitive data or personally identifiable information.
+    > Values of `true`, `1`, and `EVENT_ONLY` record content on log events
+    > only. Set `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false` to disable
+    > default-on content capture on live `send_data` spans, legacy schema v1
+    > only for OpenTelemetry semantic conventions; to also disable default-on
+    > content capture on live `send_data` spans, legacy schema v1 spans, and
+    > releases before v2.13.0, set `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false`.
+    > For details, see
+    > [Capture prompt content](/observability/logging/#capture-prompt-content-in-adk-web).
+
+=== "Go"
+
+    If you run your agent with the ADK Go launcher, skip this setup. The
+    launcher registers the providers from the same environment variables, and
+    its `-otel_to_cloud` flag enables Google Cloud export.
+
+    Otherwise, set the standard OpenTelemetry environment variables before you
+    call `telemetry.New` in ADK Go v2:
+
+    ```go
+    package main
+
+    import (
+    	"context"
+    	"log"
+    	"os"
+    	"time"
+
+    	"google.golang.org/adk/v2/telemetry"
+    )
+
+    func main() {
+    	ctx := context.Background()
+
+    	os.Setenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", "http://your-collector:4318/v1/traces")
+    	os.Setenv("OTEL_SERVICE_NAME", "your-adk-agent")
+    	os.Setenv("OTEL_RESOURCE_ATTRIBUTES", "key1=value1,key2=value2")
+
+    	providers, err := telemetry.New(ctx)
+    	if err != nil {
+    		log.Fatal(err)
+    	}
+    	defer func() {
+    		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+    		defer cancel()
+    		if err := providers.Shutdown(shutdownCtx); err != nil {
+    			log.Printf("failed to shut down telemetry: %v", err)
+    		}
+    	}()
+    	providers.SetGlobalOtelProviders()
+
+    	// Create and run your agent here.
+    }
+    ```
+
+    > **Note:** If you set
+    > `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` to `SPAN_ONLY` or
+    > `SPAN_AND_EVENT` in ADK Go v2.3.0 or later, exported spans for OTLP and
+    > Google Cloud Trace can include prompt and response content, which might
+    > contain sensitive data or personally identifiable information. Values
+    > of `true`, `1`, and `EVENT_ONLY` record content on log events only. For
+    > details, see
+    > [Capture prompt content](/observability/logging/#capture-prompt-content-in-adk-web).
+
+=== "Java"
+
+    ADK uses the `GlobalOpenTelemetry` instance to export traces. Configure and
+    register the OpenTelemetry SDK globally before starting the agent:
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/observability/SetupExample.java:full_example"
+    ```
+
+    > **Note:** Starting in ADK Java v1.14.0, capturing full message content in
+    > traces is disabled by default; set
+    > `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=true` before starting your
+    > application to enable it (use with caution in production). In ADK Java
+    > v0.6.0–v1.13.0, message content capture is enabled by default, so
+    > explicitly set `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false` in production
+    > to avoid exporting sensitive data.
+
+=== "Kotlin"
+
+    ADK uses the `GlobalOpenTelemetry` instance to export traces. Configure and
+    register the OpenTelemetry SDK globally before starting the agent:
+
+    ```kotlin
+    --8<-- "examples/kotlin/snippets/observability/SetupExample.kt:full_example"
+    ```
 
 ### Google Cloud export setup
 
-To export traces to Google Cloud Trace programmatically, use the OpenTelemetry Google Cloud exporter. Here is an example in Python:
+To export traces to Google Cloud Trace programmatically:
 
-```python
-from google.adk.telemetry.google_cloud import get_gcp_exporters
-from google.adk.telemetry.setup import maybe_set_otel_providers
-import os
+=== "Python"
 
-gcp_exporters = get_gcp_exporters(
-  enable_cloud_tracing = True,
-)
-os.environ["OTEL_SERVICE_NAME"] = "your-adk-agent"
-os.environ["OTEL_RESOURCE_ATTRIBUTES"] = "key1=value1,key2=value2"
-maybe_set_otel_providers([gcp_exporters])
-```
+    ```python
+    from google.adk.telemetry.google_cloud import get_gcp_exporters
+    from google.adk.telemetry.setup import maybe_set_otel_providers
+    import os
 
-## Export traces with ADK Java
+    gcp_exporters = get_gcp_exporters(
+      enable_cloud_tracing = True,
+    )
+    os.environ["OTEL_SERVICE_NAME"] = "your-adk-agent"
+    os.environ["OTEL_RESOURCE_ATTRIBUTES"] = "key1=value1,key2=value2"
+    maybe_set_otel_providers([gcp_exporters])
+    ```
 
-In Java, ADK automatically uses the `GlobalOpenTelemetry` instance to export traces. You should configure and register your OpenTelemetry SDK before starting the agent.
+=== "Go"
 
-### OTLP export setup
-
-To enable tracing and export spans to an OpenTelemetry Collector, configure the OpenTelemetry SDK and register it globally:
-
-```java
---8<-- "examples/java/snippets/src/main/java/observability/SetupExample.java:full_example"
-```
-
-> **Note:** Starting in ADK Java v1.14.0, capturing full message content in traces is disabled by default; set `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=true` before starting your application to enable it (use with caution in production). In ADK Java v0.6.0–v1.13.0, message content capture is enabled by default, so explicitly set `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false` in production to avoid exporting sensitive data.
-
-## Export traces with ADK Kotlin
-
-In Kotlin, ADK automatically uses the `GlobalOpenTelemetry` instance to export traces. You should configure your OpenTelemetry SDK before starting the agent.
-
-### OTLP export setup
-
-To enable tracing and export spans to an OpenTelemetry Collector, configure the OpenTelemetry SDK and register it globally:
-
-```kotlin
---8<-- "examples/kotlin/snippets/observability/SetupExample.kt:full_example"
-```
+    Pass `telemetry.WithOtelToCloud(true)` to `telemetry.New`. This option also
+    enables metric export to Google Cloud and requires Google Cloud credentials
+    and a project ID. For a complete example, see
+    [Cloud Trace](/integrations/cloud-trace/#use-telemetry-modules).
