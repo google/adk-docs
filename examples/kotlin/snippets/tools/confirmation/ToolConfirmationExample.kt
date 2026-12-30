@@ -60,6 +60,10 @@ class TimeOffTools {
             return mapOf("status" to "Manager approval is required.")
         }
 
+        if (!confirmation.confirmed) {
+            return mapOf("status" to "The time off request is rejected.", "approved_days" to 0)
+        }
+
         // The payload comes back decoded from JSON, so the number may arrive as any
         // Number subtype. Read it through Number rather than casting straight to Int.
         val payload = confirmation.payload as? Map<*, *>
