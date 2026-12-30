@@ -4,26 +4,28 @@
   <span class="lst-supported">Supported in ADK</span><span class="lst-typescript">TypeScript v2.3.0</span><span class="lst-preview">Experimental</span>
 </div>
 
-!!! example "Experimental"
-    Live streaming in ADK TypeScript is an experimental release.
-    It might have limitations, so do not use it in production.
-
 In this quickstart, you create an agent with Agent Development Kit (ADK) and
 enable bidirectional voice and video streaming in ADK TypeScript. You install
 ADK TypeScript, define a Google Search agent, and test live audio and video
 interactions with the `adk web` command.
 
+!!! example "Experimental"
+
+    Live streaming in ADK TypeScript is an experimental release.
+    It might have limitations, so do not use it in production.
+
 !!! note
+    
     This guide assumes you have experience using a terminal on macOS, Linux, or
     Windows.
 
-## Supported models for voice and video streaming { #supported-models }
+## Supported models for voice streaming { #supported-models }
 
-Voice and video streaming requires a Gemini model that supports the Live API.
+Voice streaming requires a Gemini model that supports the Live API.
 Review the [Supported models](../models.md) page and the following platform
 lists to find the model ID for your backend:
 
--   [Google AI Studio: Gemini Live API](https://ai.google.dev/gemini-api/docs/models#live-api)
+-   [Google AI Studio: Gemini Audio Models](https://aistudio.google.com/docs/models#audio-models)
 -   [Google Cloud Agent Platform: Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api)
 
 ## Set up your environment and install ADK { #setup-environment-install-adk }
@@ -168,7 +170,7 @@ Open `http://localhost:8000` directly in your browser. Your browser connects to
 the local server on your machine. Select `google_search_agent` from the agent
 menu.
 
-### Try with voice and video
+### Try with voice 
 
 To test voice streaming, reload the browser tab, click the microphone button to
 enable voice input, and ask the following questions aloud. The agent uses
@@ -180,14 +182,11 @@ time:
 -   What is the weather in Paris?
 -   What is the time in Paris?
 
-To test video streaming, reload the browser tab, click the camera button to
-enable video input, and ask "What do you see?" to test the video stream. The
-agent describes what it sees in the video stream.
-
-#### Caveat
-
-You cannot use text chat with native audio models. Sending text messages in
-ADK Web with a native audio model returns an error.
+!!! caution "Text input not supported for Live models"
+    
+    Do not use the text input with native-audio, live-only models,
+    including Gemini Live models. Typing a message in ADK Web sends a
+    non-live request to `/run_sse`, which live-only models reject.
 
 ### Stop ADK Web
 
