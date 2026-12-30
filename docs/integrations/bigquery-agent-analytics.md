@@ -4125,19 +4125,18 @@ for Claude Code:
     plugins write the same events, so enabling both causes every event to be
     written twice.
 
-Before installing `bigquery-agent-analytics-mod` from the `bqaa-tracing`
-marketplace, make sure that:
+Before tracing events with `bigquery-agent-analytics-mod`, make sure that:
 
-1. Your target BigQuery dataset already exists, and any pre-existing
-   `agent_events` table includes the `event_id STRING` column (run the plugin
-   repository's `setup.sh` once to create the dataset or add missing columns).
-2. Google Cloud Application Default Credentials are configured
+1. Google Cloud Application Default Credentials are configured
    (`gcloud auth application-default login`).
+2. Your target BigQuery dataset already exists, and any pre-existing
+   `agent_events` table includes the `event_id STRING` column (for example,
+   by running the plugin repository's `setup.sh` once).
 
 Install the mod from the `bqaa-tracing` marketplace, then run `/reload-plugins`
-or start a new Claude Code session. Run `/bqaa-mod-setup` after installing to
-print the ready-to-run `setup.sh` command for creating the dataset or adding
-missing columns without cloning the repository:
+or start a new Claude Code session. If you have not created the dataset or
+added `event_id` yet, run `/bqaa-mod-setup` after installing to print the
+ready-to-run `setup.sh` command without cloning the repository:
 
 ```bash
 claude plugin marketplace add GoogleCloudPlatform/BigQuery-Agent-Analytics-Plugins
