@@ -1,7 +1,7 @@
 # Live and voice agents
 
 <div class="language-support-tag">
-    <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.5.0</span><span class="lst-java">Java v0.2.0</span><span class="lst-preview">Experimental</span>
+    <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.5.0</span><span class="lst-java">Java v0.2.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 ADK is the framework for building live and voice agents. A live agent holds an open, two-way
@@ -12,9 +12,9 @@ accept text, audio, and video input and reply with text or speech.
 
 A live agent is an ADK agent, built with the same agent, tool, and session abstractions you
 use everywhere else. You describe the agent's behavior; ADK manages the real-time connection,
-tool execution, and session state underneath. Today that connection runs on the
-[Gemini Live API](https://ai.google.dev/gemini-api/docs/live-api); ADK handles the wiring so
-your agent code stays the same as the platform evolves.
+tool execution, and session state underneath. You can run a live agent end-to-end on the
+[Gemini Live API](https://ai.google.dev/gemini-api/docs/live-api) with a [speech-to-speech](architectures/speech-to-speech.md)
+model, or chain speech-to-text, any text LLM, and text-to-speech in a [cascaded pipeline](architectures/cascade.md).
 
 <div class="video-grid">
   <div class="video-item">
@@ -40,8 +40,11 @@ your agent code stays the same as the platform evolves.
     Build your first live agent and talk to it in the browser.
 
     - [Start here](get-started/index.md) — pick a language and build one
-    - Jump straight to [Python](get-started/streaming-python.md) or
-      [Java](get-started/streaming-java.md)
+    - Jump straight to [Python](get-started/streaming-python.md),
+      [Go](get-started/streaming-go.md),
+      [Java](get-started/streaming-java.md), or
+      [Kotlin](get-started/streaming-kotlin.md)
+    - [Choose an architecture](architectures/index.md): [speech-to-speech](architectures/speech-to-speech.md) or [cascade](architectures/cascade.md)
 
 -   :material-book-open-variant: **Building**
 
@@ -105,7 +108,7 @@ write agent behavior instead of streaming infrastructure.
 | Reconnection | Manual | [Automatic session resumption](sessions.md#session-resumption) |
 | Events | Custom structures | [Unified event model](events.md) |
 | Async coordination | Manual | [`LiveRequestQueue` + `run_live()`](sessions.md) |
-| Session persistence | Manual | [SQL, Agent Platform, in-memory](../sessions/index.md) |
+| Session persistence | Manual | [SQL, Google Cloud, in-memory](../sessions/index.md) |
 | Multi-agent | Not available | [Workflows, sub-agents, transfer](workflows.md) |
 
 ## Demos and resources
