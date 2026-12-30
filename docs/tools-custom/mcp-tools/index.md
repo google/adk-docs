@@ -91,6 +91,28 @@ the other implementations are covered in their specific pages.
 The `McpToolset` class can be directly added to your agent's tools list; this class enables seamless connection to an MCP server, discovery of its tools, and making them available for your agent to use. `McpToolset` manages the connection to the MCP server. Constructing the toolset does not connect; it opens the session the first time it is used, such as when the agent asks it for its tools. It also handles graceful connection shutdown when the agent or process terminates.
 Use `McpToolset` to import tools from an external MCP server into your ADK `LlmAgent`.
 
+#### Configure tool output schemas
+
+<div class="language-support-tag">
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.17.0</span>
+</div>
+
+Use the `include_output_schema` parameter on `McpToolset` to control whether
+ADK forwards the output schema advertised by an MCP tool to the model as
+`response_json_schema`. This setting applies when the
+`JSON_SCHEMA_FOR_FUNC_DECL` feature is enabled.
+
+| Value | Behavior |
+| :--- | :--- |
+| `None` (default) | Includes the schema unless its compact JSON representation exceeds 16,384 characters. ADK logs a warning the first time it drops a schema for a tool name. |
+| `False` | Omits the output schema from the model's tool declaration. |
+| `True` | Includes the output schema regardless of its size, subject to the model adapter's limits. |
+
+For servers that advertise large output schemas, leave the default in place or
+set `include_output_schema=False` to reduce the size of model requests. This
+option does not change the tool's input schema or the result returned by the MCP
+server.
+
 #### Example: Local Stdio Transport (FileSystem MCP)
 
 This example sets up an ADK agent that connects to a local MCP file system server; it instantiates the McpToolset directly within the agent's tools list to enable file management capabilities.
