@@ -62,7 +62,7 @@ Grounding is the process that connects your agent to real-time information from 
 
 This diagram illustrates the step-by-step process of how a user query results in a grounded response.
 
-![](../assets/google_search_grd_dataflow.png)
+![Google Search grounding data flow](../assets/google_search_grd_dataflow.png)
 
 ### Detailed Description
 
@@ -148,4 +148,4 @@ The `searchEntryPoint` object in the `groundingMetadata` contains pre-formatted 
 
 **Rendered HTML from searchEntryPoint:** The metadata provides the necessary HTML and CSS to render the search suggestions bar, which includes the Google logo and chips for related queries. Integrating this HTML directly into your application's front end will display the suggestions as intended.
 
-For more information, consult [using Google Search Suggestions](https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-search-suggestions) in Agent Platform documentation.
+For more information, consult [using Google Search Suggestions](https://cloud.google.com/vertex-ai/generative-ai/docs/grounding/grounding-search-suggestions) in Google Cloud documentation.

@@ -56,8 +56,8 @@ To deploy your agent to Agent Runtime, you need a Google Cloud project:
 
     <img src="/assets/project-id.png" alt="Google Cloud Project ID">
 
-4. **Enable Agent Platform in your project**
-    * To use Agent Runtime, you need to [enable the Agent Platform API](https://console.cloud.google.com/apis/library/aiplatform.googleapis.com). Click on the "Enable" button to enable the API. Once enabled, it
+4. **Enable the Gemini platform API in your project**
+    * To use Agent Runtime, you need to [enable the Gemini platform API](https://console.cloud.google.com/apis/library/aiplatform.googleapis.com). Click on the "Enable" button to enable the API. Once enabled, it
     should say "API Enabled".
 
 5. **Enable Cloud Resource Manager API in your project**
@@ -132,6 +132,26 @@ such as:
     ├── go.sum
     └── main.go
     ``` 
+
+    Your `main.go` must run your agent with the launcher from the
+    `google.golang.org/adk/v2/cmd/launcher/agentengine` package instead of
+    `full.NewLauncher()`, passing it the Agent Runtime resource ID from the
+    `GOOGLE_CLOUD_AGENT_ENGINE_ID` environment variable:
+
+    ```go
+    import "google.golang.org/adk/v2/cmd/launcher/agentengine"
+
+    // ...
+
+    l := agentengine.NewLauncher(os.Getenv("GOOGLE_CLOUD_AGENT_ENGINE_ID"))
+    if err = l.Execute(ctx, config, os.Args[1:]); err != nil {
+        log.Fatalf("Run failed: %v\n\n%s", err, l.CommandLineSyntax())
+    }
+    ```
+
+    For a complete example, see
+    [examples/agentengine](https://github.com/google/adk-go/tree/v2.5.0/examples/agentengine)
+    in the ADK Go repository.
     
 
 
@@ -190,8 +210,11 @@ For `region`, you can find a list of the supported regions on the
     -p, --project_name string       GCP Project Name
     -r, --region string             GCP Region
     -d, --source_dir string         Directory to archive, defaults to current working directory
+        --agent_engine_id string    ID of the Agent Engine instance to update if it exists
     ```
 
+    To redeploy to an existing Agent Runtime instance instead of creating a new
+    one, pass its `RESOURCE_ID` with `--agent_engine_id`.
 
 ### Deploy command output
 
@@ -231,7 +254,7 @@ with the other values to use your agent on Agent Runtime.
 ## Using an agent on Agent Runtime
 
 Once you have completed deployment of your ADK project, you can query the agent
-using the Agent Platform SDK, Python requests library, or a REST API client. This
+using the Gemini platform SDK, Python requests library, or a REST API client. This
 section provides some information on what you need to interact with your agent
 and how to construct URLs to interact with your agent's REST API.
 

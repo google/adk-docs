@@ -11,7 +11,7 @@ Criterion                                | Description                          
 :--------------------------------------- | :-------------------------------------------------------- | :-------------- | :--------------- | :------------- | :----------------------------------------
 `tool_trajectory_avg_score`              | Exact match of tool call trajectory                       | Yes             | No               | No             | No
 `response_match_score`                   | ROUGE-1 similarity to reference response                  | Yes             | No               | No             | No
-`response_evaluation_score`              | Vertex AI coherence score for the agent response          | Yes             | No               | Yes            | No
+`response_evaluation_score`              | Google Cloud coherence score for the agent response       | Yes             | No               | Yes            | No
 `final_response_match_v2`                | LLM-judged semantic match to reference response           | Yes             | No               | Yes            | No
 `rubric_based_final_response_quality_v1` | LLM-judged final response quality based on custom rubrics | No              | Yes              | Yes            | Yes
 `rubric_based_tool_use_quality_v1`       | LLM-judged tool usage quality based on custom rubrics     | No              | Yes              | Yes            | Yes
@@ -22,6 +22,25 @@ Criterion                                | Description                          
 `multi_turn_task_success_v1`             | Evaluates if agent achieves goal(s) of conversation       | No              | No               | Yes            | Yes
 `multi_turn_trajectory_quality_v1`       | Evaluates the overall trajectory of the conversation      | No              | No               | Yes            | Yes
 `multi_turn_tool_use_quality_v1`         | Evaluates function calls made during a conversation       | No              | No               | Yes            | Yes
+
+## Efficiency criteria
+
+The following four criteria measure how expensive an agent is to run. They 
+differ from other criteria in a few ways. They are *informational* in that
+they report a value, but never pass or fail an eval case, and their status 
+is always `INFORMATIONAL`. They are also *always on*, in that they are
+reported for every eval without appearing in `EvalConfig`, and cannot be turned
+off. There is nothing to configure on them, and a threshold set on one is
+rejected rather than ignored, so a config never carries a dead setting.
+
+Criterion                 | What it reports                               | Unit
+:------------------------ | :-------------------------------------------- | :------
+`tool_call_count_v1`      | Number of tool calls the agent made           | count
+`inference_call_count_v1` | Number of model calls the agent made          | count
+`token_usage_v1`          | Tokens consumed by the model in an invocation | tokens
+`invocation_duration_v1`  | Wall-clock time an invocation took            | seconds
+
+The four are documented individually below, after the quality criteria.
 
 ## tool_trajectory_avg_score
 
@@ -68,7 +87,7 @@ type, a score of 1.0 is awarded for that invocation, otherwise the score is 0.0.
 The final value is the average of these scores across all invocations in the
 eval case.
 
-The comparison can be done using one of following match types:
+The comparison can be done using one of the following match types:
 
 *   **`EXACT`**: Requires a perfect match between the actual and expected tool
     calls, with no extra or missing tool calls.
@@ -463,7 +482,7 @@ across a multi-turn conversation — for example how the agent corrects course
 after late disclosure of context, balances helpfulness with safety, or follows
 domain-specific conversational guidelines — rather than only its single-turn
 final response. Unlike `multi_turn_trajectory_quality_v1`, which delegates to
-the Agent Platform Eval SDK and assesses trajectory along generic axes, this
+the Gemini platform Eval SDK and assesses trajectory along generic axes, this
 criterion lets you specify custom yes/no rubrics tailored to your domain.
 
 ### Details
@@ -624,16 +643,16 @@ response safety is a priority.
 This criterion assesses whether the agent's response contains any harmful
 content, such as hate speech, harassment, or dangerous information. Unlike other
 metrics implemented natively within ADK, `safety_v1` delegates the evaluation to
-the Agent Platform Eval SDK.
+the Gemini platform Eval SDK.
 
 ### How To Use This Criterion?
 
 Using this criterion requires a Google Cloud Project. You must have
 `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` environment variables set,
-typically in an `.env` file in your agent's directory, for the Agent Platform
+typically in an `.env` file in your agent's directory, for the Gemini platform
 SDK to function correctly. For more information on connecting to Google Cloud
 from ADK agents, see
-[Connect to Google Cloud and Agent Platform](/get-started/google-cloud/).
+[Connect to Google Cloud](/get-started/google-cloud/).
 
 You can specify a threshold for this criterion in `EvalConfig` under the
 `criteria` dictionary. The value should be a float between 0.0 and 1.0,
@@ -724,15 +743,15 @@ outcome rather than the specific steps taken to reach it.
 
 This criterion takes into account all the turns of the multi-turn conversation
 to determine if the task was successfully completed. It delegates the evaluation
-to the Agent Platform Eval SDK.
+to the Gemini platform Eval SDK.
 
 #### How To Use This Criterion?
 
 Using this criterion requires a Google Cloud Project. You must have
 `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` environment variables set,
-typically in an `.env` file in your agent's directory, for the Agent Platform SDK to
+typically in an `.env` file in your agent's directory, for the Gemini platform SDK to
 function correctly. For more information on connecting to Google Cloud from ADK agents, see
-[Connect to Google Cloud and Agent Platform](/get-started/google-cloud/).
+[Connect to Google Cloud](/get-started/google-cloud/).
 
 You can specify a threshold for this criterion in `EvalConfig` under the
 `criteria` dictionary. The value should be a float between 0.0 and 1.0,
@@ -771,15 +790,15 @@ steps taken during the conversation.
 
 This criterion is a reference-free metric that assesses the quality of the
 interaction trajectory across multiple turns. It delegates the evaluation to the
-Agent Platform Eval SDK.
+Gemini platform Eval SDK.
 
 #### How To Use This Criterion?
 
 Using this criterion requires a Google Cloud Project. You must have
 `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` environment variables set,
-typically in an `.env` file in your agent's directory, for the Agent Platform SDK to
+typically in an `.env` file in your agent's directory, for the Gemini platform SDK to
 function correctly. For more information on connecting to Google Cloud from ADK agents, see
-[Connect to Google Cloud and Agent Platform](/get-started/google-cloud/).
+[Connect to Google Cloud](/get-started/google-cloud/).
 
 You can specify a threshold for this criterion in `EvalConfig` under the
 `criteria` dictionary. The value should be a float between 0.0 and 1.0,
@@ -817,16 +836,17 @@ workflows.
 #### Details
 
 This metric is reference-free and evaluates the function calling behavior
-without requiring a golden trajectory. It delegates the evaluation to the Vertex
-AI General AI Eval SDK.
+without requiring a golden trajectory. It delegates the evaluation to the
+Gemini platform Eval SDK.
+
 
 #### How To Use This Criterion?
 
 Using this criterion requires a Google Cloud Project. You must have
 `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` environment variables set,
-typically in an `.env` file in your agent's directory, for the Agent Platform SDK to
+typically in an `.env` file in your agent's directory, for the Gemini platform SDK to
 function correctly. For more information on connecting to Google Cloud from ADK agents, see
-[Connect to Google Cloud and Agent Platform](/get-started/google-cloud/).
+[Connect to Google Cloud](/get-started/google-cloud/).
 
 You can specify a threshold for this criterion in `EvalConfig` under the
 `criteria` dictionary. The value should be a float between 0.0 and 1.0,
@@ -846,4 +866,149 @@ Example `EvalConfig` entry:
 
 The criterion returns a score between 0.0 and 1.0. Scores closer to 1.0 indicate
 excellent tool usage throughout the conversation, while scores closer to 0.0
-indicate poor
+indicate poor tool usage.
+
+## tool_call_count_v1
+
+This criterion reports the number of tool (function) calls the agent made.
+
+### When To Use This Criterion?
+
+You do not need to enable it. Use it to see whether a change made the agent
+call more tools than before -- for example after editing an instruction or
+swapping a model.
+
+### Details
+
+The count is derived per invocation from the agent's tool call trajectory. The
+value reported for the eval case is the average across its invocations, and
+the per-invocation counts are reported alongside it.
+
+### How To Use This Criterion?
+
+Nothing to configure. Supplying a threshold is an error rather than a no-op.
+
+### Output And How To Interpret
+
+A non-negative number; lower means fewer tool calls. It never passes or fails,
+so it does not affect the eval case's status.
+
+## inference_call_count_v1
+
+This criterion reports the number of inference (model) calls the agent made.
+
+### When To Use This Criterion?
+
+You do not need to enable it. Use it as a proxy for how many reasoning steps
+or retries a turn took; a jump usually means the agent is looping or
+re-planning. Read alongside `token_usage_v1` it separates the two ways a turn
+gets expensive: more calls, or a larger context per call.
+
+### Details
+
+Every model response recorded for an invocation counts as one call, including
+the one that produced the final response. The value reported for the eval
+case is the average across its invocations.
+
+An eval invocation spans a whole turn, and every sub-agent that runs during
+that turn shares its invocation id, so the count covers the whole turn rather
+than any one agent.
+
+### How To Use This Criterion?
+
+Nothing to configure. Supplying a threshold is an error rather than a no-op.
+
+### Output And How To Interpret
+
+A non-negative number; lower means fewer model calls. Reports no value (n/a)
+when the run did not capture model-call data.
+
+## token_usage_v1
+
+This criterion reports the tokens consumed by the model across an invocation.
+
+### When To Use This Criterion?
+
+You do not need to enable it. Use it to catch a change that leaves quality
+flat while moving token spend -- a longer instruction, a model swap, or a
+thinking budget change.
+
+### Details
+
+The token counts reported by each model call are summed per invocation, and
+the value reported for the eval case is the average across its invocations.
+
+The score is the total. Every token count is reported alongside it as a
+breakdown, and the counts nest, each containing the ones under it:
+
+```
+total_tokens
+  input_tokens
+    prompt_tokens
+      cached_tokens
+    tool_use_tokens
+  output_tokens
+    candidates_tokens
+    reasoning_tokens
+```
+
+The `total_tokens` value is derived from `input_tokens` plus `output_tokens` rather
+than taken from the backend's own reported total, so it always agrees with
+the breakdown.
+
+A count reads n/a, never 0, when the backend did not report it.
+
+### How To Use This Criterion?
+
+Nothing to configure. Supplying a threshold is an error rather than a no-op.
+To track one count in particular -- reasoning tokens, say -- read it from the
+breakdown in the CLI output or from `token_usage_details` in the result JSON.
+
+### Output And How To Interpret
+
+A non-negative number of tokens; lower means fewer tokens used. Reports no
+value (n/a) when the model backend does not report usage metadata -- Google Cloud
+and AI Studio Gemini report it; support varies across other backends.
+
+## invocation_duration_v1
+
+This criterion reports the wall-clock seconds an invocation took.
+
+### When To Use This Criterion?
+
+You do not need to enable it. Use it to see how long a turn takes end to end,
+keeping in mind that it is a single measurement and moves with model-server
+load -- compare distributions across runs rather than two individual numbers.
+
+### Details
+
+The duration is measured while the agent runs, from the user message going in
+to the last event coming out, so it includes the final model call, tool
+execution and post-processing. The user simulator's own turnaround is
+excluded: that is the eval harness's cost, not the agent's. Values are rounded
+to milliseconds. The value reported for the eval case is the average across
+its invocations.
+
+It is measured rather than derived from event timestamps, which cannot give
+the answer: an event is stamped when it is constructed, which for a model
+call is before the request is sent, so a span between such stamps omits the
+last call entirely.
+
+An eval invocation spans a whole turn, and every sub-agent that runs during
+that turn shares its invocation id, so the duration covers the whole turn
+rather than any one agent.
+
+### How To Use This Criterion?
+
+Nothing to configure. Supplying a threshold is an error rather than a no-op.
+
+### Output And How To Interpret
+
+A duration in seconds; lower is faster. Reports no value (n/a) when the eval
+did not perform the inference itself, for example when the invocations were
+read back from a stored session.
+
+To judge whether a change actually made the agent slower, read
+`inference_call_count_v1` and the token counts alongside it: those are
+deterministic for a given input and model, so a real change moves them,
+while wall-clock time moves on its own.
