@@ -1,7 +1,7 @@
 # Google Gemma models for ADK agents
 
 <div class="language-support-tag">
-    <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span>
+    <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-typescript">TypeScript v2.6.0</span>
 </div>
 
 ADK agents can use the [Google Gemma](https://ai.google.dev/gemma/docs) family of generative AI models that offer a
@@ -44,6 +44,34 @@ Create an API key in [Google AI Studio](https://aistudio.google.com/app/apikey).
         instruction="You are a helpful assistant that can provide current weather.",
         tools=[get_weather]
     )
+    ```
+
+=== "TypeScript"
+    ```typescript
+    // Set GEMINI_API_KEY environment variable to your API key
+    // export GEMINI_API_KEY="YOUR_API_KEY"
+
+    import {FunctionTool, Gemini, LlmAgent} from '@google/adk';
+    import {z} from 'zod';
+
+    // Simple tool to try
+    const getWeather = new FunctionTool({
+      name: 'get_weather',
+      description: 'Retrieve the weather forecast for a given location',
+      parameters: z.object({
+        location: z.string().describe('The location for the weather forecast'),
+      }),
+      execute: ({location}) => {
+        return `Location: ${location}. Weather: sunny, 76 degrees Fahrenheit, 8 mph wind.`;
+      },
+    });
+
+    export const rootAgent = new LlmAgent({
+      model: new Gemini({model: 'gemma-4-31b-it'}),
+      name: 'weather_agent',
+      instruction: 'You are a helpful assistant that can provide current weather.',
+      tools: [getWeather],
+    });
     ```
 
 === "Java"
@@ -244,61 +272,123 @@ food_tour_app/
 └── agent.py
 ```
 
-`agent.py`
-```python
-import os
-import dotenv
-from google.adk.agents import LlmAgent
-from google.adk.models import Gemini
-from google.adk.tools.mcp_tool.mcp_toolset import McpToolset
-from google.adk.tools.mcp_tool.mcp_session_manager import StreamableHTTPConnectionParams
+=== "Python"
+    `agent.py`
+    ```python
+    import os
+    import dotenv
+    from google.adk.agents import LlmAgent
+    from google.adk.models import Gemini
+    from google.adk.tools.mcp_tool.mcp_toolset import McpToolset
+    from google.adk.tools.mcp_tool.mcp_session_manager import StreamableHTTPConnectionParams
 
-dotenv.load_dotenv()
-
-system_instruction = """
-You are an expert personalized food tour guide.
-Your goal is to build a culinary tour based on the user's inputs: a photo of a dish (or a text description), a location, and a budget.
-
-Follow these 4 rigorous steps:
-1. **Identify the Cuisine/Dish:** Analyze the user's provided description or image URL to determine the primary cuisine or specific dish.
-2. **Find the Best Spots:** Use the `search_places` tool to find highly rated restaurants, stalls, or cafes serving that cuisine/dish in the user's specified location.
-   **CRITICAL RULE FOR PLACES:** `search_places` returns AI-generated place data summaries along with `place_id`, latitude/longitude coordinates, and map links for each place, but may lack a direct, explicit name field. You must carefully associate each described place to its provided `place_id` or `lat_lng`.
-3. **Build the Route:** Use the `compute_routes` tool to structure a walking-optimized route between the selected spots.
-   **CRITICAL ROUTING RULE:** To avoid hallucinating, you MUST provide the `origin` and `destination` using the exact `place_id` string OR `lat_lng` object returned by `search_places`. Do NOT guess or hallucinate an `address` or `place_id` if you do not know the exact name.
-4. **Insider Tips:** Provide specific "order this, skip that" insider tips for each location on the tour.
-
-Structure your response clearly and concisely. If the user provides a budget, ensure your suggestions align with it.
-"""
-
-MAPS_MCP_URL = "https://mapstools.googleapis.com/mcp"
-
-def get_maps_mcp_toolset():
     dotenv.load_dotenv()
-    maps_api_key = os.getenv("MAPS_API_KEY")
-    if not maps_api_key:
-        print("Warning: MAPS_API_KEY environment variable not found.")
-        maps_api_key = "no_api_found"
 
-    tools = McpToolset(
-        connection_params=StreamableHTTPConnectionParams(
-            url=MAPS_MCP_URL,
-            headers={
-                "X-Goog-Api-Key": maps_api_key
-            }
+    system_instruction = """
+    You are an expert personalized food tour guide.
+    Your goal is to build a culinary tour based on the user's inputs: a photo of a dish (or a text description), a location, and a budget.
+
+    Follow these 4 rigorous steps:
+    1. **Identify the Cuisine/Dish:** Analyze the user's provided description or image URL to determine the primary cuisine or specific dish.
+    2. **Find the Best Spots:** Use the `search_places` tool to find highly rated restaurants, stalls, or cafes serving that cuisine/dish in the user's specified location.
+       **CRITICAL RULE FOR PLACES:** `search_places` returns AI-generated place data summaries along with `place_id`, latitude/longitude coordinates, and map links for each place, but may lack a direct, explicit name field. You must carefully associate each described place to its provided `place_id` or `lat_lng`.
+    3. **Build the Route:** Use the `compute_routes` tool to structure a walking-optimized route between the selected spots.
+       **CRITICAL ROUTING RULE:** To avoid hallucinating, you MUST provide the `origin` and `destination` using the exact `place_id` string OR `lat_lng` object returned by `search_places`. Do NOT guess or hallucinate an `address` or `place_id` if you do not know the exact name.
+    4. **Insider Tips:** Provide specific "order this, skip that" insider tips for each location on the tour.
+
+    Structure your response clearly and concisely. If the user provides a budget, ensure your suggestions align with it.
+    """
+
+    MAPS_MCP_URL = "https://mapstools.googleapis.com/mcp"
+
+    def get_maps_mcp_toolset():
+        dotenv.load_dotenv()
+        maps_api_key = os.getenv("MAPS_API_KEY")
+        if not maps_api_key:
+            print("Warning: MAPS_API_KEY environment variable not found.")
+            maps_api_key = "no_api_found"
+
+        tools = McpToolset(
+            connection_params=StreamableHTTPConnectionParams(
+                url=MAPS_MCP_URL,
+                headers={
+                    "X-Goog-Api-Key": maps_api_key
+                }
+            )
         )
+        print("Google Maps MCP Toolset configured.")
+        return tools
+
+    maps_toolset = get_maps_mcp_toolset()
+
+    root_agent = LlmAgent(
+        model=Gemini(model="gemma-4-31b-it"),
+        name="food_tour_agent",
+        instruction=system_instruction,
+        tools=[maps_toolset],
     )
-    print("Google Maps MCP Toolset configured.")
-    return tools
+    ```
 
-maps_toolset = get_maps_mcp_toolset()
+=== "TypeScript"
+    `agent.ts`
+    ```typescript
+    import {
+      Gemini,
+      LlmAgent,
+      McpToolset,
+      type StreamableHTTPConnectionParams,
+    } from '@google/adk';
 
-root_agent = LlmAgent(
-    model=Gemini(model="gemma-4-31b-it"),
-    name="food_tour_agent",
-    instruction=system_instruction,
-    tools=[maps_toolset],
-)
-```
+    const systemInstruction = `
+    You are an expert personalized food tour guide.
+    Your goal is to build a culinary tour based on the user's inputs: a photo of a dish (or a text description), a location, and a budget.
+
+    Follow these 4 rigorous steps:
+    1. **Identify the Cuisine/Dish:** Analyze the user's provided description or image URL to determine the primary cuisine or specific dish.
+    2. **Find the Best Spots:** Use the \`search_places\` tool to find highly rated restaurants, stalls, or cafes serving that cuisine/dish in the user's specified location.
+       **CRITICAL RULE FOR PLACES:** \`search_places\` returns AI-generated place data summaries along with \`place_id\`, latitude/longitude coordinates, and map links for each place, but may lack a direct, explicit name field. You must carefully associate each described place to its provided \`place_id\` or \`lat_lng\`.
+    3. **Build the Route:** Use the \`compute_routes\` tool to structure a walking-optimized route between the selected spots.
+       **CRITICAL ROUTING RULE:** To avoid hallucinating, you MUST provide the \`origin\` and \`destination\` using the exact \`place_id\` string OR \`lat_lng\` object returned by \`search_places\`. Do NOT guess or hallucinate an \`address\` or \`place_id\` if you do not know the exact name.
+    4. **Insider Tips:** Provide specific "order this, skip that" insider tips for each location on the tour.
+
+    Structure your response clearly and concisely. If the user provides a budget, ensure your suggestions align with it.
+    `;
+
+    const MAPS_MCP_URL = 'https://mapstools.googleapis.com/mcp';
+
+    function getMapsMcpToolset(): McpToolset {
+      let mapsApiKey = process.env.MAPS_API_KEY;
+      if (!mapsApiKey) {
+        console.warn('Warning: MAPS_API_KEY environment variable not found.');
+        mapsApiKey = 'no_api_found';
+      }
+
+      const connectionParams: StreamableHTTPConnectionParams = {
+        type: 'StreamableHTTPConnectionParams',
+        url: MAPS_MCP_URL,
+        transportOptions: {
+          requestInit: {
+            headers: {
+              'X-Goog-Api-Key': mapsApiKey,
+            },
+          },
+        },
+      };
+
+      const tools = new McpToolset({connectionParams});
+      console.log('Google Maps MCP Toolset configured.');
+      return tools;
+    }
+
+    const mapsToolset = getMapsMcpToolset();
+
+    export const rootAgent = new LlmAgent({
+      model: new Gemini({model: 'gemma-4-31b-it'}),
+      name: 'food_tour_agent',
+      instruction: systemInstruction,
+      tools: [mapsToolset],
+    });
+    ```
 
 ### Environment variables
 Set the required environment variables before running the agent.
