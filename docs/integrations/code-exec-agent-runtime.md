@@ -186,7 +186,7 @@ def base_system_instruction():
     - To display the result of a numerical computation:
       ```tool_code
       x = 10 ** 9 - 12 ** 5
-      print(f'{{x=}}')
+      print('x=', x, sep='')
       ```
       The output will be presented to you as:
       ```tool_output
@@ -195,7 +195,7 @@ def base_system_instruction():
       ```
     - You **never** generate ```tool_output yourself.
     - You can then use this output to decide on next steps.
-    - Print just variables (e.g., `print(f'{{variable=}}')`.
+    - Print variables with their names, for example `print('variable=', variable, sep='')`.
 
   **No Assumptions:** **Crucially, avoid making assumptions about the nature of the data or column names.** Base findings solely on the data itself. Always use the information obtained from `explore_df` to guide your analysis.
 
