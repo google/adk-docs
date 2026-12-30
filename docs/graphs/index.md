@@ -1,7 +1,7 @@
 # Graph-based agent workflows
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-kotlin">Kotlin v1.5.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v2.0.0</span><span class="lst-typescript">TypeScript v2.0.0</span><span class="lst-go">Go v2.0.0</span><span class="lst-java">Java v1.15.0</span><span class="lst-kotlin">Kotlin v2.0.0</span>
 </div>
 
 Graph-based agent workflows in ADK let you build agents with more precise control,
@@ -15,10 +15,6 @@ deterministic tools and code.
 **Figure 1.** A graph-based agent design for flight upgrades, combining workflow
 nodes of different types, including Functions, human input, Tools, and LLM
 capabilities.
-
-!!! example "Experimental in Kotlin"
-
-    The Graph-based agent workflow feature is experimental in ADK Kotlin. It may have limitations and its behavior may change.
 
 Prebuilt ADK [template workflows](/agents/workflow-agents/),
 such as [Sequential Agents](/agents/workflow-agents/sequential-agents/),
@@ -131,14 +127,27 @@ function, and the final agent reports the information.
     --8<-- "examples/go/snippets/graphs/index/main.go:sequential-get-started"
     ```
 
+=== "Java"
+
+    In ADK Java, `Workflow.builder()` builds the graph using an `EdgesBuilder`
+    lambda where `fromStart().chain(...)` connects the nodes in order. An
+    `LlmAgent` with `.mode(AgentMode.SINGLE_TURN)` can be used directly the graph.
+    The previous node's output becomes its user turn and its reply becomes the
+    node output, with no session state writes needed. `FunctionNodes.of(...)`
+    wraps each code step as a typed node and converts records such as
+    `CityTime` to JSON for the next node.
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/index/GetStarted.java:get-started"
+    ```
+
 === "Kotlin"
 
-    In ADK Kotlin, the `workflow` builder declares the graph's edges,
-    and `chain` connects `Start` and each node in order. An `LlmAgent` is a
-    node, so it goes straight into the graph. The `node()` function wraps a
-    code step as a typed node and can set its `inputSchema` and
-    `outputSchema` contracts. Each node's output is passed to the next node
-    as its input, so you do not need to write to session state.
+    In ADK Kotlin, the `workflow` function builds a `Workflow` from the edges
+    its block declares, and `chain` connects `Start` and each node in order.
+    An `LlmAgent` is a node, and `node` wraps a function as a node with a
+    typed input and output. Each node's output is passed to the next node as
+    its input; an agent node receives its input as a user message.
 
     ```kotlin
     --8<-- "examples/kotlin/snippets/graphs/index/GetStarted.kt:get-started"
@@ -248,13 +257,26 @@ translated into a graph-based agent:
     --8<-- "examples/go/snippets/graphs/index/main.go:process-pipeline"
     ```
 
+=== "Java"
+
+    In ADK Java, a `FunctionNodes.of(...)` router node selects outgoing
+    branches by calling `Context.routes(...)` with a list of `Route.Tag`
+    values, and `route(r -> ...)` on `EdgesBuilder` maps each route value to
+    its handler node with `r.on(...).then(...)`. Selecting more than one route
+    dispatches to every matching branch, which lets the `SINGLE_TURN`
+    classifier return multiple categories.
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/graphs/index/ProcessPipeline.java:process-pipeline"
+    ```
+
 === "Kotlin"
 
-    In ADK Kotlin, a router node selects its routes by setting
+    In ADK Kotlin, a router node selects its outgoing edges by setting
     `context.routes`, and a `route { }` block maps each route value to the
-    node that handles it. Selecting more than one route dispatches to every
-    matching branch, which lets the classifier in this example return more
-    than one category.
+    node that handles it. Setting more than one route runs every matching
+    branch, which lets the classifier in this example return more than one
+    category.
 
     ```kotlin
     --8<-- "examples/kotlin/snippets/graphs/index/ProcessPipeline.kt:process-pipeline"

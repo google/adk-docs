@@ -132,6 +132,11 @@ In ADK Python v2.13.0 and later, the plugin adds:
 - **Queryable Event Views**: Automatically create flat, per-event-type BigQuery
   views (e.g., `v_llm_request`, `v_tool_completed`) to simplify downstream
   analytics by unnesting JSON payload data.
+- **Coding-agent analysis (companion)**: Use the separate
+  [BigQuery Agent Analytics Plugins](https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-Plugins)
+  to stream developer coding-assistant sessions (Claude Code) into the same
+  BigQuery table alongside production ADK agents (see
+  [Coding assistant tracing](#coding-assistant-tracing-claude-code)).
 
 ### Captured events summary
 
@@ -396,7 +401,7 @@ per-event-type views. The three HITL completion events have no dedicated views.
     core, so add the integrations artifact:
 
     ```kotlin title="build.gradle.kts"
-    implementation("com.google.adk:google-adk-kotlin-integrations:1.6.0")
+    implementation("com.google.adk:google-adk-kotlin-integrations:2.2.0")
     ```
 
     ```kotlin title="BigQueryAnalyticsExample.kt"
@@ -2874,7 +2879,7 @@ schedules, the JSON log shape, monitoring, and teardown) lives in the SDK repo:
 You can deploy an agent with the BigQuery Agent Analytics plugin to [Agent
 Runtime](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview).
 This section walks through the steps to deploy using the ADK CLI, and
-alternatively using the Agent Platform SDK programmatically.
+alternatively using the Gemini platform SDK programmatically.
 
 !!! important "Version Requirement"
 
@@ -2889,7 +2894,7 @@ alternatively using the Agent Platform SDK programmatically.
 Before deploying, ensure you have completed the general [Agent Runtime
 setup](/deploy/agent-runtime/deploy/#setup-cloud-project), including:
 
-1. A Google Cloud project with the **Agent Platform API** and **Cloud Resource
+1. A Google Cloud project with the **Gemini platform API** (`aiplatform.googleapis.com`) and **Cloud Resource
    Manager API** enabled.
 2. A **BigQuery dataset** in the target project (or a cross-project dataset with
    the correct permissions).
@@ -3015,7 +3020,7 @@ Note the **Resource name** for the next step.
 
 ### Step 3: Test the deployed agent
 
-After deployment, you can query the agent using the Agent Platform SDK:
+After deployment, you can query the agent using the Gemini platform SDK:
 
 ```python title="test_deployed_agent.py"
 import uuid
@@ -3054,9 +3059,9 @@ LIMIT 20;
 You should see events such as `INVOCATION_STARTING`, `LLM_REQUEST`,
 `LLM_RESPONSE`, `TOOL_STARTING`, `TOOL_COMPLETED`, and `INVOCATION_COMPLETED`.
 
-### Alternative: Deploy using the Agent Platform SDK
+### Alternative: Deploy using the Gemini platform SDK
 
-You can also deploy programmatically using the Agent Platform SDK directly. This
+You can also deploy programmatically using the Gemini platform SDK directly. This
 is useful for CI/CD pipelines or custom deployment workflows:
 
 ```python title="deploy.py"
@@ -4089,6 +4094,61 @@ BigQuery Agent Analytics dataset. You can also publish the notebook as an
 interactive dashboard using [Colab Data
 Apps](https://docs.cloud.google.com/bigquery/docs/colab-data-apps).
 
+## Coding assistant tracing (Claude Code)
+
+To trace coding-assistant workflows and analyze developer sessions alongside
+your ADK agents in the same `agent_events` table, use the companion
+[BigQuery Agent Analytics Plugins](https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-Plugins)
+for Claude Code:
+
+- **`bigquery-agent-analytics-mod`** (early access; see the plugin repository
+  for supported Claude Code versions): Records sessions, turns, model requests
+  (with token counts and latency), and tool calls, writing them to BigQuery in
+  background batches to minimize interactive latency without waiting on network
+  uploads.
+- **`bigquery-agent-analytics-tracing`**: Hook scripts that call the Python
+  tracing package and stream events to BigQuery.
+
+!!! note "Data privacy and support status"
+
+    Coding-assistant sessions can include source code, file contents, command
+    outputs, credentials, and developer identity. Review the plugin's redaction
+    and filtering options in the plugin repository before enabling tracing, and
+    restrict access to the BigQuery dataset accordingly. These companion plugins
+    are maintained in a separate repository and are not an officially supported
+    Google product.
+
+!!! warning "Run one tracer per table"
+
+    Install either `bigquery-agent-analytics-mod` or
+    `bigquery-agent-analytics-tracing` for a given table, not both. The two
+    plugins write the same events, so enabling both causes every event to be
+    written twice.
+
+Before tracing events with `bigquery-agent-analytics-mod`, make sure that:
+
+1. Google Cloud Application Default Credentials are configured
+   (`gcloud auth application-default login`).
+2. Your target BigQuery dataset already exists, and any pre-existing
+   `agent_events` table includes the `event_id STRING` column (for example,
+   by running the plugin repository's `setup.sh` once).
+
+Install the mod from the `bqaa-tracing` marketplace, then run `/reload-plugins`
+or start a new Claude Code session. If you have not created the dataset or
+added `event_id` yet, run `/bqaa-mod-setup` after installing to print the
+ready-to-run `setup.sh` command without cloning the repository:
+
+```bash
+claude plugin marketplace add GoogleCloudPlatform/BigQuery-Agent-Analytics-Plugins
+claude plugin install bigquery-agent-analytics-mod@bqaa-tracing \
+  --config project=my-gcp-project --config dataset=agent_analytics
+```
+
+For configuration options, redaction settings, and step-by-step setup, see the
+[Quickstart](https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-Plugins/blob/main/plugins/claude_code_mod/QUICKSTART.md)
+and the
+[BigQuery-Agent-Analytics-Plugins repository](https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-Plugins).
+
 ## Feedback
 
 We welcome your feedback on BigQuery Agent Analytics. If you have questions,
@@ -4099,6 +4159,7 @@ suggestions, or encounter any issues, please reach out to the team at
 
 - [Python plugin source](https://github.com/google/adk-python/blob/main/src/google/adk/plugins/bigquery_agent_analytics_plugin.py)
 - [Go plugin source](https://github.com/google/adk-go/tree/main/plugin/agentanalytics)
+- [Claude Code tracing plugins and marketplace](https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-Plugins)
 - [BigQuery Storage Write API](https://cloud.google.com/bigquery/docs/write-api)
 - [Introduction to Object Tables](https://docs.cloud.google.com/bigquery/docs/object-table-introduction)
 - [BigQuery Agent Analytics SDK examples](https://github.com/GoogleCloudPlatform/BigQuery-Agent-Analytics-SDK/tree/main/examples)

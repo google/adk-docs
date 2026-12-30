@@ -14,15 +14,12 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalWorkflowApi::class)
-
 package com.google.adk.kt.examples.graphs.routes
 
 // A `JoinNode` is a fan-in barrier: it waits for EVERY predecessor to finish
 // and then hands the next node a map keyed by predecessor node name.
 
 // --8<-- [start:fan-out-join]
-import com.google.adk.kt.annotations.ExperimentalWorkflowApi
 import com.google.adk.kt.workflow.JoinNode
 import com.google.adk.kt.workflow.Start
 import com.google.adk.kt.workflow.node

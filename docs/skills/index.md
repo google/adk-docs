@@ -1,7 +1,7 @@
 # Skills for ADK agents
 
 <div class="language-support-tag">
-    <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v1.25.0</span><span class="lst-typescript">TypeScript v0.6.1</span><span class="lst-go">Go v1.2.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
+    <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v1.25.0</span><span class="lst-typescript">TypeScript v0.6.1</span><span class="lst-go">Go v1.2.0</span><span class="lst-java">Java v1.4.0</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
 An agent ***Skill*** is a self-contained unit of functionality that an ADK agent
@@ -107,6 +107,12 @@ You can define [skills in code](#inline-skills) or load
     For a complete example, see the code sample in
     [skills](https://github.com/google/adk-go/tree/main/examples/skills).
 
+=== "Java"
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/skills/SkillsGetStarted.java:full_example"
+    ```
+
 === "Kotlin"
 
     ```kotlin
@@ -120,7 +126,7 @@ You can define [skills in code](#inline-skills) or load
 
     The Python and TypeScript examples above resolve `skills/` relative to the
     directory holding the agent source file, so place `skills/` next to that
-    file. The Go and Kotlin examples pass a relative `skills` path, which
+    file. The Go, Java, and Kotlin examples pass a relative `skills` path, which
     resolves relative to the current working directory instead.
 
 ## Skill structure
@@ -152,13 +158,11 @@ The `SkillToolset` provides a default system instruction to the agent that
 outlines how it should interact with skills. These instructions include the
 following key points:
 
-*   You must use the `load_skill` tool to read a skill's instructions before
+*   Use the ***Load Skill*** tool to read a skill's instructions before
     using it.
-*   You must follow the instructions in the skill definition exactly.
-*   You must use the `load_skill_resource` tool to view files within a skill's
-    directory.
-*   You must use the `run_skill_script` to run scripts from a skill's `scripts/`
-    directory.
+*   Follow the instructions in the skill definition exactly.
+*   Use specific tools to view files within a skill's `references/`,
+*   `assets/` and `scripts/` directories.
 
 ### Skill validation
 
@@ -310,6 +314,12 @@ You can define Skills within the code of your agent, as shown below.
     }
     ```
 
+=== "Java"
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/skills/InlineSkillExample.java:full_example"
+    ```
+
 === "Kotlin"
 
     !!! note
@@ -374,6 +384,12 @@ You can define Skills within the code of your agent, as shown below.
     if err != nil {
         // handle error
     }
+    ```
+
+=== "Java"
+
+    ```java
+    --8<-- "examples/java/snippets/src/main/java/skills/FilesystemSkillExample.java:full_example"
     ```
 
 === "Kotlin"

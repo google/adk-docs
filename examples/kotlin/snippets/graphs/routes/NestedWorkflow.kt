@@ -14,15 +14,12 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalWorkflowApi::class)
-
 package com.google.adk.kt.examples.graphs.routes
 
 // A `Workflow` is itself a node, so you can use one inside another workflow's
 // edges to encapsulate a reusable sub-process.
 
 // --8<-- [start:nested-workflow]
-import com.google.adk.kt.annotations.ExperimentalWorkflowApi
 import com.google.adk.kt.workflow.Route
 import com.google.adk.kt.workflow.Start
 import com.google.adk.kt.workflow.node
