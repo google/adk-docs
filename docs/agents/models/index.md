@@ -15,8 +15,8 @@ ADK provides several mechanisms for model integration:
    Cloud, such as Gemini models accessed via Google AI Studio or Google Cloud,
    or models hosted on Google Cloud endpoints. You access these models by
    providing the model name or endpoint resource string and ADK's internal
-   registry resolves this string to the appropriate backend client.
 
+   
       *  [Gemini models](/agents/models/google-gemini/)
       *  [Claude models](/agents/models/anthropic/)
       *  [Google Cloud hosted models](/agents/models/agent-platform/)
