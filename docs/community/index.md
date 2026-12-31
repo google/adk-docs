@@ -252,6 +252,16 @@ playlist](https://www.youtube.com/playlist?list=PLwi6PfxEP7zZbBPmWiZ8QbPcuKyAY5R
       <p>Discover and test production-ready ADK agents for web search, image generation, research, and more.</p>
     </div>
   </a>
+  <a href="https://jabrailkhalil.github.io/adk-trace-lab/" class="resource-card">
+    <div class="card-image-wrapper">
+      <img src="../assets/community-adk-go-trace-lab.png" alt="A failed tool call followed by a successful retry">
+    </div>
+    <div class="card-content">
+      <div class="type">Interactive Lab</div>
+      <h3>📖 ADK Go Trace Lab</h3>
+      <p>Predict which turns and sessions are ready to score after a retry, a human approval, or a truncated tool result.</p>
+    </div>
+  </a>
 </div>
 
 ## ADK for Java
