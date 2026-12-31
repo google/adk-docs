@@ -618,6 +618,28 @@ Once your agent is deployed to Cloud Run, you can interact with it via the deplo
     # https://your-service-name-abc123xyz.a.run.app
     ```
 
+    #### Accessing a private UI with `gcloud run` proxy
+
+    If your Cloud Run service requires authentication (deployed without `--allow-unauthenticated`), you can access the UI locally through the Cloud Run proxy:
+
+    ```bash
+    gcloud run services proxy $SERVICE_NAME --region=$GOOGLE_CLOUD_LOCATION --port=8080
+    ```
+
+    Because the browser sends `Origin: http://127.0.0.1:8080` for ES module scripts and API requests while the proxy forwards the remote `*.run.app` `Host` header, ADK's cross-origin middleware rejects requests with `403 Forbidden` (resulting in a blank page) unless the local proxy origin is explicitly allowed. Include the literal local proxy origin in `--allow_origins` when deploying:
+
+    ```bash
+    adk deploy cloud_run \
+      --project=$GOOGLE_CLOUD_PROJECT \
+      --region=$GOOGLE_CLOUD_LOCATION \
+      --service_name=$SERVICE_NAME \
+      --with_ui \
+      --allow_origins=http://127.0.0.1:8080 \
+      $AGENT_PATH
+    ```
+
+    Then open `http://127.0.0.1:8080/dev-ui/` in your browser.
+
     The ADK dev UI allows you to interact with your agent, manage sessions, and view execution details directly in the browser.
 
     To verify your agent is working as intended, you can:
