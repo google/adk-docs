@@ -49,7 +49,7 @@ Dokimos version:
     <dependency>
         <groupId>dev.dokimos</groupId>
         <artifactId>dokimos-adk-java</artifactId>
-        <version>1.6.0</version>
+        <version>1.7.0</version>
         <scope>test</scope>
     </dependency>
     <dependency>
@@ -64,7 +64,7 @@ Dokimos version:
 
     ```kotlin title="build.gradle.kts"
     dependencies {
-        testImplementation("dev.dokimos:dokimos-adk-kotlin:1.6.0")
+        testImplementation("dev.dokimos:dokimos-adk-kotlin:1.7.0")
         testImplementation("org.junit.jupiter:junit-jupiter:6.0.1")
         testRuntimeOnly("org.junit.platform:junit-platform-launcher")
         // Only needed if you declare tools with @Tool in your tests.
