@@ -116,6 +116,8 @@ decisions to get reliable results.
 By default, ADK fails over only when a provider error carries one of these HTTP
 status codes: `429` (Too Many Requests), `500` (Internal Server Error), `502`
 (Bad Gateway), `503` (Service Unavailable), or `504` (Gateway Timeout).
+In ADK Python 2.17.0 and later, the default set also includes HTTP `529`
+(Overloaded).
 ADK deliberately excludes HTTP `408` (Request Timeout) and errors without an
 HTTP status code—such as connection resets, DNS failures, or canceled
 contexts—from default failover. A timeout or dropped connection does not tell
@@ -123,19 +125,20 @@ ADK whether the first provider already processed the request, so failing over
 automatically could execute the same prompt twice.
 
 You can narrow the status code set, for example by failing over only on `429`,
-or extend the defaults with provider-specific overload codes such as HTTP `529`:
+or extend the defaults with additional provider-specific error codes:
 
 === "Python"
 
     Extend `FallbackModel.DEFAULT_STATUS_CODES` or pass a custom `frozenset` to
-    `retriable_status_codes`:
+    `retriable_status_codes`. For example, add `530` if your provider uses it
+    to signal a retriable error:
 
     ```python
     from google.adk.models import FallbackModel
 
     model = FallbackModel(
         models=["gemini-pro-latest", "gemini-flash-latest"],
-        retriable_status_codes=FallbackModel.DEFAULT_STATUS_CODES | {529},
+        retriable_status_codes=FallbackModel.DEFAULT_STATUS_CODES | {530},
     )
     ```
 
@@ -282,7 +285,7 @@ optional diagnostics for each supported language.
     | Option | Type | Default | Description |
     | :--- | :--- | :--- | :--- |
     | `models` | `list[str \| BaseLlm]` | Required | Ordered list of model names or `BaseLlm` instances to try. Must contain at least one entry; the first entry is the primary model. |
-    | `retriable_status_codes` | `frozenset[int]` | `FallbackModel.DEFAULT_STATUS_CODES` (`{429, 500, 502, 503, 504}`) | HTTP status codes that trigger failover to the next model. Pass an empty `frozenset()` to disable failover. |
+    | `retriable_status_codes` | `frozenset[int]` | `FallbackModel.DEFAULT_STATUS_CODES` (`{429, 500, 502, 503, 504, 529}`) | HTTP status codes that trigger failover to the next model. Pass an empty `frozenset()` to disable failover. |
 
     ADK automatically derives the inherited `model` attribute from the first
     entry of `models`; do not pass `model` to the `FallbackModel` constructor.
