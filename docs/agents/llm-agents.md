@@ -994,8 +994,29 @@ the following:
   graph-based pipelines using [Graph-based agent workflows](/graphs/). In Go
   v2.0.0, use `workflow.NewAgentNode` to wrap any LLM agent as a workflow node.
 - **Multi-agent systems:** Advanced strategies for agent interaction, including
-  agent transfer (`disallow_transfer_to_parent`, `disallow_transfer_to_peers`),
-  and consistent identity and rules for every agent in your app
-  (`GlobalInstructionPlugin`, or `GlobalInstruction` in Go). See [Multi-agent
-  workflows](/workflows/) and [collaborative agent
-  teams](/workflows/collaboration/).
+  [agent transfer restrictions](#restrict-agent-transfers), and consistent
+  identity and rules for every agent in your app (`GlobalInstructionPlugin`,
+  or `GlobalInstruction` in Go). See [Multi-agent workflows](/workflows/) and
+  [collaborative agent teams](/workflows/collaboration/).
+
+### Restrict agent transfers
+
+LLM agents can request transfers to other agents in their hierarchy. These
+settings limit which destinations the model can choose. Python uses
+snake_case field names; Go uses the corresponding PascalCase fields.
+
+- **Block transfers to the parent:** Set
+  `disallow_transfer_to_parent=True` in Python or
+  `DisallowTransferToParent: true` in Go. This prevents the current agent from
+  requesting an LLM-controlled transfer to its parent. When you set it on a
+  sub-agent, ADK also stops selecting that sub-agent to handle the next user
+  turn. ADK instead resumes with the most recent eligible agent in the
+  session history, falling back to the root agent when no eligible agent exists.
+
+- **Block transfers to peer agents:** Set
+  `disallow_transfer_to_peers=True` in Python or
+  `DisallowTransferToPeers: true` in Go. This prevents the current agent from
+  requesting an LLM-controlled transfer to sibling agents at the same level.
+
+These settings restrict transfers initiated by the model. They do not disable
+parent-to-child delegation.
