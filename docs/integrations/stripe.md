@@ -12,199 +12,122 @@ catalog_tags: ["mcp"]
 </div>
 
 The [Stripe MCP Server](https://docs.stripe.com/mcp) connects your ADK agent to
-the [Stripe](https://stripe.com/) ecosystem. This integration gives your agent
-the ability to manage payments, customers, subscriptions, and invoices using
-natural language, enabling automated commerce workflows and financial
-operations.
+the [Stripe](https://stripe.com/) ecosystem. Your agent can use Stripe's API to
+manage payments, customers, subscriptions, invoices, and other account
+resources.
 
 ## Use cases
 
-- **Automate Payment Operations**: Create payment links, process refunds, and
+- **Automate payment operations**: Create payment links, process refunds, and
   list payment intents through conversational commands.
 
-- **Streamline Invoicing**: Generate and finalize invoices, add line items, and
+- **Streamline invoicing**: Generate and finalize invoices, add line items, and
   track outstanding payments without leaving your development environment.
 
-- **Access Business Insights**: Query account balances, list products and
-  prices, and search across Stripe resources to make data-driven decisions.
+- **Access business insights**: Query account balances, list products and
+  prices, and search across Stripe resources.
 
 ## Prerequisites
 
-- Create a [Stripe account](https://dashboard.stripe.com/register)
-- Generate a [Restricted API key](https://dashboard.stripe.com/apikeys) from the
-  Stripe Dashboard
+- Create a [Stripe account](https://dashboard.stripe.com/register).
+- Create an [Agent API key](https://docs.stripe.com/keys#api-keys-for-autonomous-agents) in the
+  Stripe Dashboard. Grant only the permissions your agent needs and store the
+  key in an environment variable named `STRIPE_AGENT_API_KEY`.
+
+!!! warning "Stripe MCP authentication"
+    Starting January 11, 2027, Stripe MCP will reject full-access secret keys
+    and restricted API keys that were not created as Agent API keys. Requests
+    using those keys receive a `401` response. The examples below use an Agent
+    API key with the hosted Stripe MCP server. Stripe also supports OAuth for
+    interactive clients; see the [Stripe MCP setup guide](https://docs.stripe.com/mcp)
+    for details.
 
 ## Use with agent
 
 === "Python"
 
-    === "Local MCP Server"
+    ```python
+    import os
 
-        ```python
-        from google.adk.agents import Agent
-        from google.adk.tools.mcp_tool import McpToolset
-        from google.adk.tools.mcp_tool.mcp_session_manager import StdioConnectionParams
-        from mcp import StdioServerParameters
+    from google.adk.agents import Agent
+    from google.adk.tools.mcp_tool import McpToolset
+    from google.adk.tools.mcp_tool.mcp_session_manager import StreamableHTTPConnectionParams
 
-        STRIPE_SECRET_KEY = "YOUR_STRIPE_SECRET_KEY"
+    STRIPE_AGENT_API_KEY = os.environ["STRIPE_AGENT_API_KEY"]
 
-        root_agent = Agent(
-            model="gemini-flash-latest",
-            name="stripe_agent",
-            instruction="Help users manage their Stripe account",
-            tools=[
-                McpToolset(
-                    connection_params=StdioConnectionParams(
-                        server_params=StdioServerParameters(
-                            command="npx",
-                            args=[
-                                "-y",
-                                "@stripe/mcp",
-                                "--tools=all",
-                                # (Optional) Specify which tools to enable
-                                # "--tools=customers.read,invoices.read,products.read",
-                            ],
-                            env={
-                                "STRIPE_SECRET_KEY": STRIPE_SECRET_KEY,
-                            }
-                        ),
-                        timeout=30,
-                    ),
-                )
-            ],
-        )
-        ```
-
-    === "Remote MCP Server"
-
-        ```python
-        from google.adk.agents import Agent
-        from google.adk.tools.mcp_tool import McpToolset
-        from google.adk.tools.mcp_tool.mcp_session_manager import StreamableHTTPConnectionParams
-
-        STRIPE_SECRET_KEY = "YOUR_STRIPE_SECRET_KEY"
-
-        root_agent = Agent(
-            model="gemini-flash-latest",
-            name="stripe_agent",
-            instruction="Help users manage their Stripe account",
-            tools=[
-                McpToolset(
-                    connection_params=StreamableHTTPConnectionParams(
-                        url="https://mcp.stripe.com",
-                        headers={
-                            "Authorization": f"Bearer {STRIPE_SECRET_KEY}",
-                        },
-                    ),
-                )
-            ],
-        )
-        ```
+    root_agent = Agent(
+        model="gemini-flash-latest",
+        name="stripe_agent",
+        instruction="Help users manage their Stripe account",
+        tools=[
+            McpToolset(
+                connection_params=StreamableHTTPConnectionParams(
+                    url="https://mcp.stripe.com",
+                    headers={
+                        "Authorization": f"Bearer {STRIPE_AGENT_API_KEY}",
+                    },
+                ),
+            )
+        ],
+    )
+    ```
 
 === "TypeScript"
 
-    === "Local MCP Server"
+    ```typescript
+    import { LlmAgent, MCPToolset } from "@google/adk";
 
-        ```typescript
-        import { LlmAgent, MCPToolset } from "@google/adk";
+    const stripeAgentApiKey = process.env.STRIPE_AGENT_API_KEY;
+    if (!stripeAgentApiKey) {
+        throw new Error("Set STRIPE_AGENT_API_KEY before starting the agent.");
+    }
 
-        const STRIPE_SECRET_KEY = "YOUR_STRIPE_SECRET_KEY";
-
-        const rootAgent = new LlmAgent({
-            model: "gemini-flash-latest",
-            name: "stripe_agent",
-            instruction: "Help users manage their Stripe account",
-            tools: [
-                new MCPToolset({
-                    type: "StdioConnectionParams",
-                    serverParams: {
-                        command: "npx",
-                        args: [
-                            "-y",
-                            "@stripe/mcp",
-                            "--tools=all",
-                            // (Optional) Specify which tools to enable
-                            // "--tools=customers.read,invoices.read,products.read",
-                        ],
-                        env: {
-                            STRIPE_SECRET_KEY: STRIPE_SECRET_KEY,
+    const rootAgent = new LlmAgent({
+        model: "gemini-flash-latest",
+        name: "stripe_agent",
+        instruction: "Help users manage their Stripe account",
+        tools: [
+            new MCPToolset({
+                type: "StreamableHTTPConnectionParams",
+                url: "https://mcp.stripe.com",
+                transportOptions: {
+                    requestInit: {
+                        headers: {
+                            Authorization: `Bearer ${stripeAgentApiKey}`,
                         },
                     },
-                }),
-            ],
-        });
+                },
+            }),
+        ],
+    });
 
-        export { rootAgent };
-        ```
-
-    === "Remote MCP Server"
-
-        ```typescript
-        import { LlmAgent, MCPToolset } from "@google/adk";
-
-        const STRIPE_SECRET_KEY = "YOUR_STRIPE_SECRET_KEY";
-
-        const rootAgent = new LlmAgent({
-            model: "gemini-flash-latest",
-            name: "stripe_agent",
-            instruction: "Help users manage their Stripe account",
-            tools: [
-                new MCPToolset({
-                    type: "StreamableHTTPConnectionParams",
-                    url: "https://mcp.stripe.com",
-                    transportOptions: {
-                        requestInit: {
-                            headers: {
-                                Authorization: `Bearer ${STRIPE_SECRET_KEY}`,
-                            },
-                        },
-                    },
-                }),
-            ],
-        });
-
-        export { rootAgent };
-        ```
+    export { rootAgent };
+    ```
 
 !!! tip "Best practices"
-
-    Enable human confirmation of tool actions and exercise caution when using
-    the Stripe MCP server alongside other MCP servers to mitigate prompt
-    injection risks.
+    Enable your MCP client's tool-approval setting so you can review actions
+    before they run. Be especially careful when using the Stripe MCP server
+    alongside other MCP servers to reduce prompt-injection risk.
 
 ## Available tools
 
-Resource | Tool | API
--------- | ---- | ----
-Account | `get_stripe_account_info` | Retrieve account
-Balance | `retrieve_balance` | Retrieve balance
-Coupon | `create_coupon` | Create coupon
-Coupon | `list_coupons` | List coupons
-Customer | `create_customer` | Create customer
-Customer | `list_customers` | List customers
-Dispute | `list_disputes` | List disputes
-Dispute | `update_dispute` | Update dispute
-Invoice | `create_invoice` | Create invoice
-Invoice | `create_invoice_item` | Create invoice item
-Invoice | `finalize_invoice` | Finalize invoice
-Invoice | `list_invoices` | List invoices
-Payment Link | `create_payment_link` | Create payment link
-PaymentIntent | `list_payment_intents` | List PaymentIntents
-Price | `create_price` | Create price
-Price | `list_prices` | List prices
-Product | `create_product` | Create product
-Product | `list_products` | List products
-Refund | `create_refund` | Create refund
-Subscription | `cancel_subscription` | Cancel subscription
-Subscription | `list_subscriptions` | List subscriptions
-Subscription | `update_subscription` | Update subscription
-Others | `search_stripe_resources` | Search Stripe resources
-Others | `fetch_stripe_resources` | Fetch Stripe object
-Others | `search_stripe_documentation` | Search Stripe knowledge
+Tool | Description
+---- | -----------
+`stripe_api_search` | Search for Stripe API methods by keyword.
+`stripe_api_details` | Get parameter details for a Stripe API method.
+`stripe_api_read` | Read data using a supported Stripe API GET method.
+`stripe_api_write` | Write data using a supported Stripe API POST, PATCH, PUT, or DELETE method.
+`get_stripe_account_info` | Retrieve Stripe account information.
+`search_stripe_documentation` | Search Stripe's documentation.
+`stripe_implementation_planner` | Get guidance for planning a Stripe integration.
+`send_stripe_feedback` | Send feedback about Stripe products.
+
+The hosted server also exposes product-specific tools. See the
+[Stripe MCP documentation](https://docs.stripe.com/mcp) for the current list.
 
 ## Additional resources
 
 - [Stripe MCP Server Documentation](https://docs.stripe.com/mcp)
-- [Stripe MCP Server on GitHub (archived)](https://github.com/stripe/ai/tree/ai-packages-final/tools/modelcontextprotocol) 
+- [Stripe Agent API keys](https://docs.stripe.com/keys#api-keys-for-autonomous-agents)
 - [Build on Stripe with LLMs](https://docs.stripe.com/building-with-llms)
 - [Add Stripe to your agentic workflows](https://docs.stripe.com/agents)
