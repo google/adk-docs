@@ -1,7 +1,7 @@
 # Authenticating with tools
 
 <div class="language-support-tag">
-  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span>
+  <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python v0.1.0</span><span class="lst-go">Go v0.1.0</span>
 </div>
 
 The tools and services you use within ADK agents may require access to protected
@@ -148,6 +148,62 @@ specific interactive process with your ***Agent Client*** application.
     JSON key or Application Default Credentials. This type typically exchanges a
     Bearer token.
     
+## Authentication in ADK Go
+
+In ADK Go, authentication is handled by the `auth` package (`google.golang.org/adk/v2/auth`). A credential provider resolves a credential for each request, and `auth.Transport` applies it to outgoing HTTP requests. The same provider can be used with a plain HTTP client or with a remote MCP toolset (`mcptoolset.Config.Auth`, see [Remote MCP Authentication and resource access](mcp-tools/index.md)).
+
+### Credential providers in Go
+
+Built-in providers in the `auth` package:
+
+* `auth.StaticToken(token)`: a fixed bearer token, for example read from an environment variable.
+* `auth.APIKey(name, value)`: an API key sent in a named header, such as `X-Api-Key`.
+* `auth.TokenSourceProvider(source)`: wraps an `oauth2.TokenSource` to obtain access tokens for two-legged (non-interactive) OAuth flows.
+* `auth.ADC(scopes...)`: Application Default Credentials. When no scopes are given, the default cloud-platform scope is used.
+* `auth.ServiceAccount(cfg)`: credentials from `auth.ServiceAccountConfig`, using a JSON key file or Application Default Credentials. When `Audience` is set, a Google-signed ID token is issued instead of an access token.
+* `auth.ProviderFunc`: adapts a plain function into a provider, for example to fetch a token from a secrets manager.
+
+### Credential types in Go
+
+Providers return one of the credential types defined in the `auth` package:
+
+* `auth.BearerCredential{Token}`: sets the `Authorization: Bearer` header.
+* `auth.APIKeyCredential{Name, Value}`: sets a named API key header.
+* `auth.BasicCredential{Username, Password}`: HTTP Basic authentication.
+* `auth.OAuth2Credential{TokenSource}`: an access token from an `oauth2.TokenSource`.
+* `auth.WithHeaders(inner, headers)`: wraps another credential and adds extra headers.
+
+### Applying credentials with auth.Transport
+
+`auth.Transport` is an `http.RoundTripper` that asks its provider for a credential on every request and applies it to the outgoing headers:
+
+```go
+import (
+    "net/http"
+    "os"
+
+    "google.golang.org/adk/v2/auth"
+)
+
+client := &http.Client{
+    Transport: &auth.Transport{
+        Provider: auth.StaticToken(os.Getenv("ACCESS_TOKEN")),
+    },
+}
+```
+
+### Storing credentials
+
+`auth.NewInMemoryCredentialStore()` returns an in-memory `auth.CredentialStore`. Credentials are keyed by `auth.CredentialKey{AppName, UserID, Key}` and expire according to their token lifetime (with a small safety margin), so a provider can cache a fetched credential and reuse it until it expires instead of requesting a new one for every tool call.
+
+### Per-user credentials
+
+A provider can recover the acting user from the request context with `agent.IdentityFromContext(ctx)`, which returns the user's `agent.Identity` and whether one is set. Use it to resolve a different credential per user, for example by looking up that user's token in a credential store.
+
+### Interactive OAuth in Go
+
+Unlike the interactive OAuth flow described for Python further down this page, ADK Go does not provide a built-in interactive (three-legged) OAuth consent round-trip for tools. Credentials in Go are obtained non-interactively, using the providers listed above. If a provider does require user consent, it returns an `auth.ConsentRequiredError`, which the transport surfaces to the caller; detect it with `errors.As` and handle the consent flow in your own client application.
+
 ## Tools and integrations quick guide
 
 Here is a quick guide to authentication for key ADK toolsets:

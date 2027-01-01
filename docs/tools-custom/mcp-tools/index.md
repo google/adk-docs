@@ -487,6 +487,41 @@ When an MCP server requires authentication, `McpToolset` handles credential inje
         ).toToolset()
     ```
     
+=== "Go"
+
+    ```go
+    package main
+
+    import (
+        "fmt"
+        "io"
+        "os"
+
+        "google.golang.org/adk/v2/auth"
+        "google.golang.org/adk/v2/tool/mcptoolset"
+    )
+
+    func main() {
+        // Configure Bearer Token Authentication for a remote MCP server.
+        // Config.Auth requires a streamable HTTP transport: either set
+        // Endpoint as below or pass a *mcp.StreamableClientTransport as
+        // Transport. Combining Auth with a stdio or SSE transport makes
+        // mcptoolset.New return an error.
+        mcpTools, err := mcptoolset.New(mcptoolset.Config{
+            Endpoint: "https://mcp-server.example.com/mcp",
+            Auth:     auth.StaticToken(os.Getenv("MCP_AUTH_TOKEN")),
+        })
+        if err != nil {
+            panic(fmt.Errorf("failed to create mcp toolset: %w", err))
+        }
+        defer mcpTools.(io.Closer).Close()
+
+        // Provide mcpTools to your agent (for example, via llmagent's
+        // Toolsets) to use the remote MCP server's tools.
+        _ = mcpTools
+    }
+    ```
+
 ---
 
 ## Accessing MCP Resources
