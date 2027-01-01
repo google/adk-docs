@@ -502,6 +502,8 @@ To request more scopes in Python, create a `GoogleApiToolset` directly and pass
 `additional_scopes`. The toolset adds these to the default scope.
 
 ```python
+import os
+
 from google.adk.tools.google_api_tool import GoogleApiToolset
 
 gmail_toolset = GoogleApiToolset(
@@ -623,6 +625,8 @@ use the Google Drive API:
 === "Python"
 
     ```python
+    import os
+
     from google.adk.tools.google_api_tool import GoogleApiToolset
 
     drive_toolset = GoogleApiToolset(
