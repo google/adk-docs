@@ -30,7 +30,7 @@ resources.
 ## Prerequisites
 
 - Create a [Stripe account](https://dashboard.stripe.com/register).
-- Create an [Agent API key](https://docs.stripe.com/keys#agent-keys) in the
+- Create an [Agent API key](https://docs.stripe.com/keys#api-keys-for-autonomous-agents) in the
   Stripe Dashboard. Grant only the permissions your agent needs and store the
   key in an environment variable named `STRIPE_AGENT_API_KEY`.
 
@@ -128,6 +128,6 @@ The hosted server also exposes product-specific tools. See the
 ## Additional resources
 
 - [Stripe MCP Server Documentation](https://docs.stripe.com/mcp)
-- [Stripe Agent API keys](https://docs.stripe.com/keys#agent-keys)
+- [Stripe Agent API keys](https://docs.stripe.com/keys#api-keys-for-autonomous-agents)
 - [Build on Stripe with LLMs](https://docs.stripe.com/building-with-llms)
 - [Add Stripe to your agentic workflows](https://docs.stripe.com/agents)
