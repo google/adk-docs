@@ -280,7 +280,9 @@ interactive agent experiences. You configure agents that support this
 functionality using the `runner.run_live()` method.
 Live agent (`run_live()`) sessions add a set of real-time parameters, including
 `realtime_input_config`, `session_resumption`, `save_live_blob`,
-`tool_thread_pool_config`, `proactivity`, `enable_affective_dialog`, and more.
+`tool_thread_pool_config`, `proactivity`, `enable_affective_dialog`,
+[`enable_live_context_updates`](../live/configuration.md#enable_live_context_updates),
+and more.
 For more information, see the live agent docs:
 
 - **[Live agent configuration](../live/configuration.md)**: `RunConfig`
