@@ -222,11 +222,13 @@ the tool that Workaround #2 below creates for you.
   <span class="lst-supported">Supported in ADK</span><span class="lst-python">Python</span><span class="lst-java">Java</span><span class="lst-kotlin">Kotlin v0.1.0</span>
 </div>
 
-ADK Python has a built-in workaround which bypasses this limitation for
-`GoogleSearchTool` and `VertexAiSearchTool` (use `bypass_multi_tools_limit=True` to enable it),
-as shown in the
-[built_in_multi_tools](https://github.com/google/adk-python/tree/main/contributing/samples/tools/built_in_multi_tools).
-sample agent.
+ADK Python has a built-in workaround for Gemini models before 3.0 which
+bypasses this limitation for `GoogleSearchTool` and `VertexAiSearchTool` (use
+`bypass_multi_tools_limit=True` to enable it; `VertexAiSearchTool` requires
+`pip install google-adk[gcp]`), as shown in the
+[built_in_multi_tools](https://github.com/google/adk-python/tree/main/contributing/samples/tools/built_in_multi_tools)
+sample agent. On **Gemini 3 and later**, built-in search tools can be combined
+with function tools natively without setting `bypass_multi_tools_limit=True`.
 
 Set the flag on a tool instance you construct yourself, for example
 `GoogleSearchTool(bypass_multi_tools_limit=True)` imported from
